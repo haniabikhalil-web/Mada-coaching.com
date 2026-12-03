@@ -167,7 +167,7 @@
 
     var single = el('div', 'card');
     single.appendChild(el('h3', null, 'Single AI Interview'));
-    single.appendChild(el('p', 'pp-sub', 'Pay once, practice once.'));
+    single.appendChild(el('p', 'pp-sub', 'Pay once, practise once.'));
     single.appendChild(priceLine(PRICE, '/ interview'));
     single.appendChild(list(['One spoken case interview, about 25 minutes.', 'You choose the interviewer and case after paying.', 'A structured report at the end, also emailed to you.']));
     var b1 = el('button', 'btn btn-outline', 'Pay $' + PRICE + ' and continue'); b1.type = 'button';
@@ -177,7 +177,7 @@
     var pass = el('div', 'card call-pay-best');
     pass.appendChild(el('span', 'badge rise', 'Best Value'));
     pass.appendChild(el('h3', null, 'Practice Pass'));
-    pass.appendChild(el('p', 'pp-sub', 'Practice at a pace that helps you improve.'));
+    pass.appendChild(el('p', 'pp-sub', 'Practise at a pace that helps you improve.'));
     pass.appendChild(priceLine(PASS_PRICE, '/ month'));
     pass.appendChild(list(['Up to 3 interviews a day. Quality beats quantity, so space your sessions out and reflect on each report.', 'Every interviewer and case type.', 'A report after every interview. Cancel any time.']));
     var b2 = el('button', 'btn btn-primary', 'Subscribe for $' + PASS_PRICE + '/month'); b2.type = 'button';
@@ -644,7 +644,7 @@
     })();
   }
 
-  if (!ready()) { say('AI case practice is opening soon.'); return; }
+  if (!ready()) { say('Case Interviews are opening soon.'); return; }
   (S ? S.restore(API, KEY) : Promise.resolve(null)).then(function (saved) {
     if (saved) { token = saved.token; email = saved.email; gate(); }
     else signInForm(paidReturn ? 'Payment received. Sign in with the same email to continue to your interview.' : undefined);

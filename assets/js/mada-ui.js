@@ -108,12 +108,8 @@
       var arrow = el('span', 'm-link-arrow', '→'); arrow.setAttribute('aria-hidden', 'true'); a.appendChild(arrow);
       grid.appendChild(card({ cls: 'm-info-card', icon: it.icon, title: it.title, text: it.text, foot: a }));
     });
-    var brand = el('p', 'm-info-brand');
-    var home = el('a', null, 'Mada'); home.href = d.home || '/';
-    brand.appendChild(home); brand.appendChild(document.createTextNode(' – Prepare smarter. Interview confidently.'));
     host.textContent = '';
     host.appendChild(grid);
-    host.appendChild(brand);
   }
 
 
@@ -143,7 +139,7 @@
     host.textContent = '';
     if (kind === 'pair') {
       var g = el('div', 'm-nav-grid m-nav-pair');
-      g.appendChild(navCard({ icon: 'coach', title: 'Work with a Mada coach', text: 'Get personalized guidance from an experienced consultant.', href: d.expert }));
+      g.appendChild(navCard({ icon: 'coach', title: 'Work with a Mada coach', text: 'Get personalised guidance from an experienced consultant.', href: d.expert }));
       g.appendChild(navCard({ icon: 'dashboard', title: 'My Mada', text: 'Access your saved assessments, reports and progress.', href: d.account }));
       host.appendChild(g);
     } else if (kind === 'guidance') {
@@ -151,7 +147,7 @@
       var h = el('h2', 'm-guidance-title', 'Need a little more guidance?'); h.id = 'm-guidance-h'; sec.appendChild(h);
       var g2 = el('div', 'm-nav-grid m-nav-trio');
       g2.appendChild(navCard({ icon: 'mail', title: 'Contact us', text: 'Questions about your report? We’re here to help.', cta: 'Email us', href: 'mailto:' + (d.email || '') }));
-      g2.appendChild(navCard({ icon: 'chat', title: 'Speak with a coach', text: 'Discuss your results and build a personalized preparation plan.', cta: 'Book a coach', href: d.expert }));
+      g2.appendChild(navCard({ icon: 'chat', title: 'Speak with a coach', text: 'Discuss your results and build a personalised preparation plan.', cta: 'Book a coach', href: d.expert }));
       g2.appendChild(navCard({ icon: 'dashboard', title: 'My Mada', text: 'Access your reports, assessments and learning progress.', cta: 'Open My Mada', href: d.account }));
       sec.appendChild(g2); host.appendChild(sec);
     }

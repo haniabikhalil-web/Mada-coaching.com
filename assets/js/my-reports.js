@@ -102,7 +102,7 @@
       var empty = el('div', 'card');
       empty.appendChild(el('h3', null, 'No reports yet'));
       empty.appendChild(el('p', null, 'Your reports appear here after each call. Some are checked by a Mada coach first, so a report can take a little longer.'));
-      var go = el('a', 'btn btn-primary', 'Start AI case practice'); go.href = START;
+      var go = el('a', 'btn btn-primary', 'Start a case interview'); go.href = START;
       empty.appendChild(go);
       app.appendChild(empty);
       return;

@@ -326,6 +326,10 @@
     if (weak) card.appendChild(el('p', null, 'Practise next: ' + by[weak].label + '.'));
     else card.appendChild(el('p', null, 'Clean sheet. Try the next difficulty.'));
 
+    var next = el('p', 'muted', weak ? 'Want the method behind it? ' : 'Ready to use it under pressure? ');
+    var go = el('a', null, weak ? 'Learn it in Mada Academy' : 'Practise a case interview'); go.href = weak ? '../learn/' : '../case-practice/start/';
+    next.appendChild(go); card.appendChild(next);
+
     var again = el('button', 'btn btn-primary', 'Another drill'); again.type = 'button';
     again.addEventListener('click', function () { setup(); });
     card.appendChild(again);
