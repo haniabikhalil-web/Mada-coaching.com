@@ -1027,7 +1027,6 @@ section.mm-sec{padding-top:40px}
 .ln-fill{height:100%;background:var(--cobalt);border-radius:999px;transition:width .4s}
 .ln-upgrade{margin:0 0 22px}
 .ln-upgrade ul{margin:10px 0 16px;padding-left:20px}
-.ln-practise{text-align:center;margin:18px 0}
 .ln-rubric{margin:24px 0;padding:14px 18px;border:1px solid var(--line,#dfe4f0);border-radius:14px;background:#fff}
 .ln-rubric summary,.ln-chat summary,.ln-tool summary,.ln-last summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .ln-body{display:flex;flex-direction:column;gap:18px;margin:18px 0 28px}
@@ -1215,7 +1214,6 @@ section.mm-sec{padding-top:40px}
 }
 @media (max-width:560px){.ln-mods{grid-template-columns:1fr}.ln-section{margin-bottom:var(--s5)}}
 /* Mada Academy dashboard: ways to learn, stages, curriculum modules */
-.ln-way.is-soon{background:#FAFBFE;border-style:dashed}
 .ln-stage-sub{font-size:12.5px;line-height:1.35;color:var(--stone);font-weight:400}
 .ln-stage{border:1px solid var(--card-line);border-radius:16px;background:#fff;margin:0 0 var(--s2);padding:0}
 .ln-stage>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);padding:var(--s2) var(--s3);font-weight:700;color:var(--navy)}
@@ -1759,31 +1757,51 @@ a.xp-card .xp-cta{min-height:44px;box-sizing:border-box}
 .wl-mod-d{margin:0;padding:var(--s2) var(--s3) 0;font-size:15px;line-height:1.5;color:#3B4468}
 .wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s2);padding:var(--s2) var(--s3) var(--s3)}
 .wl-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--card-line);border-radius:14px;overflow:hidden}
-.wl-thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#0F1F4B 0%,#1B33A0 100%);display:flex;align-items:center;justify-content:center}
-.wl-thumb svg{position:absolute;inset:0;width:100%;height:100%}
-.wl-thumb svg rect{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.45);stroke-width:1.5}
-.wl-thumb svg path{stroke:rgba(255,255,255,.45);stroke-width:1.5}
-.wl-no{position:absolute;left:12px;bottom:8px;font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.02em;color:#fff;opacity:.95}
-.wl-card.is-soon .wl-thumb{filter:saturate(.7)}
 .wl-body{display:flex;flex-direction:column;gap:6px;padding:var(--s2);flex:1}
 .wl-k{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--stone)}
 .wl-t{margin:0;font-size:16px;line-height:1.3;letter-spacing:-.005em;color:var(--navy);text-wrap:balance}
-.wl-d{margin:0;font-size:14px;line-height:1.45;color:#3B4468;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.wl-foot{margin:auto 0 0;padding-top:var(--s1)}
-.wl-chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--mist);color:var(--stone)}
-.wl-chip.is-live{background:#E3F4EA;color:#1E7A4B}
-.wl-related{margin:0 0 var(--s3);padding:var(--s2);border:1px dashed var(--card-line);border-radius:14px;background:#FAFBFD}
-.wl-related-k{margin:0 0 6px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--stone)}
-.wl-related-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;margin:0;font-size:15px;color:var(--navy)}
-@media (max-width:560px){.wl-grid{grid-template-columns:1fr;padding:var(--s2)}.wl-thumb{aspect-ratio:21/8}.wl-thumb svg{width:60%;left:20%}.wl-mod-d{padding:var(--s2) var(--s2) 0}}
+@media (max-width:560px){.wl-grid{grid-template-columns:1fr;padding:var(--s2)}.wl-mod-d{padding:var(--s2) var(--s2) 0}}
 
 /* Watch & Learn: secure video player (opens over the page; the file is fetched through a short-lived signed link) */
-.wl-play{margin-top:var(--s1);width:100%;justify-content:center}
-.vp-overlay{position:fixed;inset:0;z-index:1000;background:rgba(15,31,75,.78);display:flex;align-items:center;justify-content:center;padding:16px}
-.vp-box{position:relative;width:min(1040px,100%);background:#0F1F4B;border-radius:20px;padding:44px 16px 16px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
 .vp-title{margin:0 56px 12px 8px;color:#fff;font-weight:700;font-size:16px}
 .vp-close{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:28px;line-height:1;cursor:pointer}
 .vp-close:hover{background:rgba(255,255,255,.26)}
 .vp-stage{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .vp-stage video{width:100%;height:100%;display:block;background:#000}
+
+/* ---- Mada Academy: video cards, next steps, practice and player ---- */
+.wl-thumb{position:relative;aspect-ratio:16/9;background:#EEF1FB;overflow:hidden}
+.wl-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.wl-card.is-soon .wl-thumb img{opacity:.55;filter:saturate(.4)}
+.wl-no{position:absolute;left:10px;bottom:10px;min-width:34px;padding:3px 9px;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;font-size:13px;text-align:center}
+.wl-prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(15,31,75,.18)}
+.wl-prog span{display:block;height:100%;background:var(--cobalt)}
+.wl-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px}
+.wl-done{display:inline-flex;align-items:center;gap:4px;color:#1E7A4B}
+.wl-done .m-ic,.wl-done svg{width:15px;height:15px}
+.wl-t{min-height:2.6em}
+.wl-d{margin:0;font-size:14px;line-height:1.45;min-height:4.35em;color:#3B4468;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wl-foot{margin:auto 0 0;padding-top:var(--s1)}
+.wl-play,.wl-soon{width:100%;min-height:42px;box-sizing:border-box;justify-content:center}
+.wl-play .ln-ic{width:16px;height:16px}
+.wl-soon{display:flex;align-items:center;border:1.5px dashed var(--line);border-radius:999px;font-size:14px;font-weight:600;color:var(--stone)}
+#learn-app .ln-path{display:block;width:100%;max-width:none;margin:var(--s2) 0 0;text-align:center}
+.ln-obj-list{list-style:none;padding:0;margin:var(--s2) 0 0;display:grid;gap:12px}
+.ln-obj-list li{display:flex;flex-direction:column;gap:2px}
+section.ln-next{margin:0 0 var(--s4);padding:0}
+.ln-next-h{margin:0 0 var(--s2);font-size:20px}
+.ln-next-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:0;max-width:none}
+.ln-next-grid .m-nav-card{height:100%}
+.ln-chat-panel .ln-chat-log:empty{display:none}
+.vp-overlay{position:fixed;inset:0;z-index:1000;background:rgba(15,31,75,.78);display:flex;overflow-y:auto;padding:16px}
+.vp-box{position:relative;width:min(1040px,100%);margin:auto;box-sizing:border-box;background:#0F1F4B;border-radius:20px;padding:44px 16px 16px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.vp-box.vp-chat{width:min(640px,100%)}
+.vp-panel{background:#fff;border-radius:12px;padding:16px}
 .vp-msg{margin:0;padding:0 24px;color:#fff;text-align:center}
+.vp-problem{display:flex;flex-direction:column;align-items:center;gap:12px}
+.vp-nav{display:flex;justify-content:space-between;gap:12px;margin:12px 0 0}
+.vp-navbtn{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:transparent;color:#fff;cursor:pointer}
+.vp-navbtn:hover{background:rgba(255,255,255,.12)}
+section.vp-next{margin:16px 0 0}
+.vp-next .ln-next-h{color:#fff;font-size:17px}
+.vp-next.is-ended{outline:3px solid var(--dawn);outline-offset:6px;border-radius:10px}

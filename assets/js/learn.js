@@ -11,6 +11,8 @@
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
   var REFUNDS = app.getAttribute('data-refunds') || '../../refunds/';
   var ACADEMY_PRICE = app.getAttribute('data-academy-price') || '150';
+  var ART = app.getAttribute('data-art') || '../../assets/img/academy/';
+  var EXPERT = app.getAttribute('data-expert') || '../../expert/';
   var S = window.MadaSession;
   var token = null, email = '';
   var dash = null;          // the last learn-state "get" answer
@@ -206,24 +208,30 @@
     var htxt = el('div', 'ln-hero-text');
     var title, sub, cta = null;
     var introDone = prog.modulesComplete >= 1;
-    if (nextLesson) {
+    var started = firstDone || actList().length > 0 || Object.keys(dash.exercises || {}).length > 0;
+    var go = started ? 'Continue learning' : 'Start learning';
+    var res = resumeTarget();
+    if (res) {
+      title = res.title; sub = res.sub; cta = ctaBtn(go, res.open);
+    } else if (nextLesson) {
       var nm = null;
       cur.stages.forEach(function (st) { st.modules.forEach(function (x) { if (x.id === cur.next.module) nm = x; }); });
       var lessonNo = nm ? nm.lessons.indexOf(nextLesson.key) + 1 : 1;
-      title = (firstDone || nextLesson.attempted ? 'Continue: ' : 'Start with: ') + nextLesson.title;
+      title = (started ? 'Continue: ' : 'Start with: ') + nextLesson.title;
       sub = (nm ? nm.title : 'Mada Academy') + ' · lesson ' + lessonNo + ' of ' + (nm ? nm.lessons.length : 1) + ' · about ' + nextLesson.minutes + ' minutes';
       if (nextLesson.locked) {
-        title = 'You have finished the free lessons'; sub = 'Lessons 3 to 6 and the Foundations Assessment come with Mada Academy.';
-        cta = ctaBtn('See Mada Academy', function () { var u = document.getElementById('ln-upgrade'); if (u) u.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-      } else cta = ctaBtn(nextLesson.attempted ? 'Continue lesson' : 'Start lesson', function () { openModule(nextLesson.key); });
+        title = 'You have finished the free lessons'; sub = 'Lessons 3 to 6, the videos and the Foundations Assessment come with Mada Academy.';
+        cta = ctaBtn('See Mada Academy', seeAcademy);
+      } else cta = ctaBtn(go, function () { openModule(nextLesson.key); });
     } else if (introDone && mini.unlocked && !mini.finished) {
       title = 'Introduction complete. Take the Foundations Assessment';
       sub = 'A short mini case that applies all six lessons. It measures foundation skills only.';
       cta = ctaBtn(mini.started ? 'Continue the case' : 'Start assessment', function () { miniOpen(); });
     } else if (introDone) {
       title = 'Introduction to Case Solving is complete';
-      sub = mini.finished ? 'Your Foundations Assessment result is below. The next modules are being added; they are listed under Coming soon.' : 'The next modules are being added; they are listed under Coming soon.';
-      if (mini.finished) cta = ctaBtn('View assessment result', function () { miniOpen(); });
+      sub = 'Well done. Put it into practice in a case interview, or keep going with the videos.';
+      cta = add(el('a', 'btn btn-primary', 'Practise a case interview'));
+      cta.href = START;
     }
     var h = el('h2', null, title || 'Mada Academy'); h.id = 'ln-hero-h';
     add(htxt, el('p', 'ln-eyebrow', 'Mada Academy'), h, el('p', 'ln-hero-sub', sub || ''));
@@ -231,7 +239,7 @@
     var meter = el('div', 'ln-thin'); meter.setAttribute('role', 'progressbar'); meter.setAttribute('aria-valuemin', '0'); meter.setAttribute('aria-valuemax', String(lp)); meter.setAttribute('aria-valuenow', String(lc)); meter.setAttribute('aria-label', 'Lessons completed');
     var mfill = el('span'); mfill.style.width = Math.round(lc / Math.max(1, lp) * 100) + '%'; meter.appendChild(mfill);
     var mtxt = el('p', 'ln-hero-count');
-    mtxt.appendChild(document.createTextNode(lc + ' of ' + lp + ' lessons complete · ' + prog.modulesComplete + ' of ' + prog.modulesPublished + ' available module' + (prog.modulesPublished === 1 ? '' : 's') + ' · ' + prog.modulesTotal + ' planned in total'));
+    mtxt.appendChild(document.createTextNode(lc ? lc + ' of ' + lp + ' lessons complete' : 'Your progress is saved as you go'));
     add(htxt, meter, mtxt);
     add(hero, htxt);
     if (cta) add(hero, add(el('div', 'ln-hero-cta'), cta));
@@ -243,17 +251,18 @@
     // ---- the five stages: a roadmap. One card per stage, a rail joining them, the current stage filled.
     app.appendChild(roadmap(cur, prog));
 
-    // ---- three ways to learn (Watch is described as coming, never as available)
+    // ---- three ways to learn
     var fm = el('section', 'ln-section'); fm.setAttribute('aria-label', 'Ways to learn');
     var fgrid = el('div', 'm-grid ln-ways');
-    [['Read & Practice', 'Written lessons, worked examples and exercises with specific feedback.', 'Available', 'book'],
-     ['Talk with Nour', 'Ask Nour to explain, test you or work an example through, by voice or in writing, inside any lesson.', 'Available', 'chat'],
-     ['Watch & Learn', '45 short animated explainers across 6 modules, the first is live now, with more published one by one. Optional: you never need them to finish a lesson.', 'Available', 'play']].forEach(function (w) {
-      var ok = w[2] === 'Available';
-      fgrid.appendChild(window.MadaUI.card({ cls: 'ln-way' + (ok ? '' : ' is-soon'), icon: w[3], muted: !ok, title: w[0], text: w[1],
-        badge: w[2], badgeCls: ok ? 'good' : 'soon' }));
+    [['Read & Learn', 'Written lessons, worked examples and exercises with specific feedback.', 'book'],
+     ['Watch & Learn', 'Short animated explainers that show each concept in action. Always optional.', 'play'],
+     ['Talk with Nour', 'Apply what you have learned: Nour questions you, explains and coaches you through examples.', 'chat']].forEach(function (w) {
+      fgrid.appendChild(window.MadaUI.card({ cls: 'ln-way', icon: w[2], title: w[0], text: w[1] }));
     });
-    add(fm, fgrid); app.appendChild(fm);
+    add(fm, fgrid, el('p', 'ln-note ln-path', 'Learn the concept → See it in action → Apply it → Get feedback → Improve. Take the steps in any order.'));
+    app.appendChild(fm);
+
+    app.appendChild(objectiveProgress());
 
     // ---- curriculum, by stage
     var csec = el('section', 'ln-section');
@@ -280,25 +289,166 @@
     asec.appendChild(el('p', 'ln-note', 'The Academy will add a Final Assessment in Stage 5. Until then, no score here describes overall interview readiness.'));
     app.appendChild(asec);
 
-    var practise = el('p', 'muted ln-practise');
-    practise.appendChild(document.createTextNode('Between lessons, build your calculation speed in '));
-    var a = el('a', null, 'Case Math Mastery'); a.href = MATHS; practise.appendChild(a);
-    practise.appendChild(document.createTextNode('. Ready to apply what you learn? '));
-    var a2 = el('a', null, 'Practice with Mada AI'); a2.href = START; practise.appendChild(a2);
-    practise.appendChild(document.createTextNode('.'));
-    app.appendChild(practise);
+    var more = el('section', 'ln-section'); more.setAttribute('aria-label', 'Practise more');
+    more.appendChild(add(el('div', 'ln-sec-head'), el('h2', 'ln-h2', 'Practise more')));
+    var mg = el('div', 'm-nav-grid m-nav-pair ln-next-grid');
+    mg.appendChild(window.MadaUI.navCard({ icon: 'maths', title: 'Strengthen your calculations', text: 'Timed case-math drills with worked solutions.', cta: 'Open Case Math Mastery', href: MATHS }));
+    mg.appendChild(window.MadaUI.navCard({ icon: 'interview', title: 'Apply it in an interview', text: 'Speak a full case aloud with an AI interviewer and get a report.', cta: 'Practise a case interview', href: START }));
+    add(more, mg); app.appendChild(more);
 
     if (r) app.appendChild(readinessCard(dash.readiness, dash.mini.result));
     app.appendChild(rubricBox());
   }
 
+  // ---------------------------------------------------------------- where the learner was
+  // The server keeps lessons opened and video positions (learn-state "activity"). A copy in this browser covers a moment when the
+  // server cannot be read, so progress is never shown as lost.
+  var ACT_KEY = 'mada_learn_act';
+  function localActs() {
+    try { var x = JSON.parse(localStorage.getItem(ACT_KEY) || 'null'); return x && x.email === email && Array.isArray(x.items) ? x.items : []; } catch (e) { return []; }
+  }
+  function actList() { return dash && Array.isArray(dash.activity) ? dash.activity : localActs(); }
+  function actFor(kind, key) { var l = actList(); for (var i = 0; i < l.length; i++) if (l[i].kind === kind && l[i].item_key === key) return l[i]; return null; }
+  function remember(kind, key, position, completed) {
+    var old = actFor(kind, key);
+    var row = { kind: kind, item_key: key, position_secs: position === undefined ? null : Math.round(position), completed: !!(completed || (old && old.completed)), updated_at: new Date().toISOString() };
+    function put(list) { return [row].concat(list.filter(function (a) { return !(a.kind === kind && a.item_key === key); })).slice(0, 200); }
+    try { localStorage.setItem(ACT_KEY, JSON.stringify({ email: email, items: put(localActs()) })); } catch (e) {}
+    if (dash && Array.isArray(dash.activity)) dash.activity = put(dash.activity);
+    // Only a server that sends the content map can store this.
+    if (dash && dash.map) fn('learn-state', { action: 'activity', kind: kind, key: key, position: row.position_secs, completed: !!completed });
+  }
+
+  // ---------------------------------------------------------------- how lessons, videos and Nour connect
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function clock(secs) { return Math.floor(secs / 60) + ':' + pad(Math.floor(secs % 60)); }
+  function videoById(id) { var l = (dash.watch && dash.watch.videos) || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function liveVideos() { return ((dash.watch && dash.watch.videos) || []).filter(function (v) { return v.status === 'available'; }); }
+  function videosFor(key) {
+    var m = dash.map && dash.map.lessons[key];
+    if (m) return m.videos.map(videoById).filter(function (v) { return v && v.status === 'available'; });
+    return liveVideos().filter(function (v) { return v.lessons.indexOf(key) >= 0; });
+  }
+  function lessonForVideo(v) {
+    var m = dash.map && dash.map.videos[v.id];
+    var key = m ? m.lesson : v.lessons.filter(function (k) { return infoFor(k); })[0];
+    return key ? infoFor(key) : null;
+  }
+  function neighbourVideo(v, step) { var l = liveVideos(); for (var i = 0; i < l.length; i++) if (l[i].id === v.id) return l[i + step] || null; return null; }
+  function seeAcademy() {
+    var u = document.getElementById('ln-upgrade');
+    if (u) { u.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    wantsSub = true; load();
+  }
+  function openWatch(v, opener) { if (v.locked) return seeAcademy(); openVideo(v, opener); }
+
+  // The most recent thing the learner was doing, or what follows it.
+  function resumeTarget() {
+    var last = actList()[0];
+    if (!last) return null;
+    if (last.kind === 'lesson') {
+      var l = infoFor(last.item_key);
+      if (!l || l.completed || l.locked) return null;
+      return { title: 'Continue: ' + l.title, sub: 'You were reading this lesson · about ' + l.minutes + ' minutes', open: function () { openModule(l.key); } };
+    }
+    var v = videoById(last.item_key);
+    if (!v || v.status !== 'available' || v.locked) return null;
+    if (!last.completed) return { title: 'Continue: ' + v.title, sub: 'Video ' + pad(v.number) + (last.position_secs ? ' · you stopped at ' + clock(last.position_secs) : ''), open: function () { openVideo(v); } };
+    var n = neighbourVideo(v, 1);
+    if (!n || n.locked || (actFor('video', n.id) || {}).completed) return null;
+    return { title: 'Up next: ' + n.title, sub: 'Video ' + pad(n.number) + ' · ' + n.duration, open: function () { openVideo(n); } };
+  }
+
+  // Areas the learner's own latest feedback marks as weak.
+  function weakAreas() {
+    var weak = {};
+    Object.keys(dash.exercises || {}).forEach(function (k) {
+      var f = dash.exercises[k].latest && dash.exercises[k].latest.feedback;
+      if (!f) return;
+      (f.dimensions || []).forEach(function (d) { if (d.rating === 'Significant gaps' || d.rating === 'Below expectations') weak[d.id] = true; });
+      if (f.total && f.correct / f.total < 0.6) weak.quantitative_reasoning = true;
+    });
+    return weak;
+  }
+  function stepCard(icon_, title, text, cta, onClick, href) {
+    return window.MadaUI.navCard({ icon: icon_, title: title, text: text, cta: cta, href: href || '#', onClick: onClick ? function (e) { e.preventDefault(); onClick(e.currentTarget); } : null });
+  }
+  function stepGrid(heading, cards, cls) {
+    var sec = el('section', 'ln-next' + (cls ? ' ' + cls : ''));
+    sec.appendChild(el('h3', 'ln-next-h', heading));
+    var g = el('div', 'm-nav-grid ln-next-grid');
+    cards.forEach(function (c) { if (c) g.appendChild(c); });
+    sec.appendChild(g);
+    return sec;
+  }
+  // End of a written lesson.
+  function lessonNext(key, place, openChat) {
+    var cards = [];
+    var vids = videosFor(key);
+    var v = vids.filter(function (x) { return !(actFor('video', x.id) || {}).completed; })[0] || vids[0];
+    if (v) cards.push(stepCard('play', 'See it in action', v.title + (v.locked ? ' (included with Mada Academy)' : ''), v.locked ? 'See Mada Academy' : 'Watch the video', function (b) { openWatch(v, b); }));
+    var struggling = infoFor(key).attempted && !infoFor(key).completed;
+    cards.push(stepCard('chat', 'Put your knowledge to the test', struggling ? 'Stuck on an exercise? Work through the idea with Nour, one step at a time.' : 'Apply this lesson to a business problem and get coached on your thinking.', 'Practise with Nour', openChat));
+    var next = place && place.next ? infoFor(place.next) : null;
+    if (next) cards.push(stepCard('arrow', 'Keep learning', next.title + (next.locked ? ' (included with Mada Academy)' : ''), next.locked ? 'See Mada Academy' : 'Next lesson', function () { if (next.locked) seeAcademy(); else openModule(next.key); }));
+    else {
+      cards.push(stepCard('interview', 'Apply it in an interview', 'You have reached the end of the module. Speak a full case aloud and get a report.', 'Practise a case interview', null, START));
+      cards.push(stepCard('coach', 'Learn with an expert', 'Check your approach with an experienced consulting coach.', 'Work with a Mada coach', null, EXPERT));
+    }
+    var weak = weakAreas();
+    if (weak.quantitative_reasoning) cards.push(stepCard('maths', 'Strengthen your calculations', 'Your recent feedback suggests more number practice would help.', 'Open Case Math Mastery', null, MATHS));
+    else if (weak.structuring && key !== 'm3') {
+      var m3 = infoFor('m3');
+      if (m3 && !m3.locked) cards.push(stepCard('layers', 'Revisit structuring', 'Your recent feedback points to structuring. This lesson helps.', 'Open the lesson', function () { openModule('m3'); }));
+    }
+    return stepGrid('Continue your learning', cards);
+  }
+  // End of a video: only things that are directly about it.
+  function videoNext(v, close) {
+    var cards = [], l = lessonForVideo(v), n = neighbourVideo(v, 1);
+    if (l) cards.push(stepCard('book', 'Read the lesson', l.title, l.locked ? 'See Mada Academy' : 'Open the lesson', function () { close(); if (l.locked) seeAcademy(); else openModule(l.key); }));
+    if (dash.map && dash.map.videos[v.id]) cards.push(stepCard('chat', 'Practise with Nour', 'Apply this concept to a business problem.', 'Start practising', function () { close(); openNour(v); }));
+    if (l && !l.locked && dash.map && dash.map.lessons[l.key] && dash.map.lessons[l.key].exercises.length) cards.push(stepCard('target', 'Try the exercise', 'Answer it in writing and get specific feedback.', 'Go to the exercise', function () { close(); openModule(l.key, 'exercise'); }));
+    if (n) cards.push(stepCard('play', 'Next video', n.title, 'Watch next', function () { close(); openWatch(n); }));
+    return stepGrid('What next?', cards, 'vp-next');
+  }
+
+  // Progress by learning objective. Reading, watching and practising are counted separately: watching never marks a lesson as read.
+  function objectiveProgress() {
+    var d = document.createElement('details'); d.className = 'ln-rubric ln-objectives';
+    d.appendChild(el('summary', null, 'Your progress by learning objective'));
+    var list = el('ul', 'ln-obj-list');
+    var known = !!(dash && Array.isArray(dash.activity)) || localActs().length > 0;
+    dash.modules.forEach(function (m) {
+      var li = el('li');
+      var read = m.completed ? 'Lesson completed' : (m.attempted || actFor('lesson', m.key)) ? 'Lesson in progress' : 'Lesson not started';
+      var parts = [read];
+      var ex = (dash.map && dash.map.lessons[m.key] && dash.map.lessons[m.key].exercises) || [];
+      if (ex.length) parts.push(ex.filter(function (k) { return dash.exercises[k]; }).length + ' of ' + ex.length + ' exercises tried');
+      var vids = videosFor(m.key);
+      if (vids.length && known) parts.push(vids.filter(function (v) { return (actFor('video', v.id) || {}).completed; }).length + ' of ' + vids.length + ' videos watched');
+      add(li, el('b', null, m.objective), el('span', 'ln-note', parts.join(' · ')));
+      list.appendChild(li);
+    });
+    d.appendChild(list);
+    return d;
+  }
+
   // ---------------------------------------------------------------- Watch & Learn: the video curriculum
-  // One catalog from the server (learn-state: watch). A video is playable only when the server marks it "available"; every other video is a
-  // branded placeholder with no play control and no link to a player. Publishing a video changes the catalog, not this code.
+  // One catalog from the server (learn-state: watch). A video is playable only when the server marks it "available"; every other video
+  // shows "Coming soon" with no play control and no link to a player. Publishing a video changes the catalog, not this code.
   function watchThumb(v) {
-    var t = el('div', 'wl-thumb'); t.setAttribute('aria-hidden', 'true');
-    t.innerHTML = '<svg viewBox="0 0 160 90" focusable="false"><rect x="62" y="14" width="36" height="14" rx="4"/><path d="M80 28v14M44 42h72M44 42v10M116 42v10" fill="none"/><rect x="26" y="52" width="36" height="14" rx="4"/><rect x="98" y="52" width="36" height="14" rx="4"/></svg>';
-    t.appendChild(el('span', 'wl-no', (v.number < 10 ? '0' : '') + v.number));
+    var t = el('div', 'wl-thumb');
+    var img = document.createElement('img');
+    img.src = ART + v.id + '.svg'; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 320; img.height = 180;
+    img.addEventListener('error', function () { img.remove(); });
+    add(t, img, el('span', 'wl-no', pad(v.number)));
+    var a = actFor('video', v.id);
+    if (a && !a.completed && a.position_secs) {
+      var secs = parseInt(String(v.duration).replace(/\D/g, ''), 10) * 60;
+      var bar = el('span', 'wl-prog'), fill = el('span'); fill.style.width = Math.min(95, Math.max(5, a.position_secs / (secs || 150) * 100)) + '%';
+      bar.appendChild(fill); t.appendChild(bar);
+    }
     return t;
   }
   function watchCard(v) {
@@ -306,76 +456,133 @@
     var c = el('article', 'wl-card' + (live ? '' : ' is-soon'));
     c.setAttribute('aria-label', 'Video ' + v.number + ': ' + v.title + (live ? '' : ', coming soon'));
     c.appendChild(watchThumb(v));
+    var a = live ? actFor('video', v.id) : null;
     var body = el('div', 'wl-body');
-    add(body, el('p', 'wl-k', 'Video ' + (v.number < 10 ? '0' : '') + v.number + ' · ' + v.duration), el('h4', 'wl-t', v.title), el('p', 'wl-d', v.description));
-    var foot = el('p', 'wl-foot');
-    if (live) foot.appendChild(el('span', 'wl-chip is-live', v.locked ? 'Included with Mada Academy' : 'Available'));
-    else foot.appendChild(el('span', 'wl-chip', 'Coming soon'));
-    body.appendChild(foot);
+    var k = el('p', 'wl-k', 'Video ' + pad(v.number) + (live ? ' · ' + v.duration : ''));
+    if (a && a.completed) { var w = el('span', 'wl-done'); add(w, icon('check'), el('span', null, 'Watched')); k.appendChild(w); }
+    add(body, k, el('h4', 'wl-t', v.title), el('p', 'wl-d', v.description));
+    var foot = el('div', 'wl-foot');
     if (live) {
-      var play = btn(v.locked ? 'Unlock with Mada Academy' : 'Watch video', 'btn ' + (v.locked ? 'btn-secondary' : 'btn-primary') + ' wl-play', function () {
-        if (v.locked) { var u = document.getElementById('ln-upgrade'); if (u) { u.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } }
-        openVideo(v, play);
-      });
-      play.setAttribute('aria-label', (v.locked ? 'Unlock with Mada Academy: ' : 'Watch video ' + v.number + ': ') + v.title);
-      body.appendChild(play);
-    }
+      var label = v.locked ? 'Unlock with Mada Academy' : a && a.completed ? 'Watch again' : a && a.position_secs ? 'Resume video' : 'Watch video';
+      var play = btn(label, 'btn btn-sm ' + (v.locked || (a && a.completed) ? 'btn-ghost' : 'btn-primary') + ' wl-play', function () { openWatch(v, play); });
+      play.setAttribute('aria-label', label + ': video ' + v.number + ', ' + v.title);
+      if (v.locked) play.insertBefore(icon('lock'), play.firstChild);
+      foot.appendChild(play);
+    } else foot.appendChild(el('span', 'wl-soon', 'Coming soon'));
+    body.appendChild(foot);
     c.appendChild(body);
     return c;
   }
-  // Secure playback: the server (learn-video) checks Academy access and returns short-lived signed links to a private file. Nothing here
-  // knows a permanent file address, and the link is never written to the page text or storage.
-  function openVideo(v, opener) {
-    var dlg = el('div', 'vp-overlay'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', v.title);
+  // A full-screen layer with a close button. Returns the box to fill and the function that closes it.
+  function overlay(label, opener, onShut) {
+    var dlg = el('div', 'vp-overlay'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', label);
     var box = el('div', 'vp-box');
-    var close = btn('\u00D7', 'vp-close', shut); close.setAttribute('aria-label', 'Close video');
-    var title = el('p', 'vp-title', 'Video ' + v.number + ': ' + v.title);
-    var stage = el('div', 'vp-stage'); var msg = el('p', 'vp-msg', 'Preparing your video...'); msg.setAttribute('role', 'status'); stage.appendChild(msg);
-    add(box, close, title, stage); dlg.appendChild(box); document.body.appendChild(dlg);
+    var close = btn('×', 'vp-close', shut); close.setAttribute('aria-label', 'Close');
+    box.appendChild(close); dlg.appendChild(box); document.body.appendChild(dlg);
     var prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     function shut() {
-      var vid = stage.querySelector('video'); if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
+      if (!dlg.parentNode) return;
+      if (onShut) onShut();
       document.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow;
-      if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
-      if (opener) opener.focus();
+      dlg.parentNode.removeChild(dlg);
+      if (opener && opener.isConnected) opener.focus();
     }
     function onKey(e) { if (e.key === 'Escape') shut(); }
     document.addEventListener('keydown', onKey);
     dlg.addEventListener('click', function (e) { if (e.target === dlg) shut(); });
     close.focus();
-    fn('learn-video', { video: v.id }).then(function (r) {
-      if (!dlg.parentNode) return;
-      if (r.status === 401) { shut(); return expired(); }
-      if (!r.ok || !r.json || !r.json.url) {
-        msg.textContent = r.status === 403 ? 'This video is included with Mada Academy.' : errText(r, 'This video could not be loaded. Try again shortly.');
-        return;
-      }
-      clear(stage);
-      var vid = document.createElement('video');
-      vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.preload = 'metadata';
-      vid.setAttribute('controlsList', 'nodownload noremoteplayback'); vid.setAttribute('disablePictureInPicture', ''); vid.setAttribute('crossorigin', 'anonymous');
-      vid.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      vid.addEventListener('error', function () { clear(stage); stage.appendChild(el('p', 'vp-msg', 'This video could not be played. Close it and try again.')); });
-      if (r.json.captions) { var tr = document.createElement('track'); tr.kind = 'captions'; tr.label = 'English'; tr.srclang = 'en'; tr.src = r.json.captions; tr.default = true; vid.appendChild(tr); }
-      vid.src = r.json.url;
-      stage.appendChild(vid);
+    return { el: dlg, box: box, shut: shut };
+  }
+  // Secure playback: the server (learn-video) checks Academy access and returns short-lived signed links to a private file. Nothing here
+  // knows a permanent file address, and the link is never written to the page text or storage.
+  function openVideo(v, opener) {
+    var stage = el('div', 'vp-stage'), vid = null, saved = 0;
+    function keep(done) {
+      if (!vid || !(vid.currentTime > 0)) return;
+      var finished = done || (vid.duration > 0 && vid.currentTime / vid.duration >= 0.9);
+      saved = vid.currentTime; remember('video', v.id, vid.currentTime, finished);
+    }
+    var o = overlay(v.title, opener, function () {
+      if (vid) { keep(false); vid.pause(); vid.removeAttribute('src'); vid.load(); vid = null; }
+      // Show the new "watched" and "resume" states if the course page is still on screen.
+      var sec = document.getElementById('ln-watch'); if (sec && dash.watch) sec.replaceWith(watchSection(dash.watch));
     });
+    o.box.appendChild(el('p', 'vp-title', 'Video ' + v.number + ': ' + v.title));
+    o.box.appendChild(stage);
+    var prev = neighbourVideo(v, -1), next = neighbourVideo(v, 1);
+    var nav = el('div', 'vp-nav');
+    if (prev) nav.appendChild(btn('← Previous video', 'vp-navbtn', function () { o.shut(); openWatch(prev); }));
+    nav.appendChild(el('span'));
+    if (next) nav.appendChild(btn('Next video →', 'vp-navbtn', function () { o.shut(); openWatch(next); }));
+    o.box.appendChild(nav);
+    var after = videoNext(v, o.shut); o.box.appendChild(after);
+    function problem(text) {
+      clear(stage);
+      var wrap = el('div', 'vp-problem'); wrap.setAttribute('role', 'alert');
+      add(wrap, el('p', 'vp-msg', text), btn('Try again', 'btn btn-light btn-sm', fetchVideo));
+      stage.appendChild(wrap);
+    }
+    function fetchVideo() {
+      clear(stage); var msg = el('p', 'vp-msg', 'Preparing your video…'); msg.setAttribute('role', 'status'); stage.appendChild(msg);
+      fn('learn-video', { video: v.id }).then(function (r) {
+        if (!o.el.parentNode) return;
+        if (r.status === 401) { o.shut(); return expired(); }
+        if (r.status === 403) { msg.textContent = 'This video is included with Mada Academy.'; return; }
+        if (!r.ok || !r.json || !r.json.url) return problem(errText(r, 'This video could not be loaded.'));
+        clear(stage);
+        var a = actFor('video', v.id), from = saved || (a && !a.completed && a.position_secs) || 0, lastSave = 0;
+        vid = document.createElement('video');
+        vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.preload = 'metadata';
+        vid.setAttribute('controlsList', 'nodownload noremoteplayback'); vid.setAttribute('disablePictureInPicture', ''); vid.setAttribute('crossorigin', 'anonymous');
+        vid.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        vid.addEventListener('loadedmetadata', function () { if (!vid) return; if (from > 5 && from < vid.duration - 5) vid.currentTime = from; remember('video', v.id, vid.currentTime || 0, false); });
+        vid.addEventListener('timeupdate', function () { if (vid && Math.abs(vid.currentTime - lastSave) >= 15) { lastSave = vid.currentTime; keep(false); } });
+        vid.addEventListener('pause', function () { keep(false); });
+        vid.addEventListener('ended', function () { keep(true); after.classList.add('is-ended'); try { after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} });
+        vid.addEventListener('error', function () { if (!vid) return; saved = vid.currentTime || saved; problem('This video could not be played.'); });
+        if (r.json.captions) { var tr = document.createElement('track'); tr.kind = 'captions'; tr.label = 'English'; tr.srclang = 'en'; tr.src = r.json.captions; tr.default = true; vid.appendChild(tr); }
+        vid.src = r.json.url;
+        stage.appendChild(vid);
+      });
+    }
+    fetchVideo();
+  }
+  // Practise a video's concept with Nour: in writing here, or by voice where the video has a published lesson.
+  function openNour(v) {
+    var o = overlay('Practise with ' + COACH, null);
+    o.box.classList.add('vp-chat');
+    var l = lessonForVideo(v);
+    add(o.box, el('p', 'vp-title', 'Practise with ' + COACH + ' · ' + v.title));
+    var panel = el('div', 'vp-panel');
+    panel.appendChild(chatPanel('video:' + v.id, dash.map.videos[v.id].opener, function () { return { action: 'chat', video: v.id, module: l && !l.locked ? l.key : undefined }; }));
+    if (l && !l.locked && VOICE_SRC) panel.appendChild(btn('Talk it through by voice instead', 'btn btn-ghost btn-sm', function () {
+      o.shut();
+      fn('learn-state', { action: 'module', module: l.key }).then(function (r) {
+        if (r.status === 401) return expired();
+        if (!r.ok) return failed(load, errText(r));
+        moduleCache[l.key] = r.json.module; coachIntro(l.key, v.id);
+      });
+    }));
+    o.box.appendChild(panel);
   }
   function watchSection(w) {
     var sec = el('section', 'ln-section'); sec.id = 'ln-watch'; sec.setAttribute('aria-labelledby', 'ln-watch-h');
     var head = el('div', 'ln-sec-head');
     var h = el('h2', 'ln-h2', 'Watch & Learn'); h.id = 'ln-watch-h';
-    add(head, h, el('span', 'ln-note', w.counts.available + ' of ' + w.counts.total + ' videos available'));
+    head.appendChild(h);
     sec.appendChild(head);
-    sec.appendChild(el('p', 'ln-note wl-intro', 'Short animated explainers that go with the lessons. New videos are added over time, and watching is always optional.'));
+    sec.appendChild(el('p', 'ln-note wl-intro', 'Short animated explainers that go with the lessons. Watching is always optional.'));
     var byId = {}; w.videos.forEach(function (v) { byId[v.id] = v; });
-    w.modules.forEach(function (m, i) {
+    var last = actList().filter(function (a) { return a.kind === 'video' && byId[a.item_key]; })[0];
+    var openId = last ? byId[last.item_key].module : w.modules[0] && w.modules[0].id;
+    w.modules.forEach(function (m) {
       var d = document.createElement('details'); d.className = 'ln-stage wl-mod'; d.id = 'wl-mod-' + m.id;
-      if (i === 0) d.open = true;
+      if (m.id === openId) d.open = true;
       var sm = document.createElement('summary');
       var vids = m.videos.map(function (id) { return byId[id]; }).filter(Boolean);
-      var avail = vids.filter(function (v) { return v.status === 'available'; }).length;
-      add(sm, el('span', 'ln-stage-t', 'Module ' + m.order + ': ' + m.title), el('span', 'ln-note', vids.length + ' videos' + (avail ? ' · ' + avail + ' available' : '')));
+      var launched = vids.some(function (v) { return v.status === 'available'; });
+      var seen = vids.filter(function (v) { return (actFor('video', v.id) || {}).completed; }).length;
+      add(sm, el('span', 'ln-stage-t', 'Module ' + m.order + ': ' + m.title), el('span', 'ln-note', !launched ? 'Coming soon' : vids.length + ' videos' + (seen ? ' · ' + seen + ' watched' : '')));
       d.appendChild(sm);
       add(d, el('p', 'wl-mod-d', m.description));
       var grid = el('div', 'wl-grid'); vids.forEach(function (v) { grid.appendChild(watchCard(v)); });
@@ -383,20 +590,6 @@
       sec.appendChild(d);
     });
     return sec;
-  }
-  // Videos that go with one lesson (matched from the same catalog). Shown on the lesson page as a quiet note, never as a requirement.
-  function lessonVideos(key) {
-    if (!dash.watch) return null;
-    var vids = dash.watch.videos.filter(function (v) { return v.lessons.indexOf(key) >= 0; });
-    if (!vids.length) return null;
-    var box = el('div', 'wl-related');
-    box.appendChild(el('p', 'wl-related-k', 'Related video' + (vids.length > 1 ? 's' : '') + ' (optional)'));
-    vids.forEach(function (v) {
-      var row = el('p', 'wl-related-row');
-      add(row, el('span', 'wl-related-t', 'Video ' + (v.number < 10 ? '0' : '') + v.number + ': ' + v.title), el('span', 'wl-chip' + (v.status === 'available' ? ' is-live' : ''), v.status === 'available' ? 'Available' : 'Coming soon'));
-      box.appendChild(row);
-    });
-    return box;
   }
 
   // The learning roadmap. State is always said in words as well as shown: Completed, In progress, Up next, Coming soon.
@@ -575,13 +768,14 @@
   }
 
   // ---------------------------------------------------------------- module page
-  function openModule(key) {
+  function openModule(key, goTo) {
     spin('Opening the lesson…');
     fn('learn-state', { action: 'module', module: key }).then(function (r) {
       if (r.status === 401) return expired();
       if (r.status === 403) { load(); return; }
-      if (!r.ok) return failed(function () { openModule(key); }, errText(r));
-      moduleCache[key] = r.json.module; showModule(key);
+      if (!r.ok) return failed(function () { openModule(key, goTo); }, errText(r));
+      moduleCache[key] = r.json.module; remember('lesson', key); showModule(key); top();
+      if (goTo === 'exercise') { var ex = app.querySelector('.ln-exercise'); if (ex) ex.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
   }
   function infoFor(key) {
@@ -647,7 +841,7 @@
     var gt = el('div', 'ln-goal-tx');
     add(gt, el('p', 'ln-goal-k', 'What you will learn'), el('p', 'ln-goal-v', m.objective));
     var gm = el('p', 'ln-goal-meta');
-    add(gm, icon('clock'), document.createTextNode('About ' + m.minutes + ' minutes'), el('span', 'ln-dotsep', '·'), document.createTextNode(m.exercises.length + (m.exercises.length === 1 ? ' exercise' : ' exercises')), el('span', 'ln-dotsep', '·'), document.createTextNode('Nour can help'));
+    add(gm, icon('clock'), document.createTextNode('About ' + m.minutes + ' minutes'), el('span', 'ln-dotsep', '·'), document.createTextNode(m.exercises.length + (m.exercises.length === 1 ? ' exercise' : ' exercises')));
     gt.appendChild(gm);
     add(goal, gi, gt);
     app.appendChild(goal);
@@ -655,7 +849,6 @@
     var read = el('div', 'ln-read'), watch = el('div', 'ln-watch'); watch.hidden = true;
     var fmt = formatSwitch(key, read, watch, m.videos || []);
     app.appendChild(fmt);
-    var rel = lessonVideos(key); if (rel) app.appendChild(rel);
     if (VOICE_SRC) { var sums = el('div', 'ln-sums-holder'); app.appendChild(sums); savedSummaries(key, sums); }
 
     var body = el('div', 'ln-body');
@@ -681,6 +874,12 @@
     add(foot, complete, note);
     read.appendChild(foot);
 
+    function openChat() {
+      chat.open = true; chat.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var ta = chat.querySelector('textarea'); if (ta) try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+    }
+    read.appendChild(lessonNext(key, place, openChat));
+
     // ---- previous / next
     if (place && (place.prev || place.next)) {
       var pn = el('div', 'ln-prevnext');
@@ -697,10 +896,7 @@
     layout.appendChild(main);
     if (place) {
       var side = lessonSide(key, place);
-      var ask = btn('Ask ' + COACH + ' about this lesson', 'btn btn-ghost ln-side-ask', function () {
-        chat.open = true; chat.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        var ta = chat.querySelector('textarea'); if (ta) try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
-      });
+      var ask = btn('Practise with ' + COACH, 'btn btn-ghost ln-side-ask', openChat);
       var ic = icon('chat'); ask.insertBefore(ic, ask.firstChild);
       side.appendChild(ask);
       layout.appendChild(side);
@@ -740,7 +936,7 @@
     var wrap = el('div', 'ln-formats'); wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', 'How would you like to learn this module?');
     var bRead = el('button', 'ln-fmt'), bTalk = el('button', 'ln-fmt'), bWatch = videos.length ? el('button', 'ln-fmt') : null;
     [bRead, bTalk, bWatch].forEach(function (b) { if (b) b.type = 'button'; });
-    add(bRead, icon('book'), el('span', null, 'Read & Practice'));
+    add(bRead, icon('book'), el('span', null, 'Read & Learn'));
     add(bTalk, icon('mic'), el('span', null, 'Talk with ' + COACH));
     function show(which) {
       read.hidden = which !== 'read'; watch.hidden = which !== 'watch';
@@ -760,11 +956,14 @@
       wrap.appendChild(bWatch);
     }
     if (!bWatch) {
-      // No video yet: say so plainly. A disabled button, never a player with nothing in it.
-      var soon = el('button', 'ln-fmt'); soon.type = 'button'; soon.disabled = true;
-      soon.setAttribute('aria-label', 'Watch and learn: video explainers are coming soon');
-      add(soon, icon('play'), el('span', null, 'Watch & Learn'), el('small', 'ln-soon', 'Coming soon'));
-      wrap.appendChild(soon);
+      // Videos for this lesson come from the catalog. With none published, no tab is shown.
+      var first = videosFor(key)[0];
+      if (first) {
+        var see = el('button', 'ln-fmt'); see.type = 'button';
+        add(see, icon('play'), el('span', null, 'Watch & Learn'));
+        see.addEventListener('click', function () { openWatch(first, see); });
+        wrap.appendChild(see);
+      }
     }
     show('read');
     return wrap;
@@ -811,7 +1010,7 @@
 
   function fmtDay(iso) { try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); } catch (e) { return ''; } }
   function monthlyCapScreen(key, text) {
-    coachScreen(key, 'Monthly call limit reached', text + ' You can keep learning with the module text and the written tutor until then.');
+    coachScreen(key, 'Monthly call limit reached', text + ' You can keep learning with the lesson text and practise with ' + COACH + ' in writing until then.');
   }
 
   function trialUsed(key) {
@@ -822,8 +1021,9 @@
 
   // Ask first, so a candidate whose free call is gone never sees the recording notice or the microphone prompt. If the check fails, carry on:
   // the server decides again when the call starts.
-  function coachIntro(key) {
-    coachKey = key;
+  var coachFocus = null;   // the video the learner launched the call from, if any
+  function coachIntro(key, videoId) {
+    coachKey = key; coachFocus = videoId || null;
     spin('One moment…');
     fn('learn-voice', { action: 'status' }, 15000).then(function (r) {
       if (r.status === 401) return expired();
@@ -831,7 +1031,7 @@
       if (j && j.free_call_used) return trialUsed(key);
       var mo = j && j.monthly;
       if (mo && mo.used_minutes >= mo.cap_minutes) return monthlyCapScreen(key, 'You have used your ' + mo.cap_minutes + ' coach minutes for this month. Your minutes reset on ' + fmtDay(mo.resets_on) + '.');
-      if (j && j.available === false) return coachScreen(key, COACH + ' is not available right now', 'Please try again later. You can still read the module and ask the written tutor your questions.');
+      if (j && j.available === false) return coachScreen(key, COACH + ' is not available right now', 'Please try again later. You can still read the lesson and practise with Nour in writing.');
       coachIntroScreen(key, j && j.full === false, mo);
     });
   }
@@ -872,13 +1072,13 @@
 
   // A screen that returns to the module, with the module key found from the current module.
   var coachKey = null;
-  function coachBack(title, text) { coachScreen(coachKey, title, text, { label: 'Try again', go: function () { coachIntro(coachKey); } }); }
+  function coachBack(title, text) { coachScreen(coachKey, title, text, { label: 'Try again', go: function () { coachIntro(coachKey, coachFocus); } }); }
 
   function coachBegin(key) {
     coachKey = key;
     spin('Getting ' + COACH + ' ready…');
     loadVoice().then(function () {
-      fn('learn-voice', { action: 'start', module: key, consent: true, consent_version: COACH_CONSENT_VERSION }, 30000).then(function (r) {
+      fn('learn-voice', { action: 'start', module: key, video: coachFocus || undefined, consent: true, consent_version: COACH_CONSENT_VERSION }, 30000).then(function (r) {
         if (r.status === 401) return expired();
         if (r.status === 0) return coachBack('We could not start the call', 'Check your connection and try again. If it keeps happening, wait a minute first.');
         if (!r.ok) {
@@ -887,7 +1087,7 @@
           if (code === 'locked') return coachScreen(key, 'This lesson is part of Mada Academy', 'Lessons 1 and 2 are free. The rest are included with Mada Academy.');
           if (code === 'monthly_cap') return monthlyCapScreen(key, errText(r));
           if (code === 'fair_use' || code === 'call_in_progress') return coachScreen(key, code === 'fair_use' ? 'That is enough talking for today' : 'A call is already in progress', errText(r), code === 'call_in_progress' ? { label: 'Try again', go: function () { coachBegin(key); } } : null);
-          if (code === 'not_configured') return coachScreen(key, COACH + ' is not available right now', 'Please try again later. You can still read the module and ask the written tutor your questions.');
+          if (code === 'not_configured') return coachScreen(key, COACH + ' is not available right now', 'Please try again later. You can still read the lesson and practise with Nour in writing.');
           return coachBack('We could not start the call', errText(r, 'Please try again shortly.'));
         }
         coachConnect(key, r.json);
@@ -1001,7 +1201,7 @@
       var capped = secs >= COACH_CAP_SECS - 5;
       coachScreen(key, capped ? 'Your session has ended' : 'Call ended',
         (capped ? 'The session reached its 30-minute limit. ' : '') + 'When you are ready, write up the exercise on the page for written feedback, or move on to the next module.',
-        { label: 'Talk again', go: function () { coachIntro(key); } });
+        { label: 'Talk again', go: function () { coachIntro(key, coachFocus); } });
       if (secs >= 60) {
         var slot = el('div', 'ln-sum-slot'), box = app.querySelector('.ln-coach-screen');
         if (box) { box.insertBefore(slot, box.querySelector('.btn-row')); loadSummary(slot, s.session_id); }
@@ -1397,11 +1597,11 @@
     var send = btn(saved ? 'Get feedback on a new attempt' : 'Get feedback', 'btn btn-primary', function () {
       var payload = { action: 'feedback', exercise: ex.key };
       if (ex.fields) { var o = {}; ex.fields.forEach(function (f) { o[f.id] = inputs[f.id].value; }); payload.fields = o; } else { payload.submission = single.value; }
-      send.disabled = true; status.textContent = 'Your tutor is reading your answer. This usually takes 15 to 40 seconds…';
+      send.disabled = true; status.textContent = 'Reviewing your answer. This usually takes 15 to 40 seconds…';
       fn('learn-tutor', payload, 90000).then(function (r) {
         send.disabled = false;
         if (r.status === 401) return expired();
-        if (!r.ok) { status.textContent = errText(r, 'The tutor could not answer just now. Your work is kept; try again.'); return; }
+        if (!r.ok) { status.textContent = errText(r, 'Feedback could not be written just now. Your work is kept; try again.'); return; }
         status.textContent = 'Attempt ' + r.json.attempt_no + ' saved.';
         dash.exercises[ex.key] = { count: r.json.attempt_no, latest: { attempt_no: r.json.attempt_no, feedback: r.json.feedback } };
         showFeedback(result, r.json.feedback, r.json.attempt_no);
@@ -1488,32 +1688,40 @@
     box.appendChild(wrap);
   }
 
-  // ---------------------------------------------------------------- tutor chat
-  function chatBox(key) {
-    var d = document.createElement('details'); d.className = 'card ln-chat';
-    d.appendChild(el('summary', null, 'Ask the tutor a question about this module'));
+  // ---------------------------------------------------------------- practising with Nour in writing
+  function chatPanel(histKey, opener, payload) {
+    var wrap = el('div', 'ln-chat-panel');
     var log = el('div', 'ln-chat-log'); log.setAttribute('aria-live', 'polite');
-    var hist = chatHistory[key] = chatHistory[key] || [];
+    var hist = chatHistory[histKey] = chatHistory[histKey] || [];
     function draw(role, text) { var m = el('div', 'ln-msg ' + role); m.appendChild(paragraphs(text, 'ln-text')); log.appendChild(m); log.scrollTop = log.scrollHeight; }
+    if (opener) draw('assistant', opener);
     hist.forEach(function (t) { draw(t.role, t.content); });
     var form = el('form', 'ln-chat-form');
-    var ta = el('textarea'); ta.rows = 2; ta.maxLength = 800; ta.placeholder = 'For example: how do I know which branch to start with?'; ta.setAttribute('aria-label', 'Your question');
-    var go = el('button', 'btn btn-primary btn-sm', 'Ask'); go.type = 'submit';
-    var note = el('p', 'muted small', 'The tutor gives hints rather than doing the exercise for you.');
+    var ta = el('textarea'); ta.rows = 2; ta.maxLength = 800; ta.placeholder = opener ? 'Type your answer, or ask a question' : 'For example: how do I know which branch to start with?'; ta.setAttribute('aria-label', 'Your message to ' + COACH);
+    var go = el('button', 'btn btn-primary btn-sm', 'Send'); go.type = 'submit';
+    var note = el('p', 'muted small', COACH + ' is an AI coach. It gives hints rather than doing the work for you, and nothing here is scored.');
     add(form, ta, go);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var q = ta.value.trim(); if (!q) return;
       go.disabled = true; draw('user', q); ta.value = '';
       var pending = el('div', 'ln-msg assistant muted', 'Thinking…'); log.appendChild(pending);
-      fn('learn-tutor', { action: 'chat', module: key, message: q, history: hist.slice(-8) }, 60000).then(function (r) {
+      var body = payload(); body.message = q; body.history = hist.slice(-8); if (opener) body.practice = true;
+      fn('learn-tutor', body, 60000).then(function (r) {
         go.disabled = false; log.removeChild(pending);
         if (r.status === 401) return expired();
-        if (!r.ok) { draw('assistant', errText(r, 'The tutor could not answer just now. Try again.')); return; }
+        if (!r.ok) { ta.value = q; draw('assistant', errText(r, COACH + ' could not answer just now. Try again.')); return; }
         hist.push({ role: 'user', content: q }); hist.push({ role: 'assistant', content: r.json.reply }); draw('assistant', r.json.reply);
       });
     });
-    add(d, log, form, note);
+    add(wrap, log, form, note);
+    return wrap;
+  }
+  function chatBox(key) {
+    var d = document.createElement('details'); d.className = 'card ln-chat';
+    d.appendChild(el('summary', null, 'Practise with ' + COACH));
+    var m = dash.map && dash.map.lessons[key];
+    d.appendChild(chatPanel(key, m ? m.opener : null, function () { return { action: 'chat', module: key }; }));
     return d;
   }
 
