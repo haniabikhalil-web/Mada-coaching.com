@@ -116,8 +116,39 @@ HORIZON = '''<div class="horizon" aria-hidden="true"><span class="h-line"></span
 # ---------------------------------------------------------------- home
 def hero_ai_btn(ctx):
     """Primary landing-page CTA: start the free first AI interview (funnel entry). Falls back to plain Mada AI wording when the free interview is off."""
-    text = 'Test your skills with a free AI interview' if C.FREE_FIRST_LIVE else 'Practice with Mada AI'
+    text = 'Test your skills with a free AI interview' if C.FREE_FIRST_LIVE else 'Practise with Mada AI'
     return f'<a class="btn btn-primary" href="{ctx.url("ai/case-practice/start")}">{text} <span class="arrow" aria-hidden="true">&rarr;</span></a>'
+
+
+def callout(ic, title, text, action, cls=''):
+    """A guidance card with an icon, one sentence and one action. Used wherever a page points to a next step."""
+    return f'''<div class="callout reveal{' ' + cls if cls else ''}">{icon(ic)}<div class="callout-body"><h3>{title}</h3><p>{text}</p></div><div class="callout-act">{action}</div></div>'''
+
+
+def learn_footer(u):
+    """The two cards under a Mada AI learning tool: a coach, and the learner's account."""
+    def nav(href, ic, title, text, cta):
+        return (f'<a class="m-nav-card" href="{href}"><span class="m-icon">{icon(ic, wrap=False)}</span><span class="m-nav-body">'
+                f'<span class="m-nav-title">{title}</span><span class="m-nav-text">{text}</span>'
+                f'<span class="m-nav-cta">{cta} <span class="m-link-arrow" aria-hidden="true">&rarr;</span></span></span></a>')
+    return ('<div class="m-nav-grid m-nav-pair">'
+            + nav(u('expert'), 'people', 'Learn with an expert', 'Complement your learning with personalised guidance from an experienced consulting coach.', 'Work with a Mada coach')
+            + nav(u('ai/account'), 'dashboard', 'Your Mada account', 'Manage your membership, access your learning tools and track your progress.', 'Go to My Mada')
+            + '</div>')
+
+
+def home_ai_tools():
+    """Only what a candidate can actually use today, by product name."""
+    tools = []
+    if C.LEARN_LISTED:
+        tools.append(('book', 'Mada Academy'))
+    if C.AI_PRACTICE_LIVE:
+        tools.append(('mic', 'Case Interviews'))
+    if C.MATHS_PAID_LIVE:
+        tools.append(('bolt', 'Case Math Mastery'))
+    if C.READINESS_LIVE and C.READINESS_LISTED:
+        tools.append(('search', 'Readiness Assessment'))
+    return tools
 
 
 def home():
@@ -153,7 +184,10 @@ def home():
       <a class="card pick reveal" href="{u('expert#offer')}"><span class="tag">Offer received</span><h3>I have an offer</h3><p>Understand the level and package, then negotiate the right things.</p><span class="pick-go">Offer and negotiation <span class="arrow" aria-hidden="true">&rarr;</span></span></a>
       <a class="card pick reveal" href="{u('expert#progress')}"><span class="tag">Already consulting</span><h3>I&rsquo;m already a consultant</h3><p>Onboarding, reviews and promotion, with someone outside the problem.</p><span class="pick-go">Progress <span class="arrow" aria-hidden="true">&rarr;</span></span></a>
     </div>
-    <p class="muted" style="margin-top:24px">Not sure? <a href="{u('expert#full-journey')}">The Full Journey</a> covers the whole process as one engagement.</p>
+    <div class="callouts two">
+      {callout('chat', 'Not sure where to start?', 'Speak with us about your goals, where you are in the recruitment process and how Mada can support you.', intro_btn(ctx, 'btn-primary btn-sm'))}
+      {callout('route', 'Support throughout your entire consulting journey', 'From positioning and applications to interview preparation and offer negotiation, get comprehensive support through one engagement.', f'<a class="btn btn-ghost btn-sm" href="{u("expert#full-journey")}">Explore the Full Journey <span class="arrow" aria-hidden="true">&rarr;</span></a>')}
+    </div>
   </div>
 </section>
 
@@ -179,8 +213,15 @@ def home():
       <h2>Four steps, from target list to promotion</h2>
     </div>
     {journey_block(ctx)}
-    <p style="margin-top:28px"><a href="{u('how-it-works')}">How a Mada engagement works <span class="arrow" aria-hidden="true">&rarr;</span></a></p>
-    <p class="muted" style="margin-top:12px">Want to practice between sessions? <a href="{u('ai')}">Mada AI</a> has self-serve tools for case interviews and Case Math Mastery, with more coming soon. <a href="{u('ai')}">Meet Mada AI <span class="arrow" aria-hidden="true">&rarr;</span></a></p>
+    <div class="callouts">
+      {callout('compass', 'How a Mada engagement works', 'Discover how we tailor your coaching experience to your goals, recruitment timeline and development needs.', f'<a class="btn btn-ghost btn-sm" href="{u("how-it-works")}">See how it works <span class="arrow" aria-hidden="true">&rarr;</span></a>')}
+      <div class="ai-feature reveal">
+        <div class="ai-feature-text"><h3>Keep improving between coaching sessions</h3>
+          <p>Build your consulting skills with Mada Academy, practise interviews with AI-powered interviewers, strengthen your case math and get personalised feedback &mdash; whenever you need it.</p>
+          <a class="btn btn-primary btn-sm" href="{u('ai')}">Explore Mada AI <span class="arrow" aria-hidden="true">&rarr;</span></a></div>
+        <ul class="ai-feature-list">{''.join(f'<li>{icon(ic)}<span>{t}</span></li>' for ic, t in home_ai_tools())}</ul>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -284,9 +325,9 @@ def how_it_works():
   <div class="wrap">
     <div class="split">
       <div class="reveal"><p class="eyebrow">Between sessions</p>
-        <h2>Practice more with Mada AI</h2></div>
-      <div class="reveal"><p>Mada AI is a set of self-serve tools for case practice, case math and interview preparation, for when repetition matters.</p>
-        <p>Case Interviews and Case Math Mastery are available now, with more tools coming soon. Every coaching service is available today.</p>
+        <h2>Practise more with Mada AI</h2></div>
+      <div class="reveal"><p>Mada AI is a set of self-serve tools for learning case solving, practising case interviews and building case math speed, for when repetition matters.</p>
+        <p>Mada Academy, Case Interviews, Case Math Mastery and the Readiness Assessment are available now, alongside every coaching service.</p>
         <div class="btn-row" style="margin-top:24px"><a class="btn btn-light" href="{u('ai')}">Meet Mada AI</a></div></div>
     </div>
   </div>
@@ -396,8 +437,8 @@ def services():
 <section class="bg-mist tight">
   <div class="wrap">
     <div class="xsell reveal">
-      <div><h2>Want to practice between coaching sessions?</h2>
-        <p class="muted">Use Mada AI for on-demand case interviews and case math practice whenever you need them, with more tools coming soon.</p></div>
+      <div><h2>Keep improving between coaching sessions</h2>
+        <p class="muted">Use Mada AI to learn case solving, practise case interviews and build your case math, whenever you need it.</p></div>
       <a class="btn btn-ghost" href="{u('ai')}">Explore Mada AI</a>
     </div>
   </div>
@@ -435,8 +476,8 @@ def ai():
     hero_primary = (f'<a class="btn btn-primary" href="{u("ai/readiness")}" data-lp="assess_hero">Assess my readiness {arrow}</a>' if ready_live
                     else '<a class="btn btn-primary" href="#tools">See the tools ' + arrow + '</a>')
     hero_secondary = (f'<a class="btn btn-ghost" href="{u("ai/case-practice/start")}" data-lp="free_interview">{case_cta} {arrow}</a>' if case_live else '')
-    free_note = ('The assessment and your first AI interview are free.' if (ready_live and free_first) else
-                 'The assessment is free.' if ready_live else '')
+    # Names no entitlement: what is free is said on each product card below.
+    free_note = 'Explore Mada for free and discover the tools that can help you prepare with confidence.' if (ready_live or free_first) else ''
 
     # ---- 2. Journey: the same card style as "Four steps, one journey" on the Expert page.
     steps = [
@@ -525,10 +566,10 @@ def ai():
           f'<p class="b2 bot"><b>Nour</b><span class="nw" aria-hidden="true">{nw}</span>Of course. What is your first branch, and why does it come first?</p>'
           '<p class="b3 you">Costs, because profit fell while revenue held.</p>'
           f'<p class="b4 bot"><b>Nour</b><span class="nw" aria-hidden="true">{nw}</span>Good. What would you test next to confirm it?</p></div>')
-    wt = ('<div class="ai-vis lp-watch"><span class="lp-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="ai-pill soon">Coming soon</span></div>')
-    acad = [('01', 'book', 'Read and practise', 'Written lessons with interactive exercises and specific feedback.', rd),
-            ('02', 'chat', 'Talk with Nour', 'Your AI tutor: explain, question, structure and work through cases.', tk),
-            ('03', 'play', 'Watch and learn', 'Short video lessons that explain concepts visually.', wt)]
+    wt = ('<div class="ai-vis lp-watch"><span class="lp-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></div>')
+    acad = [('01', 'book', 'Read &amp; Learn', 'Written lessons with interactive exercises and specific feedback.', rd),
+            ('02', 'play', 'Watch &amp; Learn', 'Short animated videos that explain concepts visually.', wt),
+            ('03', 'chat', 'Talk with Nour', 'Your AI coach: explains, questions you and works through cases with you.', tk)]
     acad_html = ''.join(f'<li class="ai-step reveal"><div class="ai-step-top">{icon(ic)}<span class="ai-num">{n}</span></div><h3>{t}</h3><p>{d}</p><div class="ai-step-vis">{v}</div></li>'
                         for n, ic, t, d, v in acad)
     previews = f'''<section id="inside">
@@ -549,7 +590,7 @@ def ai():
   <div class="wrap lp-aa">
     <div>
       <p class="eyebrow">Mada AI All Access</p>
-      <h2>Everything you need. One membership.</h2>
+      <h2 class="lp-aa-h"><span>Everything you need.</span><span>One membership.</span></h2>
       <p class="lede">Learn, practise and improve with full access to the Mada AI preparation experience.</p>
       <p class="lp-aa-price"><b>$400</b> / month <span>&middot; opening soon</span></p>
       <div class="btn-row"><a class="btn btn-primary" data-waitlist="All Access" data-lp="all_access" href="{waitlist_href('All Access')}">Explore All Access {arrow}</a></div>
@@ -585,7 +626,7 @@ def ai():
     # ---- 7. Candidate journeys: illustrative personas, clearly not customer quotes.
     personas = [
         ('Mohammad', 'Early-career candidate', 'Preparing for his first consulting interviews. He starts with the foundations and builds confidence in case structures before practising aloud.', ['Readiness Assessment', 'Mada Academy', 'Case Math Mastery']),
-        ('Eddy', 'Experienced professional', 'Moving into consulting from industry. He turns his business experience into structured case solving and sharpens how he performs in interviews.', ['Mada Academy', 'Case Interviews', 'Fit Interviews (coming soon)']),
+        ('Eddy', 'Experienced professional', 'Moving into consulting from industry. He turns his business experience into structured case solving and sharpens how he performs in interviews.', ['Mada Academy', 'Case Interviews', 'Readiness Assessment']),
         ('Neha', 'Targeting competitive firms', 'Already well prepared. She uses realistic practice to find subtle weaknesses and refine her communication.', ['Case Interviews', 'Case Math Mastery', 'Expert coaching']),
     ]
     p_html = ''.join(f'''<article class="lp-person reveal"><div class="lp-person-top"><span class="lp-av" aria-hidden="true">{n[0]}</span><div><h3>{n}</h3><span class="tag">{r}</span></div></div>
@@ -624,7 +665,6 @@ def ai():
 <div id="waitlist-cfg" hidden data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}"></div>
 '''
     page('ai', 'Mada AI',
-         'Mada AI: assess your readiness, learn case solving, practise realistic AI interviews and improve. The assessment and your first AI interview are free.' if (ready_live and free_first) else
          'Mada AI: assess your readiness, learn case solving, practise realistic AI interviews and improve.',
          body, ctx, extra_js=('js/ai-landing.js', 'js/waitlist.js'))
 
@@ -682,8 +722,8 @@ def ai_report():
 </section>
 '''
     page('ai/report', 'Your interview report',
-         'Your Mada AI interview report: scores, evidence from your interview and one thing to practice next.',
-         body, ctx, noindex=True, extra_js=('js/ai-session.js', 'js/report-insights.js', 'js/report-view.js', 'js/report.js'))
+         'Your Mada AI interview report: scores, evidence from your interview and one thing to practise next.',
+         body, ctx, noindex=True, extra_js=('js/ai-session.js', 'js/report-insights.js', 'js/mada-ui.js', 'js/report-view.js', 'js/report.js'))
 
 
 def ai_maths():
@@ -708,12 +748,12 @@ def ai_maths():
   <div class="wrap">
     <div id="maths-account"></div>
     <div id="maths-app"{attrs}><noscript><p>This page needs JavaScript.</p></noscript></div>
-    <p class="muted" style="margin-top:32px;text-align:center">Want to talk it through with a person? <a href="{u('expert')}">Work with a Mada coach</a>. Manage your subscription in <a href="{u('ai/account')}">My Mada</a>.</p>
+    {learn_footer(u)}
   </div>
 </section>
 '''
     page('ai/maths', 'Case Math Mastery',
-         'Practice consulting case math with timed questions at three difficulty levels and worked solutions.',
+         'Practise consulting case math with timed questions at three difficulty levels and worked solutions.',
          body, ctx, noindex=True, extra_js=js)
 
 
@@ -726,6 +766,7 @@ def ai_learn():
     else:
         app = (f'<div id="learn-app" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}" data-start="{u("ai/case-practice/start")}"'
                f' data-maths="{u("ai/maths")}" data-terms="{u("terms")}" data-refunds="{u("refunds")}" data-academy-price="{C.ACADEMY_PRICE_USD}"'
+               f' data-art="{ctx.asset("img/academy/")}" data-expert="{u("expert")}"'
                + (f' data-voice-src="{ctx.asset("js/vendor/elevenlabs-client.js")}?v={C.VERSION}"' + ('' if C.LEARN_VOICE_PUBLIC else ' data-voice-private="1"') if C.LEARN_VOICE_LIVE else '') + '>'
                '<noscript><p>This page needs JavaScript.</p></noscript></div>')
     topics = ['Introduction to Case Solving', 'Structuring and Problem Solving', 'Quantitative Skills', 'Business Judgment', 'Common Case Types', 'Final Recommendations']
@@ -739,9 +780,9 @@ def ai_learn():
 <section id="ln-pitch">
   <div class="wrap">
     <div class="journey three">
-      <div class="step"><div class="step-top">{icon('book')}<span class="num">01</span></div><h3>Read &amp; Practice</h3><p>Structured written lessons with interactive exercises and specific AI feedback.</p></div>
-      <div class="step"><div class="step-top">{icon('chat')}<span class="num">02</span></div><h3>Talk with Nour</h3><p>A conversational AI tutor who explains, answers questions, helps you structure problems, works through cases with you and challenges your reasoning.</p></div>
-      <div class="step"><div class="step-top">{icon('play')}<span class="num">03</span></div><h3>Watch &amp; Learn</h3><p>Short instructional videos that explain concepts visually. <span class="ai-pill soon">Coming soon</span></p></div>
+      <div class="step"><div class="step-top">{icon('book')}<span class="num">01</span></div><h3>Read &amp; Learn</h3><p>Structured written lessons with interactive exercises and specific AI feedback. The first two lessons are free.</p></div>
+      <div class="step"><div class="step-top">{icon('play')}<span class="num">02</span></div><h3>Watch &amp; Learn</h3><p>Short animated videos that show each concept in action. Included with Mada Academy.</p></div>
+      <div class="step"><div class="step-top">{icon('chat')}<span class="num">03</span></div><h3>Talk with Nour</h3><p>A conversational AI coach who explains, answers questions, works through cases with you and challenges your reasoning.</p></div>
     </div>
     <h2 class="lp-sub" style="margin-top:44px">What you will cover</h2>
     <ul class="lp-topics">{topics_html}</ul>
@@ -751,7 +792,7 @@ def ai_learn():
 <section class="tight">
   <div class="wrap">
     {app}
-    <p class="muted" style="margin-top:32px;text-align:center">Prefer to learn with a person? <a href="{u('expert')}">Work with a Mada coach</a>. Manage your subscription in <a href="{u('ai/account')}">My Mada</a>.</p>
+    {learn_footer(u)}
   </div>
 </section>
 '''
@@ -780,7 +821,7 @@ def ai_readiness():
   <div class="wrap narrow">
     {app}
     <div data-mada-nav="pair" data-expert="{u('expert')}" data-account="{u('ai/account')}"><div class="m-nav-grid m-nav-pair">
-      <a class="m-nav-card" href="{u('expert')}"><span class="m-icon">{icon('people', wrap=False)}</span><span class="m-nav-body"><span class="m-nav-title">Work with a Mada coach</span><span class="m-nav-text">Get personalized guidance from an experienced consultant.</span></span><span class="m-nav-go">{icon('arrow', wrap=False)}</span></a>
+      <a class="m-nav-card" href="{u('expert')}"><span class="m-icon">{icon('people', wrap=False)}</span><span class="m-nav-body"><span class="m-nav-title">Work with a Mada coach</span><span class="m-nav-text">Get personalised guidance from an experienced consultant.</span></span><span class="m-nav-go">{icon('arrow', wrap=False)}</span></a>
       <a class="m-nav-card" href="{u('ai/account')}"><span class="m-icon">{icon('dashboard', wrap=False)}</span><span class="m-nav-body"><span class="m-nav-title">My Mada</span><span class="m-nav-text">Access your saved assessments, reports and progress.</span></span><span class="m-nav-go">{icon('arrow', wrap=False)}</span></a>
     </div></div>
   </div>
@@ -813,10 +854,10 @@ def product_catalog(u):
              cta='Open Mada Academy', price=f'${C.ACADEMY_PRICE_USD}/month for full access',
              text='Structured lessons and exercises to learn case solving step by step, with Talk with Nour, your AI coach, in every lesson.'),
         dict(id='fit', kind='product', name='Fit Interviews', icon='fit', status='soon', href='', cta='', price='',
-             text='Practice behavioral and motivation questions with an AI interviewer and get feedback on your stories.'),
+             text='Practise behavioural and motivation questions with an AI interviewer and get feedback on your stories.'),
         dict(id='case', kind='product', name='Case Interviews', icon='interview', status='live', href=start,
-             cta='Practice a case', price=f'From ${C.AI_PRACTICE_PRICE_USD} per interview',
-             text='Practice a real case with an AI interviewer and get a scored report.'),
+             cta='Practise a case', price=f'From ${C.AI_PRACTICE_PRICE_USD} per interview',
+             text='Practise a real case with an AI interviewer and get a scored report.'),
         dict(id='maths', kind='product', name='Case Math Mastery', icon='maths', status=status(maths_live), href=u('ai/maths'),
              cta='See Case Math Mastery', price=f'${C.MATHS_PRICE_USD}/month, included with Practice Pass',
              text='Timed case-math questions with worked solutions and a progress report.'),
@@ -857,7 +898,6 @@ def ai_account():
           <span class="ms-body"><span class="ms-title">Privacy policy</span><span class="ms-cta">Read our privacy policy <span class="ms-arrow" aria-hidden="true">&rarr;</span></span></span>
         </a>
       </div>
-      <p class="ms-brand"><a href="{u('')}">Mada</a> &ndash; Prepare smarter. Interview confidently.</p>
     </div>
   </div>
 </section>
@@ -911,7 +951,7 @@ def ai_reports():
     </div>
     <div data-mada-nav="guidance" data-email="{C.EMAIL}" data-expert="{u('expert')}" data-account="{u('ai/account')}"><section class="m-guidance"><h2 class="m-guidance-title">Need a little more guidance?</h2><div class="m-nav-grid m-nav-trio">
       <a class="m-nav-card" href="mailto:{C.EMAIL}"><span class="m-icon">{icon('mail', wrap=False)}</span><span class="m-nav-body"><span class="m-nav-title">Contact us</span><span class="m-nav-text">Questions about your report? We&rsquo;re here to help.</span><span class="m-nav-cta">Email us &rarr;</span></span></a>
-      <a class="m-nav-card" href="{u('expert')}"><span class="m-icon">{icon('chat', wrap=False)}</span><span class="m-nav-body"><span class="m-nav-title">Speak with a coach</span><span class="m-nav-text">Discuss your results and build a personalized preparation plan.</span><span class="m-nav-cta">Book a coach &rarr;</span></span></a>
+      <a class="m-nav-card" href="{u('expert')}"><span class="m-icon">{icon('chat', wrap=False)}</span><span class="m-nav-body"><span class="m-nav-title">Speak with a coach</span><span class="m-nav-text">Discuss your results and build a personalised preparation plan.</span><span class="m-nav-cta">Book a coach &rarr;</span></span></a>
       <a class="m-nav-card" href="{u('ai/account')}"><span class="m-icon">{icon('dashboard', wrap=False)}</span><span class="m-nav-body"><span class="m-nav-title">My Mada</span><span class="m-nav-text">Access your reports, assessments and learning progress.</span><span class="m-nav-cta">Open My Mada &rarr;</span></span></a>
     </div></section></div>
   </div>
@@ -929,7 +969,7 @@ def ai_start():
     cfg_key = C.SUPABASE_PUBLISHABLE_KEY or ''
     body = f'''
 <header class="subhero"><div class="wrap">
-  <p class="eyebrow">Mada AI &middot; AI case practice</p>
+  <p class="eyebrow">Mada AI &middot; Case Interviews</p>
   <h1>Your AI interview</h1>
   <p class="lede">A spoken case interview, then a structured report on how you did.</p>
 </div></header>
@@ -945,7 +985,7 @@ def ai_start():
   </div>
 </section>
 '''
-    page('ai/case-practice/start', 'Start AI case practice',
+    page('ai/case-practice/start', 'Start a case interview',
          'Sign in to My Mada, choose your interviewer, case type and difficulty, and start a spoken AI case interview.',
          body, ctx, noindex=True, extra_js=('js/mada-ui.js', 'js/vendor/elevenlabs-client.js', 'js/ai-session.js', 'js/report-view.js', 'js/call.js'))
 
@@ -1211,7 +1251,7 @@ def resources():
   </div>
 </section>
 <section class="tight" style="padding-top:0">
-  <div class="wrap"><p class="muted">From reading to doing: practice with <a href="{u('ai')}">Mada AI</a>, or work 1:1 with a <a href="{u('expert')}">Mada Expert coach</a>.</p></div>
+  <div class="wrap"><p class="muted">From reading to doing: practise with <a href="{u('ai')}">Mada AI</a>, or work 1:1 with a <a href="{u('expert')}">Mada Expert coach</a>.</p></div>
 </section>
 {subscribe_block(ctx)}
 {cta_band(ctx, 'Want this applied to your own situation?', 'A free 20-minute intro call is the quickest way to find out where to focus.')}
@@ -1317,12 +1357,12 @@ def legal_pages():
     E = C.EMAIL
     legal('privacy', 'Privacy Policy', [
         ('Who we are', f'<p>Mada Coaching (&ldquo;Mada&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) provides 1:1 career and interview coaching for consulting. This policy explains what personal information we collect when you use {C.DOMAIN} or book a session with us, why we collect it, and what rights you have over it. {ENTITY} For any question about this policy, or to exercise any of the rights below, contact us at <a href="mailto:{E}">{E}</a>.</p>'),
-        ('What we collect', '<ul><li><strong>Booking information</strong>: your name, email address, time zone and any notes you give us when you book a session, by email or through our scheduling provider once online booking is live.</li><li><strong>Coaching materials</strong>: documents you choose to share with us, such as a CV, cover letter, LinkedIn profile, job descriptions or offer details.</li><li><strong>Session notes</strong>: our own working notes, so we can prepare for and follow up on your sessions.</li><li><strong>Payment information</strong>: payments are processed by our payment provider. We receive confirmation that a payment was made; we do not receive or store your full card details.</li><li><strong>Correspondence</strong>: emails and messages you send us.</li><li><strong>Your Mada AI profile</strong>: if you complete the profile in My Mada, we store what you enter (name, email, date of birth if you choose to give it, city, country, nationality, education, experience, universities, target firms and offices, and when you expect to interview). We use it to personalize your experience and to understand and support our candidates. The Mada team can see it; the AI interviewers do not read it. You can edit or delete it at any time in My Mada.</li><li><strong>AI tools</strong>: when Mada AI tools open, the content you submit to them (for example a CV or practice answers) is processed to give you feedback. We will describe this in more detail here before any tool goes live.</li><li><strong>Sign-in security check</strong>: we use Cloudflare Turnstile to check that sign-in and sign-up requests come from a person, not a bot. Cloudflare processes your IP address and browser information for this check.</li><li><strong>Where you came from</strong>: when you first visit, your browser keeps the campaign or website that sent you and the page you landed on. If you then create an account, we save that with it, so we can see which channels bring candidates. It contains no personal details and you can clear it by clearing your browser data.</li><li><strong>Usage data</strong>: when you browse this site, our analytics provider collects the pages you visit, how you arrived, your approximate location from your IP address, and your device and browser. See the Cookies and analytics section below.</li></ul>'),
+        ('What we collect', '<ul><li><strong>Booking information</strong>: your name, email address, time zone and any notes you give us when you book a session, by email or through our scheduling provider once online booking is live.</li><li><strong>Coaching materials</strong>: documents you choose to share with us, such as a CV, cover letter, LinkedIn profile, job descriptions or offer details.</li><li><strong>Session notes</strong>: our own working notes, so we can prepare for and follow up on your sessions.</li><li><strong>Payment information</strong>: payments are processed by our payment provider. We receive confirmation that a payment was made; we do not receive or store your full card details.</li><li><strong>Correspondence</strong>: emails and messages you send us.</li><li><strong>Your Mada AI profile</strong>: if you complete the profile in My Mada, we store what you enter (name, email, date of birth if you choose to give it, city, country, nationality, education, experience, universities, target firms and offices, and when you expect to interview). We use it to personalise your experience and to understand and support our candidates. The Mada team can see it; the AI interviewers do not read it. You can edit or delete it at any time in My Mada.</li><li><strong>AI tools</strong>: when Mada AI tools open, the content you submit to them (for example a CV or practice answers) is processed to give you feedback. We will describe this in more detail here before any tool goes live.</li><li><strong>Sign-in security check</strong>: we use Cloudflare Turnstile to check that sign-in and sign-up requests come from a person, not a bot. Cloudflare processes your IP address and browser information for this check.</li><li><strong>Where you came from</strong>: when you first visit, your browser keeps the campaign or website that sent you and the page you landed on. If you then create an account, we save that with it, so we can see which channels bring candidates. It contains no personal details and you can clear it by clearing your browser data.</li><li><strong>Usage data</strong>: when you browse this site, our analytics provider collects the pages you visit, how you arrived, your approximate location from your IP address, and your device and browser. See the Cookies and analytics section below.</li></ul>'),
         ('Why we use it', '<p>We use this information to deliver the coaching you have booked, to prepare tailored feedback on your materials, to match you with a coach, to manage payments and scheduling, and to respond to your enquiries. We rely on the performance of our agreement with you as the basis for most of this processing, and on our legitimate interest in running and improving the service for the rest. Where we send you optional updates, such as waitlist emails, we rely on your consent, and you can withdraw it at any time.</p>'),
         ('Who we share it with', '<p>We share personal information only with the coach matched to you and the service providers we need to operate: scheduling, payment, email, file storage, analytics and AI providers, and professional advisers where required. Every Mada coach is bound to keep what you share confidential. We do not sell your personal information, and we do not share your CV, materials or session content with employers, recruiters or any third party without your explicit instruction.</p>'),
         ('Confidentiality of your job search', '<p>What you tell us about your current employer, your search, your compensation or your offers stays between you, your coach and Mada. We will never contact an employer about you, disclose that you are looking, or use your name or materials in marketing without your written permission.</p>'),
         ('International transfers', '<p>We work with candidates, coaches and providers in several countries, so your information may be processed outside your country of residence. Where that happens we rely on the safeguards offered by those providers, including standard contractual clauses where applicable.</p>'),
-        ('Mada AI voice interviews', f'<p>When you use AI case practice, you speak with an AI interviewer (Tatiana, Faisal, Arthur, Layal, Joe or Mona). We collect your email address, a recording of your voice during the call that is turned into a transcript, and the scores and report generated from it. You accept a recording and scoring notice before every call.</p><ul><li><strong>Why</strong>: to run the interview, assess it and send you your report. We rely on your consent and on providing the service you chose.</li><li><strong>Automated scoring</strong>: an AI scores the transcript against Mada&rsquo;s rubric. The report is developmental feedback, not official employer scoring, and it is not used to make decisions about you with legal or similar effect. A Mada coach checks a small number of reports. Ask us at <a href="mailto:{E}">{E}</a> for a human review of yours.</li><li><strong>Who processes it</strong>: ElevenLabs runs the voice call, Anthropic scores the transcript, Supabase stores the data (in Frankfurt, Germany) and our email provider sends your report link. We store the transcript, not the audio; our voice provider may hold the conversation for a limited period under its own settings and terms.</li><li><strong>How long</strong>: we delete the transcript 90 days after your call. We keep your scores and report so you can come back to them until you ask us to delete them.</li><li><strong>Who sees it</strong>: you, and Mada staff where needed to run, check and improve the service. We never share it with employers or recruiters.</li></ul>'),
+        ('Mada AI voice interviews', f'<p>When you use Case Interviews, you speak with an AI interviewer (Tatiana, Faisal, Arthur, Layal, Joe or Mona). We collect your email address, a recording of your voice during the call that is turned into a transcript, and the scores and report generated from it. You accept a recording and scoring notice before every call.</p><ul><li><strong>Why</strong>: to run the interview, assess it and send you your report. We rely on your consent and on providing the service you chose.</li><li><strong>Automated scoring</strong>: an AI scores the transcript against Mada&rsquo;s rubric. The report is developmental feedback, not official employer scoring, and it is not used to make decisions about you with legal or similar effect. A Mada coach checks a small number of reports. Ask us at <a href="mailto:{E}">{E}</a> for a human review of yours.</li><li><strong>Who processes it</strong>: ElevenLabs runs the voice call, Anthropic scores the transcript, Supabase stores the data (in Frankfurt, Germany) and our email provider sends your report link. We store the transcript, not the audio; our voice provider may hold the conversation for a limited period under its own settings and terms.</li><li><strong>How long</strong>: we delete the transcript 90 days after your call. We keep your scores and report so you can come back to them until you ask us to delete them.</li><li><strong>Who sees it</strong>: you, and Mada staff where needed to run, check and improve the service. We never share it with employers or recruiters.</li></ul>'),
         ('Voice coach in the course', f'<p>In Mada Academy (the course Introduction to Case Solving) you can talk through a module with Nour, an AI voice coach. We collect your email address and a recording of your voice during the call, which is turned into a transcript to run the conversation. You accept a recording notice before every call and you must be 18 or over.</p><ul><li><strong>Why</strong>: to teach you the module and answer your questions. We rely on your consent and on providing the service you chose.</li><li><strong>Not scored</strong>: a coach call is a teaching conversation. Nothing you say is scored and it does not affect your Foundations Score.</li><li><strong>Who processes it</strong>: ElevenLabs runs the voice call, Anthropic provides the AI that generates Nour&rsquo;s replies and Supabase stores the data (in Frankfurt, Germany).</li><li><strong>How long</strong>: the conversation is kept for up to 90 days and then deleted. We keep a record that a call took place, its length and the module, without the content.</li><li><strong>Who sees it</strong>: you, and Mada staff where needed to run and improve the service. We never share it with employers or recruiters.</li></ul>'),
         ('AI-generated reviews', '<p>Your CV review score and findings are generated by an AI model. Mada coaches review a sample of AI-generated reviews to check their quality. If you would like a coach to look at your CV directly, you can book a CV Review with a Mada coach.</p>'),
         ('Payments and deleting your account', f'<p>Payments are processed by Stripe. We do not receive or store your full card number.</p><p>When you delete your Mada account, we cancel any active subscription straight away and delete your account data, apart from records we must keep (for example, payment records for accounting and tax).</p><p>Stripe keeps its own records of your payments, and it may keep your customer record, including your email address and saved card details, as needed for payment processing, tax, and fraud prevention. These are held under Stripe&rsquo;s own privacy policy. If you want your Stripe customer record erased as well, contact <a href="mailto:{E}">{E}</a>.</p>'),

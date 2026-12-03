@@ -21,7 +21,24 @@
   function clear() { while (app.firstChild) app.removeChild(app.firstChild); }
   function say(msg) { clear(); app.appendChild(el('p', 'muted', msg)); }
 
-  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level); }
+  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level); suggest(r); }
+
+  // Where to work on the weaker skills of this report. Only what the scores point to, and at most two cards.
+  function suggest(r) {
+    var UI = window.MadaUI;
+    if (!UI || r.product !== 'case') return;
+    var score = {}; (r.competencies || []).forEach(function (c) { score[c.id] = c.score; });
+    function weak(id) { return typeof score[id] === 'number' && score[id] <= 3; }
+    var cards = [];
+    if (weak('problem_solving')) cards.push({ icon: 'cap', title: 'Build your structuring', text: 'Work through the Mada Academy lessons, and practise with Nour, your AI coach.', cta: 'Open Mada Academy', href: '../learn/' });
+    if (weak('quantitative_skills')) cards.push({ icon: 'maths', title: 'Sharpen your calculations', text: 'Timed case-math questions with worked solutions.', cta: 'Open Case Math Mastery', href: '../maths/' });
+    if (cards.length < 2 && typeof r.overall === 'number' && r.overall < 3) cards.push({ icon: 'coach', title: 'Get a second view', text: 'An experienced coach can help you work out what is holding you back.', cta: 'Work with a Mada coach', href: '../../expert/' });
+    if (!cards.length) return;
+    var grid = UI.el('div', 'm-nav-grid m-nav-pair');
+    grid.style.marginTop = '24px';
+    cards.forEach(function (o) { grid.appendChild(UI.navCard(o)); });
+    app.appendChild(grid);
+  }
 
   // ---------------------------------------------------------------- sign-in and fetch
   function ready() { return API && KEY && API.indexOf('https://') === 0; }
