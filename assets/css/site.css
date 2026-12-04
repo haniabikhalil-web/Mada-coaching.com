@@ -1800,6 +1800,63 @@ section.vp-next{margin:16px 0 0}
 .vp-next .ln-next-h{color:#fff;font-size:17px}
 .vp-next.is-ended{outline:3px solid var(--dawn);outline-offset:6px;border-radius:10px}
 
+/* ---- Watch & Learn, Module 6: a case walkthrough is one card and one player, watched in ordered parts ---- */
+.wl-grid.wl-cases{grid-template-columns:minmax(0,1fr)}
+.wl-case{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr)}
+.wl-case .wl-thumb{align-self:start;margin:var(--s2) 0 var(--s2) var(--s2);border-radius:10px}
+.wl-case .wl-t,.wl-case .wl-d{min-height:0}
+.wl-case .wl-d{-webkit-line-clamp:2}
+.wl-cprog{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:2px 0 0}
+.wl-segs{display:flex;gap:4px}
+.wl-segs span{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.wl-segs .is-started{background:linear-gradient(90deg,var(--cobalt) 50%,var(--line) 50%)}
+.wl-segs .is-done{background:var(--cobalt)}
+.wl-cprog-t{font-size:13.5px;font-weight:600;color:var(--stone)}
+.wl-parts{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.wl-prow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;box-sizing:border-box;padding:7px 10px;border:1px solid var(--card-line);border-radius:10px;background:#fff;font:inherit;text-align:left;color:var(--ink)}
+button.wl-prow{cursor:pointer}
+button.wl-prow:hover{border-color:var(--cobalt);background:#F7F8FE}
+button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset:1px;border-color:var(--cobalt)}
+.wl-pmark{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;background:var(--mist);color:var(--navy)}
+.wl-pmark .m-ic,.wl-pmark svg{width:14px;height:14px}
+.wl-part.is-done .wl-pmark{background:#DDF3E6;color:#1E7A4B}
+.wl-part.is-started .wl-pmark{background:var(--cobalt-tint);color:var(--cobalt)}
+.wl-part.is-next .wl-prow{border-color:var(--cobalt);box-shadow:0 0 0 2px var(--cobalt-tint)}
+.wl-ptx{display:flex;flex-direction:column;min-width:0}
+.wl-pt{font-size:14px;font-weight:600;line-height:1.3;color:var(--navy)}
+.wl-pd{font-size:12.5px;line-height:1.4;color:var(--stone)}
+.wl-case.is-soon .wl-pt{color:#3B4468;font-weight:500}
+.wl-case .wl-play,.wl-case .wl-soon{width:auto;min-width:240px;padding-left:22px;padding-right:22px}
+.wl-case .wl-soon{display:inline-flex}
+@media (max-width:760px){
+  .wl-case{grid-template-columns:minmax(0,1fr)}
+  .wl-case .wl-thumb{margin:0;border-radius:0}
+  .wl-parts{grid-template-columns:minmax(0,1fr)}
+  .wl-case .wl-play,.wl-case .wl-soon{width:100%;min-width:0}
+}
+.vp-sub{margin:-6px 56px 12px 8px;color:var(--on-navy);font-size:14.5px;font-weight:600}
+.vp-stage{position:relative}
+.vp-upnext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;background:rgba(15,31,75,.95);color:#fff}
+.vp-upnext-k{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--on-navy-eyebrow)}
+.vp-upnext-t{margin:0;font-size:clamp(17px,2.4vw,22px);font-weight:700;line-height:1.3;color:#fff;text-wrap:balance}
+.vp-upnext-w{margin:0 0 8px;font-size:14px;color:var(--on-navy)}
+.vp-upnext-b{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+@media (max-width:560px){.vp-upnext{gap:2px;padding:10px}.vp-upnext-k{font-size:11px}.vp-upnext-t{font-size:15px}.vp-upnext-w{margin:0 0 4px;font-size:13px}.vp-upnext-b .btn{padding:8px 14px}}
+.vp-parts-wrap{margin:16px 0 0}
+.vp-parts-h{margin:0 0 10px 4px;font-size:15px;color:#fff}
+.vp-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.vp-part{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;box-sizing:border-box;padding:8px 10px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.04);font:inherit;text-align:left;color:#fff;cursor:pointer}
+.vp-part:hover{background:rgba(255,255,255,.1)}
+.vp-part:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
+.vp-part.is-now{border-color:var(--dawn);background:rgba(255,122,69,.14)}
+.vp-pmark{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);color:#fff}
+.vp-pmark .m-ic,.vp-pmark svg{width:14px;height:14px}
+.vp-part.is-done .vp-pmark{background:#2E9E64}
+.vp-part.is-now .vp-pmark{background:var(--dawn)}
+.vp-ptx{display:flex;flex-direction:column;min-width:0}
+.vp-pt{font-size:14px;font-weight:600;line-height:1.3}
+.vp-pd{font-size:12.5px;line-height:1.4;color:var(--on-navy)}
+
 /* ---- guidance callouts (one component) ---- */
 .callouts{display:grid;gap:16px;margin-top:28px;align-items:stretch}
 .callouts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
