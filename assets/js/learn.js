@@ -335,6 +335,33 @@
     return key ? infoFor(key) : null;
   }
   function neighbourVideo(v, step) { var l = liveVideos(); for (var i = 0; i < l.length; i++) if (l[i].id === v.id) return l[i + step] || null; return null; }
+
+  // Module 6 case walkthroughs are watched in parts. A case is one entry in the catalog; each part keeps its own progress ("wv-41-p2"),
+  // and a case counts as watched only when every part is.
+  function partsOf(v) { return v && v.parts && v.parts.length ? v.parts : null; }
+  function partByKey(key) {
+    var l = (dash.watch && dash.watch.videos) || [];
+    for (var i = 0; i < l.length; i++) {
+      var ps = partsOf(l[i]);
+      if (ps) for (var j = 0; j < ps.length; j++) if (ps[j].id === key) return { v: l[i], part: ps[j] };
+    }
+    return null;
+  }
+  function partDone(p) { return !!(actFor('video', p.id) || {}).completed; }
+  function videoDone(v) { var ps = partsOf(v); return ps ? ps.every(partDone) : !!(actFor('video', v.id) || {}).completed; }
+  function videoStarted(v) { var ps = partsOf(v); return ps ? ps.some(function (p) { return !!actFor('video', p.id); }) : !!actFor('video', v.id); }
+  function partsWatched(v) { return partsOf(v).filter(partDone).length; }
+  // Where a case picks up: the part last left unfinished, else the next part not yet watched, else Part 1.
+  function partToOpen(v) {
+    var ps = partsOf(v), l = actList();
+    function firstOpen(from) { return ps.slice(from).filter(function (p) { return !partDone(p); })[0]; }
+    for (var i = 0; i < l.length; i++) {
+      if (l[i].kind !== 'video') continue;
+      for (var j = 0; j < ps.length; j++) if (ps[j].id === l[i].item_key) return l[i].completed ? (firstOpen(j + 1) || firstOpen(0) || ps[0]) : ps[j];
+    }
+    return firstOpen(0) || ps[0];
+  }
+  function partsLabel(v) { var n = partsOf(v).length; return n + (n === 1 ? ' part' : ' parts'); }
   function seeAcademy() {
     var u = document.getElementById('ln-upgrade');
     if (u) { u.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -351,12 +378,21 @@
       if (!l || l.completed || l.locked) return null;
       return { title: 'Continue: ' + l.title, sub: 'You were reading this lesson · about ' + l.minutes + ' minutes', open: function () { openModule(l.key); } };
     }
-    var v = videoById(last.item_key);
+    var hit = partByKey(last.item_key);
+    var v = hit ? hit.v : videoById(last.item_key);
     if (!v || v.status !== 'available' || v.locked) return null;
-    if (!last.completed) return { title: 'Continue: ' + v.title, sub: 'Video ' + pad(v.number) + (last.position_secs ? ' · you stopped at ' + clock(last.position_secs) : ''), open: function () { openVideo(v); } };
+    var stopped = last.position_secs ? ' · you stopped at ' + clock(last.position_secs) : '';
+    if (hit) {
+      var of = ' of ' + partsOf(v).length;
+      if (!last.completed) return { title: 'Continue: ' + v.title, sub: 'Part ' + hit.part.n + of + ' · ' + hit.part.title + stopped, open: function () { openVideo(v, null, hit.part.n); } };
+      if (!videoDone(v)) {
+        var np = partToOpen(v);
+        return { title: 'Continue: ' + v.title, sub: 'Up next: Part ' + np.n + of + ' · ' + np.title, open: function () { openVideo(v, null, np.n); } };
+      }
+    } else if (!last.completed) return { title: 'Continue: ' + v.title, sub: 'Video ' + pad(v.number) + stopped, open: function () { openVideo(v); } };
     var n = neighbourVideo(v, 1);
-    if (!n || n.locked || (actFor('video', n.id) || {}).completed) return null;
-    return { title: 'Up next: ' + n.title, sub: 'Video ' + pad(n.number) + ' · ' + n.duration, open: function () { openVideo(n); } };
+    if (!n || n.locked || videoDone(n)) return null;
+    return { title: 'Up next: ' + n.title, sub: 'Video ' + pad(n.number) + ' · ' + (partsOf(n) ? partsLabel(n) + ' · ' : '') + n.duration, open: function () { openVideo(n); } };
   }
 
   // Areas the learner's own latest feedback marks as weak.
@@ -385,7 +421,7 @@
   function lessonNext(key, place, openChat) {
     var cards = [];
     var vids = videosFor(key);
-    var v = vids.filter(function (x) { return !(actFor('video', x.id) || {}).completed; })[0] || vids[0];
+    var v = vids.filter(function (x) { return !videoDone(x); })[0] || vids[0];
     if (v) cards.push(stepCard('play', 'See it in action', v.title + (v.locked ? ' (included with Mada Academy)' : ''), v.locked ? 'See Mada Academy' : 'Watch the video', function (b) { openWatch(v, b); }));
     var struggling = infoFor(key).attempted && !infoFor(key).completed;
     cards.push(stepCard('chat', 'Put your knowledge to the test', struggling ? 'Stuck on an exercise? Work through the idea with Nour, one step at a time.' : 'Apply this lesson to a business problem and get coached on your thinking.', 'Practise with Nour', openChat));
@@ -426,7 +462,7 @@
       var ex = (dash.map && dash.map.lessons[m.key] && dash.map.lessons[m.key].exercises) || [];
       if (ex.length) parts.push(ex.filter(function (k) { return dash.exercises[k]; }).length + ' of ' + ex.length + ' exercises tried');
       var vids = videosFor(m.key);
-      if (vids.length && known) parts.push(vids.filter(function (v) { return (actFor('video', v.id) || {}).completed; }).length + ' of ' + vids.length + ' videos watched');
+      if (vids.length && known) parts.push(vids.filter(videoDone).length + ' of ' + vids.length + ' videos watched');
       add(li, el('b', null, m.objective), el('span', 'ln-note', parts.join(' · ')));
       list.appendChild(li);
     });
@@ -443,15 +479,29 @@
     img.src = ART + v.id + '.svg'; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 320; img.height = 180;
     img.addEventListener('error', function () { img.remove(); });
     add(t, img, el('span', 'wl-no', pad(v.number)));
-    var a = actFor('video', v.id);
-    if (a && !a.completed && a.position_secs) {
-      var secs = parseInt(String(v.duration).replace(/\D/g, ''), 10) * 60;
-      var bar = el('span', 'wl-prog'), fill = el('span'); fill.style.width = Math.min(95, Math.max(5, a.position_secs / (secs || 150) * 100)) + '%';
+    var frac = 0, ps = partsOf(v);
+    if (v.status !== 'available') frac = 0;
+    else if (ps) {
+      // A case: whole parts watched, plus how far into a part in progress.
+      if (!videoDone(v)) frac = ps.reduce(function (sum, p) {
+        var pa = actFor('video', p.id);
+        return sum + (!pa ? 0 : pa.completed ? 1 : p.seconds && pa.position_secs ? Math.min(0.95, pa.position_secs / p.seconds) : 0);
+      }, 0) / ps.length;
+    } else {
+      var a = actFor('video', v.id);
+      if (a && !a.completed && a.position_secs) {
+        var secs = parseInt(String(v.duration).replace(/\D/g, ''), 10) * 60;
+        frac = a.position_secs / (secs || 150);
+      }
+    }
+    if (frac > 0) {
+      var bar = el('span', 'wl-prog'), fill = el('span'); fill.style.width = Math.min(95, Math.max(5, frac * 100)) + '%';
       bar.appendChild(fill); t.appendChild(bar);
     }
     return t;
   }
   function watchCard(v) {
+    if (partsOf(v)) return caseCard(v);
     var live = v.status === 'available';
     var c = el('article', 'wl-card' + (live ? '' : ' is-soon'));
     c.setAttribute('aria-label', 'Video ' + v.number + ': ' + v.title + (live ? '' : ', coming soon'));
@@ -465,6 +515,55 @@
     if (live) {
       var label = v.locked ? 'Unlock with Mada Academy' : a && a.completed ? 'Watch again' : a && a.position_secs ? 'Resume video' : 'Watch video';
       var play = btn(label, 'btn btn-sm ' + (v.locked || (a && a.completed) ? 'btn-ghost' : 'btn-primary') + ' wl-play', function () { openWatch(v, play); });
+      play.setAttribute('aria-label', label + ': video ' + v.number + ', ' + v.title);
+      if (v.locked) play.insertBefore(icon('lock'), play.firstChild);
+      foot.appendChild(play);
+    } else foot.appendChild(el('span', 'wl-soon', 'Coming soon'));
+    body.appendChild(foot);
+    c.appendChild(body);
+    return c;
+  }
+  // A Module 6 case walkthrough: one card for the whole case, with its parts listed in order, what is watched and what comes next.
+  function caseCard(v) {
+    var live = v.status === 'available', open = live && !v.locked, ps = partsOf(v);
+    var done = open && videoDone(v), seen = open ? partsWatched(v) : 0, next = open && !done ? partToOpen(v) : null;
+    var c = el('article', 'wl-card wl-case' + (live ? '' : ' is-soon'));
+    c.setAttribute('aria-label', 'Video ' + v.number + ': ' + v.title + ', a case walkthrough in ' + partsLabel(v) + (live ? '' : ', coming soon'));
+    c.appendChild(watchThumb(v));
+    var body = el('div', 'wl-body');
+    var k = el('p', 'wl-k', 'Video ' + pad(v.number) + ' · ' + partsLabel(v) + ' · ' + v.duration);
+    if (done) { var w = el('span', 'wl-done'); add(w, icon('check'), el('span', null, 'Watched')); k.appendChild(w); }
+    add(body, k, el('h4', 'wl-t', v.title), el('p', 'wl-d', v.description));
+    if (open) {
+      var prog = el('div', 'wl-cprog');
+      var segs = el('span', 'wl-segs'); segs.setAttribute('aria-hidden', 'true');
+      ps.forEach(function (p) { var a = actFor('video', p.id); segs.appendChild(el('span', a && a.completed ? 'is-done' : a ? 'is-started' : null)); });
+      add(prog, segs, el('span', 'wl-cprog-t', done ? 'All ' + ps.length + ' parts watched' : seen ? seen + ' of ' + ps.length + ' parts watched' : 'Not started yet'));
+      body.appendChild(prog);
+    }
+    var list = el('ol', 'wl-parts'); list.setAttribute('aria-label', 'The ' + partsLabel(v) + ' of this case');
+    ps.forEach(function (p) {
+      var a = open ? actFor('video', p.id) : null, st = a && a.completed ? 'done' : a ? 'started' : 'todo';
+      var li = el('li', 'wl-part is-' + st + (next && next.id === p.id ? ' is-next' : ''));
+      var row = el(open ? 'button' : 'div', 'wl-prow');
+      var mark = el('span', 'wl-pmark'); mark.setAttribute('aria-hidden', 'true');
+      if (st === 'done') mark.appendChild(icon('check')); else mark.textContent = p.n;
+      var tx = el('span', 'wl-ptx');
+      add(tx, el('span', 'wl-pt', p.title), el('span', 'wl-pd', 'Part ' + p.n + ' · ' + p.duration + (st === 'done' ? ' · Watched' : st === 'started' ? ' · In progress' : next && next.id === p.id && seen ? ' · Up next' : '')));
+      add(row, mark, tx);
+      if (open) {
+        row.type = 'button';
+        row.setAttribute('aria-label', 'Play part ' + p.n + ' of ' + ps.length + ': ' + p.title + (st === 'done' ? ', watched' : st === 'started' ? ', in progress' : ''));
+        row.addEventListener('click', function () { openVideo(v, row, p.n); });
+      }
+      li.appendChild(row);
+      list.appendChild(li);
+    });
+    body.appendChild(list);
+    var foot = el('div', 'wl-foot');
+    if (live) {
+      var label = v.locked ? 'Unlock with Mada Academy' : done ? 'Watch the case again' : seen || videoStarted(v) ? 'Continue with Part ' + next.n : 'Start the case';
+      var play = btn(label, 'btn btn-sm ' + (v.locked || done ? 'btn-ghost' : 'btn-primary') + ' wl-play', function () { openWatch(v, play); });
       play.setAttribute('aria-label', label + ': video ' + v.number + ', ' + v.title);
       if (v.locked) play.insertBefore(icon('lock'), play.firstChild);
       foot.appendChild(play);
@@ -495,27 +594,109 @@
   }
   // Secure playback: the server (learn-video) checks Academy access and returns short-lived signed links to a private file. Nothing here
   // knows a permanent file address, and the link is never written to the page text or storage.
-  function openVideo(v, opener) {
-    var stage = el('div', 'vp-stage'), vid = null, saved = 0;
+  // A multi-part case opens at a part (partN, or where the learner left off) and moves through its parts in the same player: each part
+  // is fetched with its own signed link and keeps its own progress; when one ends, the next starts after a short, cancellable countdown.
+  function openVideo(v, opener, partN) {
+    var ps = partsOf(v), cur = ps ? (ps.filter(function (p) { return p.n === partN; })[0] || partToOpen(v)) : null;
+    var stage = el('div', 'vp-stage'), vid = null, saved = 0, timer = null;
+    function key() { return cur ? cur.id : v.id; }
     function keep(done) {
       if (!vid || !(vid.currentTime > 0)) return;
       var finished = done || (vid.duration > 0 && vid.currentTime / vid.duration >= 0.9);
-      saved = vid.currentTime; remember('video', v.id, vid.currentTime, finished);
+      saved = vid.currentTime; remember('video', key(), vid.currentTime, finished);
+    }
+    function stopVideo() {
+      cancelNext();
+      if (vid) { keep(false); vid.pause(); vid.removeAttribute('src'); vid.load(); vid = null; }
     }
     var o = overlay(v.title, opener, function () {
-      if (vid) { keep(false); vid.pause(); vid.removeAttribute('src'); vid.load(); vid = null; }
+      stopVideo();
       // Show the new "watched" and "resume" states if the course page is still on screen.
       var sec = document.getElementById('ln-watch'); if (sec && dash.watch) sec.replaceWith(watchSection(dash.watch));
     });
     o.box.appendChild(el('p', 'vp-title', 'Video ' + v.number + ': ' + v.title));
+    var sub = null;
+    if (ps) { sub = el('p', 'vp-sub'); sub.setAttribute('aria-live', 'polite'); o.box.appendChild(sub); }
     o.box.appendChild(stage);
-    var prev = neighbourVideo(v, -1), next = neighbourVideo(v, 1);
-    var nav = el('div', 'vp-nav');
-    if (prev) nav.appendChild(btn('← Previous video', 'vp-navbtn', function () { o.shut(); openWatch(prev); }));
-    nav.appendChild(el('span'));
-    if (next) nav.appendChild(btn('Next video →', 'vp-navbtn', function () { o.shut(); openWatch(next); }));
-    o.box.appendChild(nav);
+    var nav = el('div', 'vp-nav'); o.box.appendChild(nav);
+    var plist = null;
+    if (ps) {
+      var pwrap = el('div', 'vp-parts-wrap');
+      plist = el('ol', 'vp-parts');
+      add(pwrap, el('h3', 'vp-parts-h', 'In this case · ' + partsLabel(v) + ' · ' + v.duration), plist);
+      o.box.appendChild(pwrap);
+    }
     var after = videoNext(v, o.shut); o.box.appendChild(after);
+
+    function drawNav() {
+      clear(nav);
+      var i = ps ? cur.n - 1 : -1, prev = neighbourVideo(v, -1), next = neighbourVideo(v, 1);
+      if (ps && i > 0) nav.appendChild(btn('← Previous part', 'vp-navbtn', function () { go(ps[i - 1]); }));
+      else if (prev) nav.appendChild(btn('← Previous video', 'vp-navbtn', function () { o.shut(); openWatch(prev); }));
+      nav.appendChild(el('span'));
+      if (ps && i < ps.length - 1) nav.appendChild(btn('Next part →', 'vp-navbtn', function () { go(ps[i + 1]); }));
+      else if (next) nav.appendChild(btn('Next video →', 'vp-navbtn', function () { o.shut(); openWatch(next); }));
+    }
+    function drawParts() {
+      if (!plist) return;
+      clear(plist);
+      ps.forEach(function (p) {
+        var a = actFor('video', p.id), now = p.id === cur.id;
+        var st = a && a.completed ? 'done' : a ? 'started' : 'todo';
+        var li = el('li');
+        var b = el('button', 'vp-part is-' + st + (now ? ' is-now' : '')); b.type = 'button';
+        if (now) b.setAttribute('aria-current', 'step');
+        var mark = el('span', 'vp-pmark'); mark.setAttribute('aria-hidden', 'true');
+        if (now) mark.appendChild(icon('play')); else if (st === 'done') mark.appendChild(icon('check')); else mark.textContent = p.n;
+        var state = now ? 'Now playing' : st === 'done' ? 'Watched' : st === 'started' ? 'In progress' : '';
+        add(b, mark, add(el('span', 'vp-ptx'), el('span', 'vp-pt', p.title), el('span', 'vp-pd', 'Part ' + p.n + ' · ' + p.duration + (state ? ' · ' + state : ''))));
+        b.addEventListener('click', function () { go(p); });
+        li.appendChild(b);
+        plist.appendChild(li);
+      });
+    }
+    function show() {
+      if (sub) sub.textContent = 'Part ' + cur.n + ' of ' + ps.length + ' · ' + cur.title;
+      drawNav(); drawParts();
+    }
+    function go(p) {
+      if (!ps || p.id === cur.id) return;
+      stopVideo(); cur = p; saved = 0;
+      after.classList.remove('is-ended');
+      show(); fetchVideo();
+    }
+    function cancelNext() {
+      if (timer) { clearInterval(timer); timer = null; }
+      var u = stage.querySelector('.vp-upnext'); if (u) u.parentNode.removeChild(u);
+    }
+    // The end of a part that is not the last: say what comes next and start it unless the learner stays.
+    function upNext(p) {
+      var left = 5, box = el('div', 'vp-upnext');
+      var count = el('span', null, String(left)); count.setAttribute('aria-hidden', 'true');
+      var when = add(el('p', 'vp-upnext-w'), document.createTextNode('Starting in '), count, document.createTextNode(' s'));
+      var head = el('p', 'vp-upnext-t', 'Up next: Part ' + p.n + ' · ' + p.title); head.setAttribute('role', 'status');
+      var playNow = btn('Play now', 'btn btn-primary btn-sm', function () { go(p); });
+      add(box, el('p', 'vp-upnext-k', 'Part ' + cur.n + ' of ' + ps.length + ' complete'), head, when,
+        add(el('div', 'vp-upnext-b'), playNow, btn('Stay here', 'btn btn-light btn-sm', cancelNext)));
+      stage.appendChild(box);
+      try { playNow.focus({ preventScroll: true }); } catch (e) { playNow.focus(); }
+      timer = setInterval(function () {
+        left -= 1;
+        if (left <= 0) go(p); else count.textContent = String(left);
+      }, 1000);
+    }
+    // The end of the last part while earlier parts are still unwatched: name them, and offer the first.
+    function leftToWatch(list) {
+      var names = list.map(function (p) { return p.n; });
+      var which = names.length === 1 ? 'Part ' + names[0] + ' · ' + list[0].title + ' is' : 'Parts ' + names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' are';
+      var box = el('div', 'vp-upnext');
+      var head = el('p', 'vp-upnext-t', which + ' not watched yet'); head.setAttribute('role', 'status');
+      var watch = btn('Watch Part ' + list[0].n, 'btn btn-primary btn-sm', function () { go(list[0]); });
+      add(box, el('p', 'vp-upnext-k', 'End of the case'), head,
+        add(el('div', 'vp-upnext-b'), watch, btn('Stay here', 'btn btn-light btn-sm', cancelNext)));
+      stage.appendChild(box);
+      try { watch.focus({ preventScroll: true }); } catch (e) { watch.focus(); }
+    }
     function problem(text) {
       clear(stage);
       var wrap = el('div', 'vp-problem'); wrap.setAttribute('role', 'alert');
@@ -523,28 +704,41 @@
       stage.appendChild(wrap);
     }
     function fetchVideo() {
-      clear(stage); var msg = el('p', 'vp-msg', 'Preparing your video…'); msg.setAttribute('role', 'status'); stage.appendChild(msg);
-      fn('learn-video', { video: v.id }).then(function (r) {
-        if (!o.el.parentNode) return;
+      var asked = key();
+      clear(stage); var msg = el('p', 'vp-msg', ps ? 'Preparing part ' + cur.n + '…' : 'Preparing your video…'); msg.setAttribute('role', 'status'); stage.appendChild(msg);
+      fn('learn-video', { video: asked }).then(function (r) {
+        // Closed, or the learner moved to another part while this one was being prepared.
+        if (!o.el.parentNode || asked !== key()) return;
         if (r.status === 401) { o.shut(); return expired(); }
         if (r.status === 403) { msg.textContent = 'This video is included with Mada Academy.'; return; }
         if (!r.ok || !r.json || !r.json.url) return problem(errText(r, 'This video could not be loaded.'));
         clear(stage);
-        var a = actFor('video', v.id), from = saved || (a && !a.completed && a.position_secs) || 0, lastSave = 0;
-        vid = document.createElement('video');
+        var a = actFor('video', asked), from = saved || (a && !a.completed && a.position_secs) || 0, lastSave = 0;
+        var me = vid = document.createElement('video');
         vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.preload = 'metadata';
         vid.setAttribute('controlsList', 'nodownload noremoteplayback'); vid.setAttribute('disablePictureInPicture', ''); vid.setAttribute('crossorigin', 'anonymous');
         vid.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-        vid.addEventListener('loadedmetadata', function () { if (!vid) return; if (from > 5 && from < vid.duration - 5) vid.currentTime = from; remember('video', v.id, vid.currentTime || 0, false); });
-        vid.addEventListener('timeupdate', function () { if (vid && Math.abs(vid.currentTime - lastSave) >= 15) { lastSave = vid.currentTime; keep(false); } });
-        vid.addEventListener('pause', function () { keep(false); });
-        vid.addEventListener('ended', function () { keep(true); after.classList.add('is-ended'); try { after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} });
-        vid.addEventListener('error', function () { if (!vid) return; saved = vid.currentTime || saved; problem('This video could not be played.'); });
+        vid.addEventListener('loadedmetadata', function () { if (vid !== me) return; if (from > 5 && from < vid.duration - 5) vid.currentTime = from; remember('video', asked, vid.currentTime || 0, false); });
+        vid.addEventListener('timeupdate', function () { if (vid === me && Math.abs(vid.currentTime - lastSave) >= 15) { lastSave = vid.currentTime; keep(false); } });
+        vid.addEventListener('pause', function () { if (vid === me) keep(false); });
+        vid.addEventListener('play', cancelNext);
+        vid.addEventListener('ended', function () {
+          if (vid !== me) return;
+          keep(true);
+          var i = ps ? cur.n - 1 : -1;
+          if (ps) drawParts();
+          if (ps && i < ps.length - 1) return upNext(ps[i + 1]);
+          after.classList.add('is-ended');
+          if (ps && !videoDone(v)) return leftToWatch(ps.filter(function (p) { return !partDone(p); }));
+          try { after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        });
+        vid.addEventListener('error', function () { if (vid !== me) return; saved = vid.currentTime || saved; problem('This video could not be played.'); });
         if (r.json.captions) { var tr = document.createElement('track'); tr.kind = 'captions'; tr.label = 'English'; tr.srclang = 'en'; tr.src = r.json.captions; tr.default = true; vid.appendChild(tr); }
         vid.src = r.json.url;
         stage.appendChild(vid);
       });
     }
+    if (ps) show(); else drawNav();
     fetchVideo();
   }
   // Practise a video's concept with Nour: in writing here, or by voice where the video has a published lesson.
@@ -573,19 +767,22 @@
     sec.appendChild(head);
     sec.appendChild(el('p', 'ln-note wl-intro', 'Short animated explainers that go with the lessons. Watching is always optional.'));
     var byId = {}; w.videos.forEach(function (v) { byId[v.id] = v; });
-    var last = actList().filter(function (a) { return a.kind === 'video' && byId[a.item_key]; })[0];
-    var openId = last ? byId[last.item_key].module : w.modules[0] && w.modules[0].id;
+    // The module last watched opens by default (a case part counts for its case).
+    var lastV = null;
+    actList().some(function (a) { if (a.kind !== 'video') return false; var h = partByKey(a.item_key); lastV = byId[a.item_key] || (h && h.v) || null; return !!lastV; });
+    var openId = lastV ? lastV.module : w.modules[0] && w.modules[0].id;
     w.modules.forEach(function (m) {
       var d = document.createElement('details'); d.className = 'ln-stage wl-mod'; d.id = 'wl-mod-' + m.id;
       if (m.id === openId) d.open = true;
       var sm = document.createElement('summary');
       var vids = m.videos.map(function (id) { return byId[id]; }).filter(Boolean);
       var launched = vids.some(function (v) { return v.status === 'available'; });
-      var seen = vids.filter(function (v) { return (actFor('video', v.id) || {}).completed; }).length;
-      add(sm, el('span', 'ln-stage-t', 'Module ' + m.order + ': ' + m.title), el('span', 'ln-note', !launched ? 'Coming soon' : vids.length + ' videos' + (seen ? ' · ' + seen + ' watched' : '')));
+      var seen = vids.filter(function (v) { return v.status === 'available' && videoDone(v); }).length;
+      var cases = vids.some(partsOf);
+      add(sm, el('span', 'ln-stage-t', 'Module ' + m.order + ': ' + m.title), el('span', 'ln-note', !launched ? 'Coming soon' : vids.length + (cases ? ' case walkthroughs' : ' videos') + (seen ? ' · ' + seen + ' watched' : '')));
       d.appendChild(sm);
       add(d, el('p', 'wl-mod-d', m.description));
-      var grid = el('div', 'wl-grid'); vids.forEach(function (v) { grid.appendChild(watchCard(v)); });
+      var grid = el('div', 'wl-grid' + (cases ? ' wl-cases' : '')); vids.forEach(function (v) { grid.appendChild(watchCard(v)); });
       d.appendChild(grid);
       sec.appendChild(d);
     });
