@@ -292,35 +292,37 @@ def book_btn(key, label, text, cls='btn-light'):
     return f'<a class="btn {cls} btn-sm" href="{href}"{ext}>{text} <span class="arrow" aria-hidden="true">&rarr;</span></a>'
 
 
-def svc_row(ctx, svc, rise=False):
+def svc_row(ctx, svc, rise=False, stage=None):
+    """One coaching offering. Price and booking sit together in a compact footer, not in a tall coloured panel."""
     inc_items = svc.get('includes', [])
     inc = f'<ul class="checks cols">{"".join(f"<li>{x}</li>" for x in inc_items)}</ul>' if inc_items else ''
-    more = (f'<p style="margin:14px 0 0"><a href="{ctx.url(svc["more"])}">How CV Review works <span class="arrow" aria-hidden="true">&rarr;</span></a></p>'
-            if svc.get('more') else '')
     label = svc['name'].split(' <span')[0].replace('&amp;', '&')
     cta = svc.get('cta', 'Book')
+    plain = re.sub(r'<[^>]+>', '', label).strip()
+    btns = book_btn(svc['key'], plain, cta, 'btn-primary')
     pkg = ''
     if svc.get('package'):
         k, pname, pprice = svc['package']
-        pkg = f'<p class="pkg">{pname}: <b>{pprice}</b></p>'
-    plain = re.sub(r'<[^>]+>', '', label).strip()
-    btns = book_btn(svc['key'], plain, cta)
-    if svc.get('package'):
-        btns += book_btn(k, pname, 'Book the package')
-    btns = f'<div class="svc-btns">{btns}</div>'
+        btns += book_btn(k, pname, f'{pname} &middot; {pprice}', 'btn-ghost btn-sm')
+        pkg = f'<span class="svc-pkg">or {pname} <b>{pprice}</b></span>'
     r = ' rise' if rise else ''
-    return f'''<div class="svc-card{r} reveal" id="{svc['key']}">
+    tag = (f'<p class="svc-stage"><span class="svc-stage-n">{stage["num"]}</span>{stage["name"]}</p>' if stage else '')
+    anchor = f' data-stage="{stage["id"]}"' if stage else ''
+    return f'''<div class="svc-card{r} reveal" id="{svc['key']}"{anchor}>
   <div class="svc-main">
-    <h3>{svc['name']}</h3>
+    {tag}
+    <div class="svc-head"><h3>{svc['name']}</h3></div>
+    <p class="svc-fmt">{svc['format']}</p>
     <p class="outcome">{svc['outcome']}</p>
-    <p class="desc">{svc['desc']}</p>
-    <p class="svc-best"><b>Best for</b> {svc['best']}</p>
-    {inc}{more}
+    {inc}
+    <details class="svc-more"><summary>More about this session</summary>
+      <p class="desc">{svc['desc']}</p>
+      <p class="svc-best"><b>Best for</b> {svc['best']}</p>
+    </details>
   </div>
-  <div class="svc-price">
-    <div class="lbl">{svc['format']}</div>
-    <div class="amt">{svc['expert']}</div>{pkg}
-    {btns}
+  <div class="svc-foot">
+    <span class="svc-amt">{svc['expert']}</span>{pkg}
+    <span class="svc-btns">{btns}</span>
   </div>
 </div>'''
 
@@ -328,23 +330,20 @@ def svc_row(ctx, svc, rise=False):
 def services():
     ctx = Ctx('expert')
     u = ctx.url
-    groups = []
+    get_in, rise_on = [], []
     for s in STAGES:
-        rise = ' rise' if s['phase'] == 'rise' else ''
-        rows = ''.join(svc_row(ctx, x, s['phase'] == 'rise') for x in s['services'])
-        groups.append(f'''<div class="svc-group" id="{s['id']}">
-  <div class="svc-group-head{rise}"><span class="num">{s['num']}</span><h2>{s['name']}</h2><p>{s['svc_line']}</p></div>
-  {rows}
-</div>''')
+        for x in s['services']:
+            (rise_on if s['phase'] == 'rise' else get_in).append(svc_row(ctx, x, s['phase'] == 'rise', s))
+    groups = [f'<div class="svc-grid three">{"".join(get_in)}</div>',
+              f'<div class="svc-grid two">{"".join(rise_on)}</div>']
     fj = FULL_JOURNEY
     fj_inc = ''.join(f'<li>{x}</li>' for x in fj['includes'])
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada Experts &middot; 1:1 coaching</p>
-  <h1>Expert coaching for every stage of your consulting journey</h1>
-  <p class="lede">Work 1:1 with experienced consultants and interviewers who understand what it takes to break into consulting&mdash;and succeed once you&rsquo;re there.</p>
-  <p class="lede" style="margin-top:12px">Whether you need help choosing your target firms, strengthening your application, preparing for interviews, evaluating an offer or navigating life inside consulting, start with the support you need.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="#coaching">Explore expert coaching <span class="arrow" aria-hidden="true">&darr;</span></a></div>
+  <h1>Expert guidance. At every stage of your career.</h1>
+  <p class="lede">Work one to one with experienced consultants to position yourself, secure interviews, land offers and build a career once you are in.</p>
+  <div class="btn-row"><a class="btn btn-primary" href="#coaching">Explore coaching <span class="arrow" aria-hidden="true">&darr;</span></a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
 </div></header>
 
 <section class="tight" style="padding-bottom:0">
@@ -364,10 +363,12 @@ def services():
         <p class="best"><b>Best for:</b> {fj['best']}</p>
         <ul class="checks">{fj_inc}</ul>
       </div>
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="opt"><div class="opt-label">Package &middot; one engagement</div>
-          <div class="opt-price">{fj['expert']} <small>{fj['saving']}</small></div></div>
-        <div class="btn-row">{book_btn(fj['key'], 'The Full Journey', 'Book the Full Journey', 'btn-primary')}</div>
+      <div class="fj-buy">
+        <p class="fj-k">Package &middot; one engagement</p>
+        <p class="fj-amt">{fj['expert']}</p>
+        <p class="fj-save">{fj['saving']}</p>
+        {book_btn(fj['key'], 'The Full Journey', 'Start your full journey', 'btn-primary')}
+        <p class="fj-note">Not sure it is right for you? {intro_btn(ctx, 'btn-link', 'Book a free intro call')}</p>
       </div>
     </div>
   </div>
@@ -904,7 +905,7 @@ def ai_readiness():
         app = '<p class="muted">The assessment opens soon.</p>'
     else:
         app = (f'<div id="readiness-app" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}" data-start="{u("ai/case-practice/start")}"'
-               f' data-academy="{u("ai/learn")}" data-maths="{u("ai/maths")}" data-expert="{u("expert")}" data-cv="{u("cv-review")}" data-privacy="{u("privacy")}" data-account="{u("ai/account")}" data-catalog="{_html.escape(json.dumps(product_catalog(u), separators=(",", ":")), quote=True)}" aria-live="polite">'
+               f' data-academy="{u("ai/learn")}" data-maths="{u("ai/maths")}" data-expert="{u("expert")}" data-cv="{u("expert")}#career-strategy" data-privacy="{u("privacy")}" data-account="{u("ai/account")}" data-catalog="{_html.escape(json.dumps(product_catalog(u), separators=(",", ":")), quote=True)}" aria-live="polite">'
                '<noscript><p>This page needs JavaScript.</p></noscript></div>')
     body = f'''
 <header class="subhero"><div class="wrap">
@@ -1216,83 +1217,6 @@ def about():
 
 
 # ---------------------------------------------------------------- CV review
-def cv_review():
-    ctx = Ctx('cv-review')
-    u = ctx.url
-    book = book_href('cv-review', 'CV Review (No Meeting)')
-    scores = [('Structure &amp; formatting', 7), ('Impact &amp; quantification', 5), ('Clarity &amp; readability', 8),
-              ('Positioning &amp; narrative', 6), ('Relevance to target role', 6)]
-    score_html = ''.join(f'<span>{n}</span><b>{v}/10</b><span class="bar"><i style="width:{v*10}%"></i></span>' for n, v in scores)
-    body = f'''
-<header class="subhero"><div class="wrap">
-  <p class="eyebrow">Position &middot; Mada CV Review</p>
-  <h1>Expert feedback on your CV. No meeting required.</h1>
-  <p class="lede">Send your CV and target role. Within 48 hours you get a recorded video review, an annotated CV, a scorecard and five priority fixes.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="{book}">Request a CV Review &middot; $50 <span class="arrow" aria-hidden="true">&rarr;</span></a><a class="btn btn-ghost" href="{u('expert#position')}">All Position services</a></div>
-</div></header>
-
-<section>
-  <div class="wrap">
-    <div class="grid g2" style="gap:56px">
-      <div class="reveal"><p class="eyebrow">What you send</p><h2>Six things, nothing to schedule</h2>
-        <ul class="checks" style="margin-top:24px"><li>Your current CV</li><li>The role you&rsquo;re targeting</li><li>Target firms</li><li>Your experience level</li><li>Any job descriptions (optional)</li><li>Specific concerns or questions</li></ul></div>
-      <div class="reveal"><p class="eyebrow">What you get back</p><h2>Four deliverables in 48 hours</h2>
-        <div class="grid" style="gap:14px;margin-top:24px">
-          <div><h4>Personalised video review</h4><p class="muted">A recorded 10&ndash;15 minute walkthrough in which a Mada coach talks through strengths, weaknesses and the specific changes to make.</p></div>
-          <div><h4>Annotated CV</h4><p class="muted">Comments written directly onto your CV, each anchored to the line it refers to.</p></div>
-          <div><h4>Structured scorecard</h4><p class="muted">Structure, impact, quantification, clarity, positioning, relevance, readability and overall story.</p></div>
-          <div><h4>Prioritised action plan</h4><p class="muted">The five changes that will make the biggest difference, in the order to make them.</p></div>
-        </div></div>
-    </div>
-  </div>
-</section>
-
-<section class="bg-mist">
-  <div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">Example</p><h2>What a review looks like</h2><p class="lede">An illustrative example built to show the format. The candidate and firms are fictional.</p></div>
-    <div class="grid cvx">
-      <div class="cv-mock reveal">
-        <div class="name">Layla Haddad</div>
-        <div class="small muted">Dubai, UAE &middot; layla.haddad@example.com &middot; Arabic (native), English (fluent)</div>
-        <div class="h">Experience</div>
-        <b>Senior Analyst, Northwind Advisory</b> <span class="muted">2022&ndash;present</span>
-        <ul><li>Responsible for supporting the client team on a cost-reduction programme for a regional retailer <span class="pin">1</span></li>
-        <li>Built a store-level profitability model covering 140 locations, used by the CFO to close 12 underperforming stores</li>
-        <li>Coordinated weekly steering-committee materials and other ad-hoc tasks <span class="pin">2</span></li></ul>
-        <b>Analyst, Harbor Logistics</b> <span class="muted">2020&ndash;2022</span>
-        <ul><li>Redesigned the warehouse handover process across three teams, cutting onboarding time by 30%</li>
-        <li>Worked on various process-improvement projects <span class="pin">3</span></li></ul>
-        <div class="h">Education</div>BSc Economics, Example University <span class="muted">2020</span>
-      </div>
-      <div class="card dark reveal"><span class="tag">Your video review &middot; 12:40</span>
-        <ul class="notes">
-          <li><span class="pin">1</span><div><b style="color:#fff">Lead with the result.</b><br>Duty, not impact. What changed because you were there?</div></li>
-          <li><span class="pin">2</span><div><b style="color:#fff">Cut the filler.</b><br>&ldquo;Ad-hoc tasks&rdquo; uses space without adding evidence.</div></li>
-          <li><span class="pin">3</span><div><b style="color:#fff">Be specific.</b><br>&ldquo;Various projects&rdquo; is invisible to a screener. Pick one and quantify it.</div></li>
-        </ul></div>
-      <div class="card reveal"><span class="tag">Scorecard &middot; Experienced hire</span>
-        <div class="score">{score_html}<span><b style="color:var(--ink)">Overall</b></span><b>6.5/10</b></div></div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="split">
-      <div class="reveal"><p class="eyebrow">After the review</p><h2>Want help applying the feedback?</h2></div>
-      <div class="reveal"><p>A review tells you what to change. If you&rsquo;d rather work through the rewrite with a coach, and build the story that goes with it, book a live CV &amp; LinkedIn session.</p>
-        <p>A self-serve AI CV review is coming soon on <a href="{u('ai')}">Mada AI</a>.</p>
-        <div class="btn-row" style="margin-top:20px"><a class="btn btn-primary" href="{book}">Request a CV Review</a><a class="btn btn-ghost" href="{u('expert#cv-linkedin')}">Live CV &amp; LinkedIn session</a></div></div>
-    </div>
-  </div>
-</section>
-'''
-    page('cv-review', 'CV Review',
-         'Expert consulting CV feedback without a meeting: a recorded video review, annotated CV, scorecard and five priority fixes within 48 hours. $50.',
-         body, ctx)
-
-
-# ---------------------------------------------------------------- resources
 def subscribe_block(ctx):
     """Email signup (marketing consent). Wording version site-2026-11-15; see docs/email-automation/consent-wording.md in mada-ai.
     The checkbox is unticked, the browser holds only the publishable key and can only call subscribe_marketing()."""
@@ -1403,10 +1327,9 @@ def book():
         <p class="muted">Every service can be booked directly.</p>
         <div class="grid" style="gap:12px;margin-top:20px">
           <a class="card" style="text-decoration:none;padding:20px 24px" href="{u('expert#full-journey')}"><b style="color:var(--ink)">The Full Journey</b> <span class="muted">&middot; {FULL_JOURNEY['expert']}</span><br><span class="small muted">Position to Land as one engagement</span></a>
-          <a class="card" style="text-decoration:none;padding:20px 24px" href="{u('expert#mock')}"><b style="color:var(--ink)">Mock Interview + Feedback</b> <span class="muted">&middot; {price_of('mock')}</span><br><span class="small muted">Case and fit, in real conditions</span></a>
-          <a class="card" style="text-decoration:none;padding:20px 24px" href="{u('cv-review')}"><b style="color:var(--ink)">CV Review</b> <span class="muted">&middot; {price_of('cv-review')}</span><br><span class="small muted">Video review in 48 hours, no meeting</span></a>
-          <a class="card" style="text-decoration:none;padding:20px 24px" href="{u('expert#progress-session')}"><b style="color:var(--ink)">Exit Consulting Session</b> <span class="muted">&middot; {price_of('progress-session')}</span><br><span class="small muted">For consultants planning a move beyond consulting</span></a>
-          <a class="card" style="text-decoration:none;padding:20px 24px" href="{u('expert#membership')}"><b style="color:var(--ink)">Consulting Career Mentorship</b> <span class="muted">&middot; {price_of('membership')}</span><br><span class="small muted">Ongoing guidance to grow within consulting</span></a>
+          <a class="card" style="text-decoration:none;padding:20px 24px" href="{u('expert#mock')}"><b style="color:var(--ink)">Interview &amp; Offer Preparation</b> <span class="muted">&middot; {price_of('mock')}</span><br><span class="small muted">Case and fit mocks, feedback, and the offer</span></a>
+          <a class="card" style="text-decoration:none;padding:20px 24px" href="{u('expert#progress-session')}"><b style="color:var(--ink)">Consulting Exit Strategy</b> <span class="muted">&middot; {price_of('progress-session')}</span><br><span class="small muted">For consultants planning a move beyond consulting</span></a>
+          <a class="card" style="text-decoration:none;padding:20px 24px" href="{u('expert#membership')}"><b style="color:var(--ink)">Career Mentorship</b> <span class="muted">&middot; {price_of('membership')}</span><br><span class="small muted">Ongoing guidance to grow within consulting</span></a>
         </div>
       </div>
     </div>
@@ -1459,7 +1382,7 @@ def legal_pages():
         ('International transfers', '<p>We work with candidates, coaches and providers in several countries, so your information may be processed outside your country of residence. Where that happens we rely on the safeguards offered by those providers, including standard contractual clauses where applicable.</p>'),
         ('Mada AI voice interviews', f'<p>When you use Case Interviews, you speak with an AI interviewer (Tatiana, Faisal, Arthur, Layal, Joe or Mona). We collect your email address, a recording of your voice during the call that is turned into a transcript, and the scores and report generated from it. You accept a recording and scoring notice before every call.</p><ul><li><strong>Why</strong>: to run the interview, assess it and send you your report. We rely on your consent and on providing the service you chose.</li><li><strong>Automated scoring</strong>: an AI scores the transcript against Mada&rsquo;s rubric. The report is developmental feedback, not official employer scoring, and it is not used to make decisions about you with legal or similar effect. A Mada coach checks a small number of reports. Ask us at <a href="mailto:{E}">{E}</a> for a human review of yours.</li><li><strong>Who processes it</strong>: ElevenLabs runs the voice call, Anthropic scores the transcript, Supabase stores the data (in Frankfurt, Germany) and our email provider sends your report link. We store the transcript, not the audio; our voice provider may hold the conversation for a limited period under its own settings and terms.</li><li><strong>How long</strong>: we delete the transcript 90 days after your call. We keep your scores and report so you can come back to them until you ask us to delete them.</li><li><strong>Who sees it</strong>: you, and Mada staff where needed to run, check and improve the service. We never share it with employers or recruiters.</li></ul>'),
         ('Voice coach in the course', f'<p>In Mada Academy (the course Introduction to Case Solving) you can talk through a module with Nour, an AI voice coach. We collect your email address and a recording of your voice during the call, which is turned into a transcript to run the conversation. You accept a recording notice before every call and you must be 18 or over.</p><ul><li><strong>Why</strong>: to teach you the module and answer your questions. We rely on your consent and on providing the service you chose.</li><li><strong>Not scored</strong>: a coach call is a teaching conversation. Nothing you say is scored and it does not affect your Foundations Score.</li><li><strong>Who processes it</strong>: ElevenLabs runs the voice call, Anthropic provides the AI that generates Nour&rsquo;s replies and Supabase stores the data (in Frankfurt, Germany).</li><li><strong>How long</strong>: the conversation is kept for up to 90 days and then deleted. We keep a record that a call took place, its length and the module, without the content.</li><li><strong>Who sees it</strong>: you, and Mada staff where needed to run and improve the service. We never share it with employers or recruiters.</li></ul>'),
-        ('AI-generated reviews', '<p>Your CV review score and findings are generated by an AI model. Mada coaches review a sample of AI-generated reviews to check their quality. If you would like a coach to look at your CV directly, you can book a CV Review with a Mada coach.</p>'),
+        ('AI-generated reviews', '<p>Your CV review score and findings are generated by an AI model. Mada coaches review a sample of AI-generated reviews to check their quality. If you would like a coach to look at your CV directly, it is reviewed live in a Career &amp; Positioning Strategy session.</p>'),
         ('Payments and deleting your account', f'<p>Payments are processed by Stripe. We do not receive or store your full card number.</p><p>When you delete your Mada account, we cancel any active subscription straight away and delete your account data, apart from records we must keep (for example, payment records for accounting and tax).</p><p>Stripe keeps its own records of your payments, and it may keep your customer record, including your email address and saved card details, as needed for payment processing, tax, and fraud prevention. These are held under Stripe&rsquo;s own privacy policy. If you want your Stripe customer record erased as well, contact <a href="mailto:{E}">{E}</a>.</p>'),
         ('How long we keep it', '<p>We keep booking and payment records for as long as required for tax and accounting purposes. We keep coaching materials and session notes for up to 24 months after your last session so we can pick up where we left off, unless you ask us to delete them sooner.</p>'),
         ('Your rights', f'<p>You can ask us for a copy of the personal information we hold about you, ask us to correct it, ask us to delete it, object to how we use it, or ask us to restrict its use. Write to <a href="mailto:{E}">{E}</a> and we will respond within 30 days. If you are not satisfied with our response, you may complain to the data protection authority where you live.</p>'),
@@ -1547,16 +1470,16 @@ def not_found():
 
 def build_all():
     not_found()
-    home(); how_it_works(); services(); academy(); ai(); ai_case_practice(); ai_start(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); cv_review(); resources(); book(); legal_pages(); thank_you()
+    home(); how_it_works(); services(); academy(); ai(); ai_case_practice(); ai_start(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); book(); legal_pages(); thank_you()
     root_files()
-    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'ai/case-practice', 'ai/case-practice/start', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'cv-review', 'resources', 'book',
+    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'ai/case-practice', 'ai/case-practice/start', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', 'book',
             'privacy', 'terms', 'refunds', 'cookies', 'thank-you', '404']
 
 
 def root_files():
     import os
     from build import ROOT
-    pages_ = ['', 'how-it-works/', 'expert/', 'academy/', 'ai/', 'coaches/', 'about/', 'cv-review/', 'resources/', 'book/',
+    pages_ = ['', 'how-it-works/', 'expert/', 'academy/', 'ai/', 'coaches/', 'about/', 'resources/', 'book/',
               'privacy/', 'terms/', 'refunds/', 'cookies/']
     urls = ''.join(f'  <url><loc>https://{C.DOMAIN}/{p}</loc><lastmod>2026-10-02</lastmod></url>\n' for p in pages_)
     files = {
@@ -1571,7 +1494,8 @@ def root_files():
     # The old /services/ address keeps working: a real 301 on Cloudflare Pages (_redirects) and, as a fallback on any other
     # host, a small page that forwards to /expert/ and keeps the #section in the link.
     with open(os.path.join(ROOT, '_redirects'), 'w', encoding='utf-8') as f:
-        f.write('/services /expert/ 301\n/services/ /expert/ 301\n')
+        f.write('/services /expert/ 301\n/services/ /expert/ 301\n'
+                '/cv-review /expert/#career-strategy 301\n/cv-review/ /expert/#career-strategy 301\n')
     os.makedirs(os.path.join(ROOT, 'services'), exist_ok=True)
     with open(os.path.join(ROOT, 'services', 'index.html'), 'w', encoding='utf-8') as f:
         f.write(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mada Experts | Mada Coaching</title>
