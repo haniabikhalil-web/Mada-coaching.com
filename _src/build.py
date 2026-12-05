@@ -240,7 +240,7 @@ def footer(ctx):
 TRACK_PAGE = {'ai': 'ai_landing'}
 
 
-def page(path, title, description, body, ctx=None, og_title=None, noindex=False, extra_js=()):
+def page(path, title, description, body, ctx=None, og_title=None, noindex=False, extra_js=(), ld=''):
     track_page = TRACK_PAGE.get(path, path.strip('/').replace('/', '_') or 'home')
     ctx = ctx or Ctx(path)
     canonical = f'https://{C.DOMAIN}/' + (f'{path}/' if path else '')
@@ -281,6 +281,7 @@ def page(path, title, description, body, ctx=None, og_title=None, noindex=False,
 <link rel="preload" href="{ctx.asset('fonts/instrument-sans.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{ctx.asset('css/site.css')}?v={C.VERSION}">
 <script>document.documentElement.classList.add('js')</script>
+{ld}
 </head>
 <body data-track-page="{track_page}">
 {header(ctx)}

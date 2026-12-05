@@ -3,6 +3,7 @@ import re
 import json
 import html as _html
 from build import (Ctx, page, icon, faq, cta_band, intro_btn, book_href, waitlist_href, mailto, C)
+import seo as SEO
 from data import (STAGES, FULL_JOURNEY, AI_TOOLS, HANI, COACHES, TESTIMONIALS, SEGMENTS, PRINCIPLES, faq_full)
 
 
@@ -204,9 +205,10 @@ def home():
 
     body = (hero + H.credibility(icon) + H.pillars(u, icon, arrow) + H.cycle(u, icon, arrow) + H.example(icon)
             + journey + H.start_picker(u, arrow) + coaches + stories + close)
-    page('', 'Mada Coaching | Learn smarter. Practise better. Interview confidently.',
-         'Mada is a consulting preparation and career development platform: Mada Academy to learn, Mada AI to practise, and Mada Experts for one-to-one coaching from experienced consultants.',
-         body, ctx, extra_js=('js/home.js',))
+    page('', 'Consulting interview prep &amp; career coaching | Mada Coaching',
+         'Learn case solving in Mada Academy, practise interviews with Mada AI, and get one-to-one coaching from '
+         'experienced consultants and official interviewers.',
+         body, ctx, extra_js=('js/home.js',), ld=SEO.home())
 
 
 def how_it_works():
@@ -293,7 +295,7 @@ def book_btn(key, label, text, cls='btn-light', track='book'):
             f'{text} <span class="arrow" aria-hidden="true">&rarr;</span></a>')
 
 
-def svc_row(ctx, svc, rise=False, stage=None):
+def svc_row(ctx, svc, rise=False, stage=None, stage_anchor=False):
     """One coaching offering. Price and booking sit together in a compact footer, not in a tall coloured panel."""
     inc_items = svc.get('includes', [])
     inc = f'<ul class="checks cols">{"".join(f"<li>{x}</li>" for x in inc_items)}</ul>' if inc_items else ''
@@ -309,7 +311,8 @@ def svc_row(ctx, svc, rise=False, stage=None):
     r = ' rise' if rise else ''
     tag = (f'<p class="svc-stage"><span class="svc-stage-n">{stage["num"]}</span>{stage["name"]}</p>' if stage else '')
     anchor = f' data-stage="{stage["id"]}"' if stage else ''
-    return f'''<div class="svc-card{r} reveal" id="{svc['key']}"{anchor}>
+    jump = f'<span class="svc-anchor" id="{stage["id"]}" aria-hidden="true"></span>' if stage_anchor else ''
+    return f'''<div class="svc-card{r} reveal" id="{svc['key']}"{anchor}>{jump}
   <div class="svc-main">
     {tag}
     <div class="svc-head"><h3>{svc['name']}</h3></div>
@@ -328,13 +331,35 @@ def svc_row(ctx, svc, rise=False, stage=None):
 </div>'''
 
 
+def plain(markup):
+    """The visible words of a snippet of page HTML: no tags, no entities, single-spaced."""
+    txt = re.sub(r'<[^>]+>', ' ', markup)
+    return re.sub(r'\s+', ' ', _html.unescape(txt)).strip()
+
+
+def expert_offers():
+    """Every live coaching offering, as (name, price, outcome), for the page's structured data."""
+    out = []
+    for st in STAGES:
+        for svc in st.get('services', []):
+            name = plain(svc['name'])
+            out.append((name, svc['expert'].lstrip('$'), svc['outcome']))
+            if svc.get('package'):
+                _, pname, pprice = svc['package']
+                out.append((f'{name} — {pname}', pprice.lstrip('$'), svc['outcome']))
+    fj = FULL_JOURNEY
+    out.append(('The Full Journey', fj['expert'].lstrip('$'), fj['outcome']))
+    return out
+
+
 def services():
     ctx = Ctx('expert')
     u = ctx.url
     get_in, rise_on = [], []
     for s in STAGES:
-        for x in s['services']:
-            (rise_on if s['phase'] == 'rise' else get_in).append(svc_row(ctx, x, s['phase'] == 'rise', s))
+        for i, x in enumerate(s['services']):
+            row = svc_row(ctx, x, s['phase'] == 'rise', s, stage_anchor=(i == 0))
+            (rise_on if s['phase'] == 'rise' else get_in).append(row)
     groups = [f'<div class="svc-grid three">{"".join(get_in)}</div>',
               f'<div class="svc-grid two">{"".join(rise_on)}</div>']
     fj = FULL_JOURNEY
@@ -393,9 +418,10 @@ def services():
 </section>
 {cta_band(ctx, 'Not sure which service you need?', 'Tell us where you are on a free 20-minute call and we&rsquo;ll point you to the right starting step.')}
 '''
-    page('expert', 'Mada Experts: coaching & prices',
-         'Expert 1:1 coaching from experienced consultants and interviewers: career strategy, CV and LinkedIn, applications and networking, mock interviews, offer negotiation and support once you are in. From $50.',
-         body, ctx)
+    page('expert', 'Consulting career coaching, one to one',
+         'Coaching from experienced consultants and official interviewers: positioning and CV, applications, '
+         'interview and offer prep, and progression once in. From $50.',
+         body, ctx, ld=SEO.experts(expert_offers()))
 
 
 # ---------------------------------------------------------------- Mada AI
@@ -594,9 +620,11 @@ def ai():
 {closing}
 <div id="waitlist-cfg" hidden data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}"></div>
 '''
-    page('ai', 'Mada AI',
-         'Mada AI: assess your readiness, learn case solving, practise realistic AI interviews and improve.',
-         body, ctx, extra_js=('js/ai-landing.js', 'js/waitlist.js'))
+    page('ai', 'Practise case interviews with AI',
+         'Assess your readiness, practise realistic case interviews with an AI interviewer that reports back, '
+         f'and drill case maths against the clock. From ${C.AI_PRACTICE_PRICE_USD}.',
+         body, ctx, extra_js=('js/ai-landing.js', 'js/waitlist.js'),
+         ld=SEO.mada_ai(C.AI_PRACTICE_PRICE_USD, C.AI_PASS_PRICE_USD, C.MATHS_PRICE_USD))
 
 
 # ---------------------------------------------------------------- AI case practice: choose your interviewer
@@ -850,9 +878,11 @@ def academy():
   </div>
 </div></section>'''
 
-    page('academy', 'Mada Academy',
-         f'Mada Academy: {A.MODULES} modules, {A.LESSONS} written lessons, {A.VIDEOS} animated videos, {A.EXERCISES} marked exercises and Nour, your AI tutor. ${price} a month.',
-         hero + strip + ways_sec + curriculum + doing + journey + pricing + cross + tail, ctx)
+    page('academy', 'Mada Academy: learn consulting case solving',
+         f'A structured case-solving curriculum: {A.MODULES} modules, {A.LESSONS} lessons, {A.VIDEOS} animated '
+         f'walkthroughs, {A.EXERCISES} marked exercises and an AI tutor. ${price} a month.',
+         hero + strip + ways_sec + curriculum + doing + journey + pricing + cross + tail, ctx,
+         ld=SEO.academy(A.MODULES, A.LESSONS, A.VIDEOS, A.EXERCISES, price))
 
 
 def ai_learn():
@@ -1140,9 +1170,10 @@ def coaches():
 </section>
 {cta_band(ctx)}
 '''
-    page('coaches', 'Coaches',
-         'Mada coaches have worked at Oliver Wyman, Strategy&, FTI and other strategy firms, and every coach is vetted by the Mada team.',
-         body, ctx)
+    page('coaches', 'Our consulting coaches',
+         'Mada coaches have worked at Oliver Wyman, Strategy&, FTI and other strategy firms, and every coach is '
+         'vetted by the Mada team.',
+         body, ctx, ld=SEO.coaches_page([(c['name'], c['role']) for c in COACHES]))
 
 
 # ---------------------------------------------------------------- about
@@ -1212,9 +1243,10 @@ def about():
 </section>
 {cta_band(ctx, 'Wherever you are in your journey, we&rsquo;ll meet you there')}
 '''
-    page('about', 'About',
-         'Mada means reach. Founded by Hani Abi Khalil, a consultant and official Oliver Wyman interviewer, to help ambitious people get into consulting and keep rising once they are in.',
-         body, ctx)
+    page('about', 'About us',
+         'Mada means reach. Founded by Hani Abi Khalil, a consultant and official Oliver Wyman interviewer, to '
+         'help people get into consulting and rise once they are in.',
+         body, ctx, ld=SEO.about())
 
 
 # ---------------------------------------------------------------- CV review
@@ -1346,8 +1378,9 @@ def book():
 </section>
 '''
     page('book', 'Book a free intro call',
-         'Book a free, no-obligation 20-minute intro call with Mada Coaching, and find answers to common questions about our consulting career coaching.',
-         body, ctx)
+         'Book a free, no-obligation 20-minute intro call with Mada Coaching, and find answers to common questions '
+         'about our consulting career coaching.',
+         body, ctx, ld=SEO.faq([(plain(q), plain(a)) for q, a in faq_full(u)]))
 
 
 # ---------------------------------------------------------------- legal
@@ -1480,9 +1513,14 @@ def build_all():
 def root_files():
     import os
     from build import ROOT
-    pages_ = ['', 'how-it-works/', 'expert/', 'academy/', 'ai/', 'coaches/', 'about/', 'resources/', 'book/',
-              'privacy/', 'terms/', 'refunds/', 'cookies/']
-    urls = ''.join(f'  <url><loc>https://{C.DOMAIN}/{p}</loc><lastmod>2026-10-02</lastmod></url>\n' for p in pages_)
+    # Every public page, with the date its content last actually changed. Keep these honest: a sitemap that claims
+    # everything changed today is ignored. Update a page's date when you change what it says.
+    pages_ = [('', '2026-12-05'), ('how-it-works/', '2026-12-05'), ('expert/', '2026-12-05'),
+              ('academy/', '2026-12-05'), ('ai/', '2026-12-05'), ('coaches/', '2026-12-05'),
+              ('about/', '2026-12-05'), ('resources/', '2026-11-25'), ('book/', '2026-12-05'),
+              ('privacy/', '2026-11-25'), ('terms/', '2026-11-25'), ('refunds/', '2026-11-25'),
+              ('cookies/', '2026-11-25')]
+    urls = ''.join(f'  <url><loc>https://{C.DOMAIN}/{p}</loc><lastmod>{d}</lastmod></url>\n' for p, d in pages_)
     files = {
         'CNAME': C.DOMAIN + '\n',
         'robots.txt': f'User-agent: *\nAllow: /\n\nSitemap: https://{C.DOMAIN}/sitemap.xml\n',
@@ -1492,16 +1530,23 @@ def root_files():
     for name, content in files.items():
         with open(os.path.join(ROOT, name), 'w', encoding='utf-8') as f:
             f.write(content)
-    # The old /services/ address keeps working: a real 301 on Cloudflare Pages (_redirects) and, as a fallback on any other
-    # host, a small page that forwards to /expert/ and keeps the #section in the link.
+    # Retired addresses keep working: a real 301 on Cloudflare Pages (_redirects) and, as a fallback on any other host,
+    # a small page that forwards and keeps the #section in the link. Both are needed: GitHub Pages ignores _redirects.
+    moved = {
+        'services': ('/expert/', 'Mada Experts'),
+        'cv-review': ('/expert/#career-strategy', 'Career &amp; Positioning Strategy'),
+    }
     with open(os.path.join(ROOT, '_redirects'), 'w', encoding='utf-8') as f:
-        f.write('/services /expert/ 301\n/services/ /expert/ 301\n'
-                '/cv-review /expert/#career-strategy 301\n/cv-review/ /expert/#career-strategy 301\n')
-    os.makedirs(os.path.join(ROOT, 'services'), exist_ok=True)
-    with open(os.path.join(ROOT, 'services', 'index.html'), 'w', encoding='utf-8') as f:
-        f.write(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mada Experts | Mada Coaching</title>
-<meta name="robots" content="noindex"><link rel="canonical" href="https://{C.DOMAIN}/expert/">
-<meta http-equiv="refresh" content="0; url=/expert/">
-<script>location.replace('/expert/' + location.search + location.hash)</script></head>
-<body><p>This page has moved to <a href="/expert/">Mada Experts</a>.</p></body></html>
+        f.write(''.join(f'/{old} {dest} 301\n/{old}/ {dest} 301\n' for old, (dest, _) in moved.items()))
+    for old, (dest, label) in moved.items():
+        os.makedirs(os.path.join(ROOT, old), exist_ok=True)
+        base, _, frag = dest.partition('#')
+        # a canonical URL never carries a fragment, so it points at the page the visitor lands on
+        hash_js = f"'#{frag}'" if frag else 'location.hash'
+        with open(os.path.join(ROOT, old, 'index.html'), 'w', encoding='utf-8') as f:
+            f.write(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{label} | Mada Coaching</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="https://{C.DOMAIN}{base}">
+<meta http-equiv="refresh" content="0; url={dest}">
+<script>location.replace('{base}' + location.search + {hash_js})</script></head>
+<body><p>This page has moved to <a href="{dest}">{label}</a>.</p></body></html>
 ''')

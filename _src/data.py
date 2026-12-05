@@ -61,8 +61,11 @@ STAGES = [
 FULL_JOURNEY = {
     'key': 'full-journey', 'outcome': 'One coherent campaign, from target list to negotiated offer, with the same coach throughout.', 'expert': '$800', 'ai': '$450', 'saving': 'Save 25% vs booking separately',
     'best': 'Candidates starting from scratch who want the whole process handled as one engagement.',
-    'includes': ['Career strategy session', 'CV &amp; LinkedIn review', 'Application &amp; networking session',
-                 'Four mock interviews with feedback', 'Offer negotiation session', 'Email check-ins between stages', 'One career mentorship session after you start'],
+    'includes': ['Career &amp; Positioning Strategy session, CV and LinkedIn included',
+                 'Application &amp; Networking Strategy session',
+                 'Four interview preparation sessions with feedback',
+                 'Offer review and a negotiation rehearsal',
+                 'Email check-ins between stages', 'One career mentorship session after you start'],
 }
 
 # ---------------------------------------------------------------- AI
