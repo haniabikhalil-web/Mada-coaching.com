@@ -169,6 +169,14 @@
   function render(r, mount, ins, level, study) {
     var MI = window.MadaInsights || null;
     var om = MI && ins ? MI.othersMap(ins) : {};
+    // What the candidate had open, so the second render does not take it away from them. The report is drawn once on
+    // its own and again a second or two later when the benchmarks arrive; without this, a panel opened in between
+    // snapped shut under them, which reads as a panel that will not open.
+    var wasOpen = {};
+    Array.prototype.forEach.call(mount.querySelectorAll('.rp-comp[data-skill]'), function (card) {
+      var d = card.querySelector('details.rp-coach');
+      if (d && d.open) wasOpen[card.getAttribute('data-skill')] = true;
+    });
     // Built detached and swapped in at the end, so a render is all or nothing. The report is drawn twice: once on its
     // own, then again with the benchmarks once interview-insights answers. Clearing up here would mean a second render
     // that failed halfway destroyed a report that was already on the screen and complete.
@@ -204,6 +212,7 @@
 
     function compCard(root, c, om, ins) {
       var card = el('div', 'rp-comp card');
+      if (c.id) card.setAttribute('data-skill', c.id);
       var head = el('div', 'rp-comp-head');
       head.appendChild(el('strong', null, c.label));
       head.appendChild(el('span', 'rp-score', c.score === null ? 'Not scored' : c.score + ' / 5'));
@@ -221,7 +230,10 @@
       if (c.coaching && c.coaching.items && c.coaching.items.length) {
         try {
           var cb2 = coachingBlock(c.coaching);
-          if (cb2) card.appendChild(cb2);
+          if (cb2) {
+            if (wasOpen[c.id] && cb2.tagName === 'DETAILS') cb2.open = true;
+            card.appendChild(cb2);
+          }
         } catch (e) {
           if (window.console) console.error('coaching for ' + c.id + ' could not be drawn', e);
           card.appendChild(el('p', 'muted', 'The coaching notes for this skill could not be shown. Reload the page to try again.'));
