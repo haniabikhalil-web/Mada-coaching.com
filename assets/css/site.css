@@ -2125,3 +2125,19 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
   .svc-btns{margin-left:0;width:100%}
   .svc-btns .btn{flex:1 1 auto;justify-content:center}
 }
+
+/* ---------------------------------------------------------------- Report: what to study next */
+.rp-study{margin-top:24px}
+.rp-study-i{margin:10px 0 0;font-size:15px;color:var(--stone)}
+.rp-study-s{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.rp-study-s:first-of-type{border-top:0;padding-top:6px}
+.rp-study-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+.rp-study-h strong{font-family:var(--display);font-size:18px;color:var(--navy)}
+.rp-study-sc{font-size:13px;font-weight:600;color:#B5461F}
+.rp-study-l{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.rp-study-l li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 14px;border-radius:12px;background:var(--mist)}
+.rp-study-l a{font-weight:600;color:var(--cobalt);text-decoration:none}
+.rp-study-l a:hover{text-decoration:underline}
+.rp-study-m{font-size:13px;color:var(--stone)}
+.rp-study-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media (max-width:560px){.rp-study-b .btn{flex:1 1 auto;justify-content:center}}
