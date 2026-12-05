@@ -439,6 +439,107 @@
     }
     return stepGrid('Continue your learning', cards);
   }
+  // ---------------------------------------------------------------- pause and solve
+  // Module 6 case videos were written with "pause and solve" moments. The player stops itself at each one, asks the question and marks
+  // the answer; the video then plays on, and what plays next is the model answer. Everything here is optional: skipping resumes at once.
+  // A checkpoint is never marked in the browser: the answer goes to the server, which holds the key.
+  function cpDone(id) { var a = actFor('checkpoint', id); return !!(a && a.completed); }
+  function noteCheckpoint(id, done) {
+    var row = { kind: 'checkpoint', item_key: id, position_secs: null, completed: !!done, updated_at: new Date().toISOString() };
+    function put(l) { return [row].concat(l.filter(function (a) { return !(a.kind === 'checkpoint' && a.item_key === id); })).slice(0, 200); }
+    try { localStorage.setItem(ACT_KEY, JSON.stringify({ email: email, items: put(localActs()) })); } catch (e) {}
+    if (dash && Array.isArray(dash.activity)) dash.activity = put(dash.activity);
+  }
+
+  /** The panel for one checkpoint. `onResume` is called when the learner is ready for the video to carry on. */
+  function checkpointPanel(cp, onResume) {
+    var box = el('div', 'vp-cp'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Pause and solve');
+    add(box, el('p', 'vp-cp-k', cp.at === null ? 'Before you move on' : 'Pause and solve'), el('p', 'vp-cp-t', cp.title), el('p', 'vp-cp-p', cp.prompt));
+    var inputs = {}, chosen = { i: null }, text = null, form = el('div', 'vp-cp-in');
+    if (cp.kind === 'numeric') {
+      (cp.fields || []).forEach(function (f) {
+        var row = el('label', 'vp-cp-f');
+        var lab = el('span', 'vp-cp-fl', f.label + (f.unit ? ' (' + f.unit + ')' : ''));
+        var i = document.createElement('input');
+        i.type = 'text'; i.inputMode = 'decimal'; i.autocomplete = 'off'; i.className = 'vp-cp-input'; i.setAttribute('aria-label', f.label);
+        inputs[f.id] = i; add(row, lab, i); form.appendChild(row);
+      });
+    } else if (cp.kind === 'choice') {
+      (cp.options || []).forEach(function (o, i) {
+        var b = btn(o, 'vp-cp-opt', function () {
+          chosen.i = i;
+          Array.prototype.forEach.call(form.children, function (c, j) { c.classList.toggle('is-on', i === j); c.setAttribute('aria-pressed', i === j ? 'true' : 'false'); });
+        });
+        b.setAttribute('aria-pressed', 'false'); form.appendChild(b);
+      });
+    } else {
+      text = document.createElement('textarea');
+      text.className = 'vp-cp-text'; text.rows = cp.rows || 6; text.setAttribute('aria-label', 'Your answer');
+      form.appendChild(text);
+    }
+    box.appendChild(form);
+    var out = el('div', 'vp-cp-out'); out.setAttribute('aria-live', 'polite');
+    var bar = el('div', 'vp-cp-b');
+    var check = btn(cp.kind === 'open' ? 'Done' : 'Check my answer', 'btn btn-primary btn-sm', submit);
+    var hintBtn = cp.hint ? btn('Hint', 'btn btn-light btn-sm', function () {
+      hintBtn.remove(); var h = el('p', 'vp-cp-hint', cp.hint); h.setAttribute('role', 'status'); box.insertBefore(h, out);
+    }) : null;
+    add(bar, check, hintBtn, btn('Skip', 'btn btn-ghost btn-sm', function () { finish(false); }));
+    add(box, bar, out);
+
+    function finish(solved) { if (solved) noteCheckpoint(cp.id, true); onResume(); }
+    function resumeBar(label) {
+      var b = el('div', 'vp-cp-b');
+      b.appendChild(btn(label, 'btn btn-primary btn-sm', function () { finish(true); }));
+      return b;
+    }
+    function submit() {
+      var answers = cp.kind === 'numeric' ? Object.keys(inputs).reduce(function (a, k) { a[k] = inputs[k].value; return a; }, {})
+        : cp.kind === 'choice' ? chosen.i : (text.value || '');
+      if (cp.kind === 'choice' && chosen.i === null) { clear(out); out.appendChild(el('p', 'vp-cp-note', 'Choose an answer first.')); return; }
+      check.disabled = true; check.textContent = 'Checking…';
+      fn('learn-state', { action: 'checkpoint', id: cp.id, answers: answers }).then(function (r) {
+        check.disabled = false; check.textContent = cp.kind === 'open' ? 'Done' : 'Check my answer';
+        if (!r.ok || !r.json || !r.json.result) { clear(out); out.appendChild(el('p', 'vp-cp-note', 'That could not be checked just now. You can carry on.')); return; }
+        render(r.json.result);
+      });
+    }
+    function render(res) {
+      clear(out); bar.remove();
+      var head = el('p', 'vp-cp-v ' + (res.correct === null ? 'is-open' : res.correct ? 'is-yes' : 'is-no'),
+        res.correct === null ? 'Your answer is in' : res.correct ? 'Correct' : 'Not quite');
+      out.appendChild(head);
+      if (res.kind === 'numeric') {
+        var ul = el('ul', 'vp-cp-list');
+        (res.fields || []).forEach(function (f) {
+          var li = el('li', f.correct ? 'is-yes' : 'is-no');
+          add(li, el('span', 'vp-cp-ll', f.label), el('span', 'vp-cp-lv', f.correct ? 'Correct' : f.answered ? 'Not quite' : 'No answer'));
+          if (!f.correct && f.hint) li.appendChild(el('span', 'vp-cp-lh', f.hint));
+          ul.appendChild(li);
+        });
+        out.appendChild(ul);
+      }
+      if (res.kind === 'choice' && !res.correct && cp.options) out.appendChild(el('p', 'vp-cp-note', 'The answer: ' + cp.options[res.answer]));
+      if (res.kind === 'open' && res.checklist && res.checklist.length) {
+        var cl = el('ul', 'vp-cp-list vp-cp-check');
+        res.checklist.forEach(function (t) { cl.appendChild(el('li', '', t)); });
+        add(out, el('p', 'vp-cp-note', 'A strong answer covers:'), cl);
+      }
+      out.appendChild(el('p', 'vp-cp-why', res.why));
+      var again = res.correct === false && res.kind === 'numeric';
+      // At an end-of-part question the video has already finished, so there is nothing left to play.
+      var b = resumeBar(cp.at === null ? 'Continue' : res.correct === null ? 'Play the model answer' : 'Play on');
+      if (again) b.insertBefore(btn('Try again', 'btn btn-light btn-sm', function () { clear(out); box.appendChild(bar); }), b.firstChild);
+      out.appendChild(b);
+      try { head.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+    setTimeout(function () {
+      var first = cp.kind === 'numeric' ? form.querySelector('input') : cp.kind === 'choice' ? form.querySelector('button') : text;
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+    }, 60);
+    return box;
+  }
+
   // End of a video: only things that are directly about it.
   function videoNext(v, close) {
     var cards = [], l = lessonForVideo(v), n = neighbourVideo(v, 1);
@@ -599,6 +700,9 @@
   function openVideo(v, opener, partN) {
     var ps = partsOf(v), cur = ps ? (ps.filter(function (p) { return p.n === partN; })[0] || partToOpen(v)) : null;
     var stage = el('div', 'vp-stage'), vid = null, saved = 0, timer = null;
+    // Pause-and-solve: the stops for the part being played, those already solved left out, and the panel currently open.
+    var stops = [], atStop = null, straight = false;
+    try { straight = localStorage.getItem('mada_cp_straight') === '1'; } catch (e) {}
     function key() { return cur ? cur.id : v.id; }
     function keep(done) {
       if (!vid || !(vid.currentTime > 0)) return;
@@ -607,8 +711,25 @@
     }
     function stopVideo() {
       cancelNext();
+      closeStop();
       if (vid) { keep(false); vid.pause(); vid.removeAttribute('src'); vid.load(); vid = null; }
     }
+    // Hold the video on the question. The frozen frame stays on screen above the panel, so the exhibit is still there to work from.
+    function openStop(cp) {
+      if (atStop) return;
+      if (vid) vid.pause();
+      stops = stops.filter(function (c) { return c.id !== cp.id; });
+      drawMode();
+      atStop = checkpointPanel(cp, function () {
+        var ended = cp.at === null;
+        closeStop();
+        if (ended) return endOfPart();
+        if (vid) { var go = vid.play(); if (go && go.catch) go.catch(function () {}); }
+      });
+      stage.parentNode.insertBefore(atStop, stage.nextSibling);
+      try { atStop.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+    function closeStop() { if (atStop && atStop.parentNode) atStop.parentNode.removeChild(atStop); atStop = null; }
     var o = overlay(v.title, opener, function () {
       stopVideo();
       // Show the new "watched" and "resume" states if the course page is still on screen.
@@ -617,6 +738,22 @@
     o.box.appendChild(el('p', 'vp-title', 'Video ' + v.number + ': ' + v.title));
     var sub = null;
     if (ps) { sub = el('p', 'vp-sub'); sub.setAttribute('aria-live', 'polite'); o.box.appendChild(sub); }
+    // Solve along, or watch straight through. The choice is remembered, so a second viewing does not ask again.
+    var mode = el('div', 'vp-cp-mode'); mode.hidden = true;
+    var modeTxt = el('span', 'vp-cp-mode-t');
+    var modeBtn = btn('', 'btn btn-light btn-sm', function () {
+      straight = !straight;
+      try { localStorage.setItem('mada_cp_straight', straight ? '1' : '0'); } catch (e) {}
+      if (straight) closeStop();
+      drawMode();
+    });
+    add(mode, modeTxt, modeBtn); o.box.appendChild(mode);
+    function drawMode() {
+      mode.hidden = !stops.length;
+      if (!stops.length) return;
+      modeTxt.textContent = straight ? 'Watching straight through' : stops.length === 1 ? 'One point in this part stops for you to solve' : stops.length + ' points in this part stop for you to solve';
+      modeBtn.textContent = straight ? 'Solve along' : 'Watch straight through';
+    }
     o.box.appendChild(stage);
     var nav = el('div', 'vp-nav'); o.box.appendChild(nav);
     var plist = null;
@@ -664,6 +801,15 @@
       stopVideo(); cur = p; saved = 0;
       after.classList.remove('is-ended');
       show(); fetchVideo();
+    }
+    // What happens once a part is finished AND its end-of-part question has been dealt with.
+    function endOfPart() {
+      var i = ps ? cur.n - 1 : -1;
+      if (ps) drawParts();
+      if (ps && i < ps.length - 1) return upNext(ps[i + 1]);
+      after.classList.add('is-ended');
+      if (ps && !videoDone(v)) return leftToWatch(ps.filter(function (p) { return !partDone(p); }));
+      try { after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
     }
     function cancelNext() {
       if (timer) { clearInterval(timer); timer = null; }
@@ -714,23 +860,32 @@
         if (!r.ok || !r.json || !r.json.url) return problem(errText(r, 'This video could not be loaded.'));
         clear(stage);
         var a = actFor('video', asked), from = saved || (a && !a.completed && a.position_secs) || 0, lastSave = 0;
+        stops = (r.json.checkpoints || []).filter(function (c) { return !cpDone(c.id); });
+        closeStop(); drawMode();
         var me = vid = document.createElement('video');
         vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.preload = 'metadata';
         vid.setAttribute('controlsList', 'nodownload noremoteplayback'); vid.setAttribute('disablePictureInPicture', ''); vid.setAttribute('crossorigin', 'anonymous');
         vid.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         vid.addEventListener('loadedmetadata', function () { if (vid !== me) return; if (from > 5 && from < vid.duration - 5) vid.currentTime = from; remember('video', asked, vid.currentTime || 0, false); });
-        vid.addEventListener('timeupdate', function () { if (vid === me && Math.abs(vid.currentTime - lastSave) >= 15) { lastSave = vid.currentTime; keep(false); } });
+        vid.addEventListener('timeupdate', function () {
+          if (vid !== me) return;
+          if (Math.abs(vid.currentTime - lastSave) >= 15) { lastSave = vid.currentTime; keep(false); }
+          if (!atStop && !straight) {
+            var due = null;
+            for (var i = 0; i < stops.length; i++) if (stops[i].at !== null && vid.currentTime >= stops[i].at) { due = stops[i]; break; }
+            if (due) openStop(due);
+          }
+        });
         vid.addEventListener('pause', function () { if (vid === me) keep(false); });
         vid.addEventListener('play', cancelNext);
         vid.addEventListener('ended', function () {
           if (vid !== me) return;
           keep(true);
-          var i = ps ? cur.n - 1 : -1;
-          if (ps) drawParts();
-          if (ps && i < ps.length - 1) return upNext(ps[i + 1]);
-          after.classList.add('is-ended');
-          if (ps && !videoDone(v)) return leftToWatch(ps.filter(function (p) { return !partDone(p); }));
-          try { after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+          // A part with no pause point of its own ends on one judgment question, so no part is watched without deciding something.
+          var last = null;
+          for (var j = 0; j < stops.length; j++) if (stops[j].at === null) { last = stops[j]; break; }
+          if (last && !straight) return openStop(last);
+          endOfPart();
         });
         vid.addEventListener('error', function () { if (vid !== me) return; saved = vid.currentTime || saved; problem('This video could not be played.'); });
         if (r.json.captions) { var tr = document.createElement('track'); tr.kind = 'captions'; tr.label = 'English'; tr.srclang = 'en'; tr.src = r.json.captions; tr.default = true; vid.appendChild(tr); }

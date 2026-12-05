@@ -1843,6 +1843,46 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 .vp-upnext-b{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 @media (max-width:560px){.vp-upnext{gap:2px;padding:10px}.vp-upnext-k{font-size:11px}.vp-upnext-t{font-size:15px}.vp-upnext-w{margin:0 0 4px;font-size:13px}.vp-upnext-b .btn{padding:8px 14px}}
 .vp-parts-wrap{margin:16px 0 0}
+/* Pause and solve: the question a Module 6 case video stops on. It sits under the frozen frame, so the exhibit stays on screen. */
+.vp-cp-mode{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 8px 0}
+.vp-cp-mode-t{font-size:13px;color:var(--on-navy-eyebrow)}
+.vp-cp{margin:14px 0 0;padding:18px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.vp-cp-k{margin:0;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold,#C9872E)}
+.vp-cp-t{margin:4px 0 0;font-size:18px;font-weight:700;color:var(--navy)}
+.vp-cp-p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--ink,#1B2240)}
+.vp-cp-in{display:flex;flex-direction:column;gap:10px;margin:14px 0 0}
+.vp-cp-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.vp-cp-fl{font-size:14px;font-weight:600;color:var(--navy)}
+.vp-cp-input{width:170px;max-width:100%;padding:9px 12px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy)}
+.vp-cp-input:focus-visible{outline:2px solid var(--blue,#3B5BDB);outline-offset:1px}
+.vp-cp-opt{display:block;width:100%;text-align:left;padding:11px 14px;font:inherit;font-size:14.5px;line-height:1.4;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.vp-cp-opt:hover{border-color:var(--blue,#3B5BDB)}
+.vp-cp-opt.is-on{border-color:var(--blue,#3B5BDB);background:rgba(59,91,219,.08);font-weight:600}
+.vp-cp-text{width:100%;padding:11px 13px;font:inherit;font-size:15px;line-height:1.5;border:1px solid var(--line);border-radius:10px;resize:vertical;color:var(--navy)}
+.vp-cp-hint{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:rgba(201,135,46,.1);font-size:14px;color:var(--ink,#1B2240)}
+.vp-cp-b{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.vp-cp-out:empty{display:none}
+.vp-cp-v{margin:14px 0 0;font-size:16px;font-weight:700}
+.vp-cp-v.is-yes{color:#1E7A5A}
+.vp-cp-v.is-no{color:#B5461F}
+.vp-cp-v.is-open{color:var(--navy)}
+.vp-cp-list{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.vp-cp-list li{display:flex;flex-wrap:wrap;gap:4px 10px;padding:9px 12px;border-radius:10px;background:var(--mist,#F4F6FB);font-size:14px;color:var(--navy)}
+.vp-cp-list li.is-yes{background:rgba(30,122,90,.09)}
+.vp-cp-list li.is-no{background:rgba(181,70,31,.08)}
+.vp-cp-ll{font-weight:600}
+.vp-cp-lv{margin-left:auto;font-weight:600}
+.vp-cp-lh{flex-basis:100%;font-size:13.5px;line-height:1.45;color:var(--stone)}
+.vp-cp-check li{display:list-item;margin-left:18px;list-style:disc;background:none;padding:0}
+.vp-cp-note{margin:10px 0 0;font-size:14px;color:var(--stone)}
+.vp-cp-why{margin:12px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink,#1B2240)}
+@media (max-width:560px){
+  .vp-cp{padding:14px}
+  .vp-cp-f{flex-direction:column;align-items:stretch;gap:4px}
+  .vp-cp-input{width:100%}
+  .vp-cp-b .btn{flex:1 1 auto}
+}
+
 .vp-parts-h{margin:0 0 10px 4px;font-size:15px;color:#fff}
 .vp-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .vp-part{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;box-sizing:border-box;padding:8px 10px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.04);font:inherit;text-align:left;color:#fff;cursor:pointer}
