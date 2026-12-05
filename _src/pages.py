@@ -152,117 +152,63 @@ def home_ai_tools():
 
 
 def home():
+    import home_blocks as H
     ctx = Ctx('')
     u = ctx.url
-    body = f'''
-<section class="hero">
+    arrow = '<span class="arrow" aria-hidden="true">&rarr;</span>'
+
+    hero = f'''<section class="hero">
   <div class="hero-ar" lang="ar" aria-hidden="true">مدى</div>
   <div class="wrap" style="position:relative">
-    <p class="eyebrow">Consulting career coaching &middot; Middle East-focused</p>
-    <h1>Get into consulting.<br>Then get ahead in it.</h1>
-    <p class="lede lede-short">Expert Coaching. AI-Powered Preparation.</p>
-    <p class="brand-line">Reach the room. Rise in it.</p>
-    <div class="btn-row">{hero_ai_btn(ctx)}<a class="btn btn-ghost" href="{u('expert')}">See Mada Experts and prices</a></div>
+    <p class="eyebrow">Mada Academy &middot; Mada AI &middot; Mada Experts</p>
+    <h1 class="hm-h1"><span>Learn smarter.</span><span>Practise better.</span><span>Interview confidently.</span></h1>
+    <p class="lede">Your complete consulting preparation and career development platform. Master the fundamentals, practise realistic interviews and get personalised guidance from experienced consultants, all in one place.</p>
+    <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="home_get_started">Get started for free {arrow}</a><a class="btn btn-ghost" href="#pillars">Explore Mada {arrow}</a></div>
     <p class="hero-sub">Prefer to talk to a person first? {intro_btn(ctx, 'btn-link', 'Book a free intro call')}</p>
     {HORIZON}
-    <div class="stats two">
-      <div class="stat"><b>1,000+</b><span>candidates coached by our coaches</span></div>
-      <div class="stat"><b>500+</b><span>official interviews conducted for consulting firms</span></div>
-    </div>
   </div>
-</section>
+</section>'''
 
-<section class="bg-mist">
-  <div class="wrap">
+    coaches = f'''<section><div class="wrap">
     <div class="section-head reveal">
-      <p class="eyebrow">Where are you now?</p>
-      <h2>Wherever you are in your journey, start here</h2>
+      <p class="eyebrow">The people behind it</p>
+      <h2>Coaches who have been hired, and have done the hiring</h2>
+      <p class="lede">Consultants from the firms you are applying to, who have sat on the interviewer&rsquo;s side of the table.</p>
     </div>
-    <div class="grid g4">
-      <a class="card pick reveal" href="{u('expert#position')}"><span class="tag">Applying</span><h3>I&rsquo;m applying, or about to</h3><p>Decide where to aim, sharpen your CV and LinkedIn, and plan your outreach.</p><span class="pick-go">Position and Connect <span class="arrow" aria-hidden="true">&rarr;</span></span></a>
-      <a class="card pick reveal" href="{u('expert#mock')}"><span class="tag">Interview booked</span><h3>I have an interview coming up</h3><p>Realistic case and fit mocks with someone who has interviewed for real.</p><span class="pick-go">Mock interviews <span class="arrow" aria-hidden="true">&rarr;</span></span></a>
-      <a class="card pick reveal" href="{u('expert#offer')}"><span class="tag">Offer received</span><h3>I have an offer</h3><p>Understand the level and package, then negotiate the right things.</p><span class="pick-go">Offer and negotiation <span class="arrow" aria-hidden="true">&rarr;</span></span></a>
-      <a class="card pick reveal" href="{u('expert#progress')}"><span class="tag">Already consulting</span><h3>I&rsquo;m already a consultant</h3><p>Onboarding, reviews and promotion, with someone outside the problem.</p><span class="pick-go">Progress <span class="arrow" aria-hidden="true">&rarr;</span></span></a>
-    </div>
-    <div class="callouts two">
-      {callout('chat', 'Not sure where to start?', 'Speak with us about your goals, where you are in the recruitment process and how Mada can support you.', intro_btn(ctx, 'btn-primary btn-sm'))}
-      {callout('route', 'Support throughout your entire consulting journey', 'From positioning and applications to interview preparation and offer negotiation, get comprehensive support through one engagement.', f'<a class="btn btn-ghost btn-sm" href="{u("expert#full-journey")}">Explore the Full Journey <span class="arrow" aria-hidden="true">&rarr;</span></a>')}
-    </div>
-  </div>
-</section>
+    <div class="grid g3">{coach_cards(ctx, HOME_COACHES)}{more_coaches_card(ctx, len(COACHES) - len(HOME_COACHES))}</div>
+</div></section>'''
 
-<section>
-  <div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow">The problem we solve</p>
-      <h2>Candidates struggle twice: getting in, then getting ahead</h2>
-    </div>
-    <div class="grid g2">
-      <div class="card reveal"><span class="tag">Problem 1 &middot; Getting in</span><h3>An opaque process, navigated alone</h3>
-        <ul><li>Which firms realistically fit your profile</li><li>How consulting recruiting actually works</li><li>How to position your experience</li><li>How to network and secure referrals</li><li>How to prepare for case and fit interviews</li><li>How to evaluate and negotiate an offer</li></ul></div>
-      <div class="card dark reveal"><span class="tag">Problem 2 &middot; Thriving inside</span><h3>Unwritten rules, learned by trial and error</h3>
-        <ul><li>How to perform on projects</li><li>How staffing and feedback work</li><li>How to work with managers and partners</li><li>How to build an internal reputation</li><li>How performance decisions are made</li><li>How and when to progress</li></ul></div>
-    </div>
-  </div>
-</section>
+    stories = f'''<section class="bg-mist"><div class="wrap">
+    <div class="section-head reveal"><p class="eyebrow">In their words</p><h2>Real people. Real progress.</h2></div>
+    <div class="grid g3">{testimonial_cards()}</div>
+</div></section>'''
 
-<section class="bg-mist">
-  <div class="wrap">
+    journey = f'''<section><div class="wrap">
     <div class="section-head reveal">
-      <p class="eyebrow">The journey</p>
-      <h2>Four steps, from target list to promotion</h2>
+      <p class="eyebrow">Where you are in your career</p>
+      <h2>From your first application to your next career move</h2>
+      <p class="lede">Four stages, and the three pillars support you across all of them. The stages say where you are; the pillars say how Mada helps.</p>
     </div>
     {journey_block(ctx)}
-    <div class="callouts">
-      {callout('compass', 'How a Mada engagement works', 'Discover how we tailor your coaching experience to your goals, recruitment timeline and development needs.', f'<a class="btn btn-ghost btn-sm" href="{u("how-it-works")}">See how it works <span class="arrow" aria-hidden="true">&rarr;</span></a>')}
-      <div class="ai-feature reveal">
-        <div class="ai-feature-text"><h3>Keep improving between coaching sessions</h3>
-          <p>Build your consulting skills with Mada Academy, practise interviews with AI-powered interviewers, strengthen your case math and get personalised feedback &mdash; whenever you need it.</p>
-          <a class="btn btn-primary btn-sm" href="{u('ai')}">Explore Mada AI <span class="arrow" aria-hidden="true">&rarr;</span></a></div>
-        <ul class="ai-feature-list">{''.join(f'<li>{icon(ic)}<span>{t}</span></li>' for ic, t in home_ai_tools())}</ul>
-      </div>
-    </div>
+    <p class="lp-foot reveal">Each stage links to the coaching built for it. Learning and practice run alongside all four.</p>
+</div></section>'''
+
+    close = f'''<section class="tight"><div class="wrap">
+  <div class="cta-band reveal">
+    <h2>Your consulting journey starts here.</h2>
+    <p>Learn at your own pace, practise with confidence, and get expert guidance whenever you need it.</p>
+    <div class="btn-row"><a class="btn btn-light" href="{u('ai/learn')}" data-lp="home_get_started_end">Get started for free {arrow}</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
+    <span class="sun" aria-hidden="true"></span>
   </div>
-</section>
+</div></section>'''
 
-<section>
-  <div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow">Who coaches</p>
-      <h2>Coaches who have been hired, and invited by the Mada team</h2>
-      <p class="lede">Every coach is vetted by the Mada team before joining, and every candidate is matched to the right coach.</p>
-    </div>
-    <div class="grid g2">{coach_cards(ctx, HOME_COACHES)}{more_coaches_card(ctx, len(COACHES) - len(HOME_COACHES))}</div>
-    <p style="margin-top:28px"><a href="{u('coaches')}">Meet the coaches <span class="arrow" aria-hidden="true">&rarr;</span></a></p>
-  </div>
-</section>
-
-<section class="bg-mist">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow">What candidates say</p>
-      <h2>Real people. Real progress.</h2>
-      <p class="lede">Real experiences from candidates supported by Mada&rsquo;s network of expert coaches.</p>
-    </div>
-    <div class="quote-cols">{testimonial_cards()}</div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap narrow">
-    <div class="section-head reveal"><p class="eyebrow">Questions</p><h2>Before you book</h2></div>
-    {faq(faq_full(u)[:1] + faq_full(u)[1:3] + [faq_full(u)[3]] + [faq_full(u)[12]])}
-    <p style="margin-top:24px"><a href="{u('book#faq')}">See all questions <span class="arrow" aria-hidden="true">&rarr;</span></a></p>
-  </div>
-</section>
-{cta_band(ctx)}
-'''
-    page('', 'Mada Coaching | Get into consulting. Then get ahead in it.',
-         '1:1 coaching from experienced consultants and interviewers: applications, CVs, networking, interviews, offers and life inside the firm. Middle East-focused.',
-         body, ctx)
+    body = (hero + H.credibility(icon) + H.pillars(u, icon, arrow) + H.cycle(u, icon, arrow) + H.example(icon)
+            + journey + H.start_picker(u, arrow) + coaches + stories + close)
+    page('', 'Mada Coaching | Learn smarter. Practise better. Interview confidently.',
+         'Mada is a consulting preparation and career development platform: Mada Academy to learn, Mada AI to practise, and Mada Experts for one-to-one coaching from experienced consultants.',
+         body, ctx, extra_js=('js/home.js',))
 
 
-# ---------------------------------------------------------------- how it works
 def how_it_works():
     ctx = Ctx('how-it-works')
     u = ctx.url
