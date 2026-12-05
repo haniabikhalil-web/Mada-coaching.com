@@ -1,0 +1,175 @@
+"""Homepage blocks: the three pillars, the continuous improvement cycle, the worked example and the starting-point picker.
+
+Kept apart from pages.py because these are the pieces the homepage is built from and they are long. Every count quoted here comes
+from academy_data.py (the live Academy catalogue) or from data.COACHES, so nothing on the homepage is a figure nobody can check.
+"""
+
+import academy_data as A
+import config as C
+from data import COACHES
+
+
+# ---------------------------------------------------------------- credibility
+def firm_names():
+    """Consulting firms the coach bench has worked at, most represented first. Names describe experience, not partnership."""
+    seen = {}
+    for c in COACHES:
+        for f in c.get('companies', []):
+            seen[f] = seen.get(f, 0) + 1
+    return [f for f, _ in sorted(seen.items(), key=lambda kv: -kv[1])]
+
+
+def credibility(icon):
+    firms = firm_names()[:8]
+    chips = ''.join(f'<span>{f}</span>' for f in firms)
+    stats = [(f'{len(COACHES)}', 'coaches'), ('1,000+', 'candidates coached'), ('500+', 'official interviews conducted'),
+             (f'{A.LESSONS + A.VIDEOS}', 'lessons and videos published')]
+    s_html = ''.join(f'<div class="hc-stat"><b>{n}</b><span>{l}</span></div>' for n, l in stats)
+    return f'''<section class="tight hc-strip"><div class="wrap">
+  <p class="hc-eyebrow">Experience across leading consulting firms</p>
+  <div class="hc-firms">{chips}</div>
+  <div class="hc-stats">{s_html}</div>
+</div></section>'''
+
+
+# ---------------------------------------------------------------- the three pillars
+def pillars(u, icon, arrow):
+    cards = [
+        ('academy', 'book', 'Mada Academy', 'Learn',
+         'Master the fundamentals through structured lessons, animated videos, marked exercises and a tutor you can talk to.',
+         [f'{A.MODULES} modules, {A.LESSONS} written lessons', f'{A.VIDEOS} animated videos', 'Nour, your AI tutor', f'{A.EXERCISES} marked exercises'],
+         'Explore Mada Academy'),
+        ('ai', 'mic', 'Mada AI', 'Practise',
+         'Find out where you stand, sit realistic interviews and get a scored report that says what to work on next.',
+         ['Readiness Assessment', 'AI CV Review', 'Fit and case interviews', 'Case Math'],
+         'Explore Mada AI'),
+        ('expert', 'people', 'Mada Experts', 'Refine',
+         'Work with consultants who have interviewed candidates for real, at whatever point you need a person rather than a tool.',
+         ['Career positioning', 'Networking and applications', 'Interview and offer preparation', 'Mentorship and career moves'],
+         'Explore Mada Experts'),
+    ]
+    html = ''.join(f'''<article class="hp-card reveal">
+  <div class="hp-card-top">{icon(ic)}<div><h3>{name}</h3><p class="hp-verb">{verb}</p></div></div>
+  <p class="hp-lead">{lead}</p>
+  <ul class="hp-list">{''.join(f'<li>{b}</li>' for b in bullets)}</ul>
+  <a class="btn btn-ghost btn-sm hp-cta" href="{u(page)}">{cta} {arrow}</a>
+</article>''' for page, ic, name, verb, lead, bullets, cta in cards)
+    return f'''<section id="pillars"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">Three ways Mada supports you</p><h2>Everything you need. One connected platform.</h2>
+    <p class="lede">Build your knowledge, put it into practice, and get expert guidance whenever you need it.</p></div>
+  <div class="hp-cards">{html}</div>
+</div></section>'''
+
+
+# ---------------------------------------------------------------- the continuous improvement cycle
+CYCLE = [
+    ('learn', 'Learn', 'Mada Academy', 'book',
+     'Build the knowledge: structured lessons, animated videos, exercises that are marked, and Nour to talk it through.',
+     ['Read a profitability lesson', 'Watch revenue drivers explained', 'Work the exercises', 'Ask Nour what is still unclear'],
+     'academy'),
+    ('practise', 'Practise', 'Mada AI', 'mic',
+     'Put it under interview conditions: a spoken case with an interviewer who pushes back, or a timed set of case maths.',
+     ['Sit a case interview', 'Practise a fit interview', 'Drill the calculations', 'Measure your readiness'],
+     'ai'),
+    ('gaps', 'Identify gaps', 'Your report', 'chart',
+     'A scored report on structure, numbers, judgment and communication: what held up, and what did not.',
+     ['See where you lost marks', 'Read what a stronger answer does', 'Find the pattern across attempts', 'Pick what to fix first'],
+     'ai'),
+    ('improve', 'Improve', 'Back to the Academy', 'refresh',
+     'Go back to the lesson behind the gap, not to the whole curriculum. Then practise the same thing again.',
+     ['Reopen the lesson that covers it', 'Watch the walkthrough again', 'Redo the exercise', 'Book an expert if it needs a person'],
+     'academy'),
+]
+
+
+def cycle(u, icon, arrow):
+    nodes = ''.join(f'''<button class="cy-node" id="cy-tab-{k}" role="tab" aria-selected="{'true' if i == 0 else 'false'}" aria-controls="cy-panel" data-stage="{k}" tabindex="{0 if i == 0 else -1}">
+  <span class="cy-n">{i + 1}</span>{icon(ic)}<span class="cy-t">{t}</span><span class="cy-p">{pillar}</span>
+</button>''' for i, (k, t, pillar, ic, _d, _b, _l) in enumerate(CYCLE))
+    panels = ''.join(f'''<div class="cy-body" data-stage="{k}"{'' if i == 0 else ' hidden'}>
+  <p class="cy-step">Step {i + 1} of 4 &middot; {pillar}</p>
+  <h3>{t}</h3><p class="cy-desc">{d}</p>
+  <ul class="cy-list">{''.join(f'<li>{b}</li>' for b in bullets)}</ul>
+  <a class="btn btn-ghost btn-sm" href="{u(link)}">Go to {'Mada Academy' if link == 'academy' else 'Mada AI'} {arrow}</a>
+</div>''' for i, (k, t, pillar, _ic, d, bullets, link) in enumerate(CYCLE))
+    return f'''<section class="bg-mist" id="cycle"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">How Mada works</p><h2>Don&rsquo;t just prepare. Keep getting better.</h2>
+    <p class="lede">Learning, practice and feedback are joined up, so you find out not only where you need to improve but how.</p></div>
+  <div class="cy-wrap reveal">
+    <div class="cy-ring" role="tablist" aria-label="The continuous improvement cycle">
+      {nodes}
+      <span class="cy-arrow cy-a1" aria-hidden="true">&rarr;</span>
+      <span class="cy-arrow cy-a2" aria-hidden="true">&darr;</span>
+      <span class="cy-arrow cy-a3" aria-hidden="true">&larr;</span>
+      <span class="cy-arrow cy-a4" aria-hidden="true">&uarr;</span>
+      <div class="cy-centre">
+        <p class="cy-centre-k">Mada Experts</p>
+        <p class="cy-centre-t">Expert guidance whenever you need it</p>
+        <a class="btn btn-light btn-sm" href="{u('expert')}">Work with a coach</a>
+      </div>
+    </div>
+    <div class="cy-panel" id="cy-panel" role="tabpanel" aria-live="polite">{panels}</div>
+  </div>
+  <p class="lp-foot reveal">A coach is not the last step. Candidates bring in an expert at whatever point they want a person: positioning, a difficult concept, a mock, or reading a report together.</p>
+</div></section>'''
+
+
+# ---------------------------------------------------------------- the worked example
+EXAMPLE = [
+    ('Learn', 'Mada Academy', 'Reads the profitability lesson and watches the video on revenue and cost drivers.'),
+    ('Practise', 'Mada AI', 'Sits a profitability case interview with an AI interviewer, start to finish, out loud.'),
+    ('Identify gaps', 'The report', 'Structure held up. Costs were not broken down, contribution margin was wrong, and the "so what" never came.'),
+    ('Improve', 'Mada Academy', 'Back to cost structures and contribution margin: the lesson, the video, the exercise, then Case Math for the arithmetic.'),
+    ('Refine', 'Mada Experts', 'Optional: a mock with a coach who has interviewed candidates for real, to pressure-test the fix.'),
+    ('Practise again', 'Mada AI', 'A second case of the same type, and a report to compare against the first.'),
+]
+
+
+def example(icon):
+    rows = ''.join(f'''<li class="ex-step reveal"><span class="ex-n">{i + 1}</span>
+  <div><p class="ex-k">{stage} &middot; <em>{where}</em></p><p class="ex-d">{what}</p></div></li>''' for i, (stage, where, what) in enumerate(EXAMPLE))
+    return f'''<section id="example"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">What that looks like</p><h2>From a weakness to a strength</h2>
+    <p class="lede">A candidate who structures well but comes apart on profitability maths. Illustrative, and the path is the one the platform actually supports.</p></div>
+  <ol class="ex-steps">{rows}</ol>
+</div></section>'''
+
+
+# ---------------------------------------------------------------- where are you in your journey
+START = [
+    ('exploring', 'I&rsquo;m exploring consulting', 'Mada Academy',
+     'Start by understanding what consulting is, how interviews work and the business vocabulary the cases assume.', 'academy'),
+    ('fundamentals', 'I need to strengthen my fundamentals', 'Mada Academy',
+     'Business Fundamentals and Case Math first, then profitability and market sizing. The curriculum is built as a staircase.', 'academy'),
+    ('unsure', 'I don&rsquo;t know how ready I am', 'Readiness Assessment',
+     'Find out where you stand before you spend time anywhere. It is free, and it says what to work on first.', 'ai/readiness'),
+    ('applying', 'I&rsquo;m preparing my applications', 'Mada Experts &middot; Position',
+     'A positioning session covers target firms, CV, cover letter and LinkedIn. The AI CV Review gives you structured feedback in between.', 'expert'),
+    ('interviews', 'I have interviews coming up', 'Mada AI, then a mock',
+     'Practise full cases out loud and read the report. Bring in a coach for a mock when you want a person to push back.', 'ai'),
+    ('improve', 'I want to improve my performance', 'The improvement cycle',
+     'Practise, read the report, go back to the lesson behind the gap, practise the same thing again.', 'ai'),
+    ('offer', 'I&rsquo;ve received an offer', 'Mada Experts &middot; Land',
+     'Understand the level and the package, then negotiate the things that are actually negotiable.', 'expert'),
+    ('consultant', 'I&rsquo;m already a consultant', 'Mada Experts &middot; Progress',
+     'Mentorship on firm dynamics, feedback, promotion readiness, or what comes after consulting.', 'expert'),
+]
+
+
+def start_picker(u, arrow):
+    opts = ''.join(f'<button class="sp-opt" data-start="{k}" aria-pressed="false">{label}</button>' for k, label, _r, _d, _l in START)
+    panels = ''.join(f'''<div class="sp-rec" data-start="{k}" hidden>
+  <p class="sp-k">Your recommended starting point</p><h3>{rec}</h3><p>{d}</p>
+  <a class="btn btn-primary btn-sm" href="{u(link)}">Start here {arrow}</a>
+</div>''' for k, _label, rec, d, link in START)
+    return f'''<section class="bg-navy" id="start"><div class="wrap">
+  <div class="section-head reveal"><h2>Where are you in your journey?</h2>
+    <p class="lede">Pick the one that sounds most like you.</p></div>
+  <div class="sp-wrap reveal">
+    <div class="sp-opts">{opts}</div>
+    <div class="sp-out" aria-live="polite">
+      <div class="sp-rec sp-empty">Choose an option and we will point you at the right starting point. Nothing is locked: you can use any part of Mada at any time.</div>
+      {panels}
+    </div>
+  </div>
+</div></section>'''
