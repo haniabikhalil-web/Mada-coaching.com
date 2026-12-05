@@ -204,7 +204,6 @@ def footer(ctx):
           <li><a href="{u('expert#land')}">Land</a></li>
           <li><a href="{u('expert#progress')}">Progress</a></li>
           <li><a href="{u('expert#full-journey')}">The Full Journey</a></li>
-          <li><a href="{u('cv-review')}">CV Review</a></li>
         </ul>
       </div>
       <div>
