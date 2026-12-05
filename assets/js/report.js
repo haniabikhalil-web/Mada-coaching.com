@@ -21,7 +21,17 @@
   function clear() { while (app.firstChild) app.removeChild(app.firstChild); }
   function say(msg) { clear(); app.appendChild(el('p', 'muted', msg)); }
 
-  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level); suggest(r); }
+  // A wait, shown the way every other signed-in page shows one: the Mada circle, not a line of grey text.
+  function spin(msg) {
+    clear();
+    var box = el('div', 'mada-loader'); box.setAttribute('role', 'status');
+    var ring = el('div', 'mada-loader-ring'); ring.setAttribute('aria-hidden', 'true');
+    box.appendChild(ring); box.appendChild(el('p', 'muted', msg));
+    app.appendChild(box);
+  }
+
+  var study = null;   // what the server says to study, from this report's scores and today's catalogue
+  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study); suggest(r); }
 
   // Where to work on the weaker skills of this report. Only what the scores point to, and at most two cards.
   function suggest(r) {
@@ -30,7 +40,7 @@
     var score = {}; (r.competencies || []).forEach(function (c) { score[c.id] = c.score; });
     function weak(id) { return typeof score[id] === 'number' && score[id] <= 3; }
     var cards = [];
-    if (weak('problem_solving')) cards.push({ icon: 'cap', title: 'Build your structuring', text: 'Work through the Mada Academy lessons, and practise with Nour, your AI coach.', cta: 'Open Mada Academy', href: '../learn/' });
+    // Named lessons come from the study plan above this; these are the things that are not a lesson.
     if (weak('quantitative_skills')) cards.push({ icon: 'maths', title: 'Sharpen your calculations', text: 'Timed case-math questions with worked solutions.', cta: 'Open Case Math Mastery', href: '../maths/' });
     if (cards.length < 2 && typeof r.overall === 'number' && r.overall < 3) cards.push({ icon: 'coach', title: 'Get a second view', text: 'An experienced coach can help you work out what is holding you back.', cta: 'Work with a Mada coach', href: '../../expert/' });
     if (!cards.length) return;
@@ -89,7 +99,7 @@
   }
 
   function load() {
-    say('Loading your report…');
+    spin('Loading your report…');
     var id = new URLSearchParams(location.search).get('id');
     post('/functions/v1/interview-report', id ? { id: id } : {}, token).then(function (r) {
       if (r.status === 401) { token = null; if (!S) return signInForm('Your session expired. Sign in again.'); return S.recover(API, KEY).then(function (ok) { if (ok) { location.reload(); return; } S.clear(); signInForm('Your session expired. Sign in again.'); }); }
@@ -102,6 +112,7 @@
         if (!id) { location.replace('../reports/'); return; }
         var shown = j.reports[0].report;
         var level = j.reports[0].difficulty;
+        study = j.reports[0].study || null;
         render(shown, undefined, level);
         // Benchmarks and next focus load after the report, so a slow or failed insights call never hides the report.
         post('/functions/v1/interview-insights', {}, token).then(function (ir) { return ir.ok ? ir.json() : null; })

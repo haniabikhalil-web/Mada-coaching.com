@@ -55,6 +55,15 @@
     var ring = el('div', 'mada-loader-ring'); ring.setAttribute('aria-hidden', 'true');
     add(box, ring, el('p', 'muted', msg)); app.appendChild(box);
   }
+  // Draw a whole view, or leave what is on screen and offer "Try again". The report and the hub are built from a
+  // saved assessment, so a field the page expects and does not get must not cost the visitor the page.
+  function draw(fn_, retry) {
+    try { fn_(); }
+    catch (e) {
+      if (window.console) console.error('readiness view could not be drawn', e);
+      failed(retry, 'We could not draw your report. Try again, and tell us if it keeps happening.');
+    }
+  }
   function failed(retry, msg) {
     clear(app);
     var box = el('div', 'mada-loader'); box.setAttribute('role', 'alert');
@@ -126,7 +135,7 @@
       fn('readiness', { action: 'state' }).then(function (r) {
         if (r.status === 401) return expired();
         if (!r.ok) return failed(boot);
-        if (r.json.latest) return hub(r.json);
+        if (r.json.latest) return draw(function () { hub(r.json); }, boot);
         intro(r.json.inProgress);
       });
     });
@@ -245,7 +254,7 @@
     track('readiness_complete');
     fn('readiness', { action: 'score', profile: st.profile, answers: st.answers }).then(function (r) {
       if (!r.ok) return failed(finish, errText(r));
-      report(r.json, null);
+      draw(function () { report(r.json, null); }, finish);
     });
   }
 
@@ -384,7 +393,6 @@
 
   // ---------------------------------------------------------------- anonymous report with a prompt to save
   function report(v, state) {
-    clear(app);
     var wrap = el('div', 'rd-wrap');
     add(wrap, el('p', 'eyebrow', 'Your readiness report'), el('h2', null, 'Where you stand today'));
     wrap.appendChild(reportBody(v));
@@ -397,7 +405,7 @@
     plan.appendChild(save);
     wrap.appendChild(plan);
     wrap.appendChild(btn('Change my answers', 'btn btn-ghost btn-sm', function () { st.idx = 0; step(); }));
-    app.appendChild(wrap); top();
+    clear(app); app.appendChild(wrap); top();
   }
   function complete() {
     spin('Saving your report…');
@@ -405,7 +413,7 @@
       if (r.status === 401) return expired();
       if (!r.ok) return failed(complete, errText(r));
       dropDraft(); track('readiness_saved');
-      hub({ latest: r.json.latest, progress: r.json.progress, inProgress: null });
+      draw(function () { hub({ latest: r.json.latest, progress: r.json.progress, inProgress: null }); }, boot);
     });
   }
   function retake() { st = { profile: {}, answers: {}, idx: 0 }; dropDraft(); track('readiness_retake'); step(); }
@@ -447,7 +455,6 @@
     return UI.exploreMore({ label: 'Explore more', products: prods });
   }
   function hub(state) {
-    clear(app);
     var v = state.latest, wrap = el('div', 'rd-wrap');
     add(wrap, el('p', 'eyebrow', 'Your preparation hub'), el('h2', null, 'Your readiness'), el('p', 'muted', 'Last assessment: ' + fmtDate(v.completedAt) + '.'));
     var actions = el('div', 'btn-row');
@@ -465,7 +472,7 @@
       };
     });
     del.appendChild(b); wrap.appendChild(del);
-    app.appendChild(wrap); top();
+    clear(app); app.appendChild(wrap); top();
   }
 
   boot();

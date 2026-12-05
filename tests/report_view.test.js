@@ -1,0 +1,134 @@
+// A report must survive a coaching payload it does not expect.
+//
+// The coaching notes ("How you could have done better") are written by a model, so a field can be missing or null.
+// Before the guards this test covers, one such item threw inside the render loop and took down everything after it:
+// the remaining skills, the case milestones and the strengths and improvements. A candidate saw the first skill and
+// then nothing, with no error on the page to explain it.
+//
+// Run with the site built and this file's repo as the working directory:
+//   node tests/report_view.test.js
+// Needs Playwright. If it is not installed the test says so and exits 0, so it never fails a machine without it.
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+                '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
+
+let chromium;
+try { ({ chromium } = require('playwright')); }
+catch (e) {
+  try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
+  catch (e2) { console.log('report_view: Playwright not installed, skipping'); process.exit(0); }
+}
+
+// ---------------------------------------------------------------- the payload
+function item(over) {
+  return Object.assign({
+    moment: 'When you sized the market',
+    kind: 'gap',
+    what_was_missing: 'A stated population base.',
+    you_said: 'Maybe a few million people.',
+    what_you_could_have_done: 'Anchor on the population and segment it.',
+    stronger_answer: 'There are about 10 million people, of whom a third are in the target segment.',
+    calculation: { kind: 'arithmetic_error', your_calculation: '10000000/4', corrected_expression: '10000000/3',
+                   corrected_result: 3333333, unit: 'people', implication: 'A quarter understates the segment.' },
+  }, over || {});
+}
+function comp(id, label, coaching) {
+  return { id, label, score: 3, rationale: 'Held up under pressure.',
+           evidence: { quote: 'I would start with revenue.' }, more_evidence: [], coaching };
+}
+
+const whole = { items: [item(), item({ moment: 'When you closed' })], keep_doing: 'Signposting.' };
+// Three shapes a model can produce: a calculation with no corrected expression, no stronger answer, no calculation.
+const partial = { items: [item({ calculation: { kind: 'arithmetic_error', your_calculation: '2*2' } }),
+                          item({ stronger_answer: null }),
+                          item({ calculation: null })] };
+
+const REPORT = {
+  product: 'case', overall: 3, assessed: 5, total: 5, notices: [],
+  competencies: [comp('structuring', 'Structuring', whole),
+                 comp('maths', 'Case maths', partial),
+                 comp('judgement', 'Business judgement', 'poison'),   // built in the page: a getter that throws
+                 comp('communication', 'Communication', whole),
+                 comp('synthesis', 'Synthesis', whole)],
+  milestones: [{ id: 'M1', label: 'Structure', badge: 'Reached', tone: 'ok', note: 'Clear.' }],
+  strengths: ['Clear voice'], improvements: ['Put more numbers on it'],
+};
+
+// ---------------------------------------------------------------- run
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p.endsWith('/')) p += 'index.html';
+  const file = path.join(ROOT, p);
+  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+});
+
+const fail = [];
+function check(what, got, want) {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}: ${JSON.stringify(got)}${ok ? '' : ' (wanted ' + JSON.stringify(want) + ')'}`);
+  if (!ok) fail.push(what);
+}
+
+server.listen(0, async () => {
+  const port = server.address().port;
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(`http://127.0.0.1:${port}/ai/report/`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.MadaReport && window.MadaReport.render, null, { timeout: 10000 });
+
+  const got = await page.evaluate(r => {
+    r.competencies.forEach(c => {
+      if (c.coaching === 'poison') c.coaching = { items: [{ get moment() { throw new Error('bad payload'); } }] };
+    });
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    try { window.MadaReport.render(r, root); } catch (e) { return { threw: String(e) }; }
+    return {
+      skills: [].slice.call(root.querySelectorAll('.rp-comp')).map(c => c.querySelector('strong').textContent),
+      panels: root.querySelectorAll('details.rp-coach').length,
+      points: root.querySelectorAll('.rp-ci').length,
+      notes: root.querySelectorAll('.rp-comp > p.muted').length,
+      milestones: root.querySelectorAll('.rp-m').length,
+      improvements: /Put more numbers on it/.test(root.textContent),
+    };
+  }, REPORT);
+
+  // A report is drawn twice: once alone, then again with the benchmarks when interview-insights answers. A second
+  // render that fails must leave the complete first one standing, not wipe it.
+  const second = await page.evaluate(r => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    window.MadaReport.render(r, root);
+    const before = root.querySelectorAll('.rp-comp').length;
+    const bad = { others: { available: true, by_competency: [], get candidates() { throw new Error('bad insights'); } } };
+    try { window.MadaReport.render(r, root, bad); } catch (e) { /* expected */ }
+    return { before: before, after: root.querySelectorAll('.rp-comp').length };
+  }, REPORT);
+  check('a failed second render keeps the report already drawn', second.after, second.before);
+
+  if (got.threw) { console.log('  FAIL render threw: ' + got.threw); fail.push('render threw'); }
+  else {
+    check('every skill is drawn', got.skills,
+          ['Structuring', 'Case maths', 'Business judgement', 'Communication', 'Synthesis']);
+    check('a panel for each skill whose coaching could be drawn', got.panels, 4);
+    check('every usable coaching point is drawn', got.points, 9);
+    check('the unusable panel says so', got.notes, 1);
+    check('the milestones below the skills survive', got.milestones, 1);
+    check('the improvements below the skills survive', got.improvements, true);
+  }
+  check('no page errors', errors, []);
+
+  await browser.close();
+  server.close();
+  console.log(fail.length ? `report_view: ${fail.length} failed` : 'report_view: passed');
+  process.exit(fail.length ? 1 : 0);
+});
