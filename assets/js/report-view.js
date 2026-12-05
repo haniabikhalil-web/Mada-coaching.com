@@ -50,7 +50,7 @@
       box.appendChild(said);
     }
     box.appendChild(part('What you could have done', it.what_you_could_have_done));
-    if (it.calculation) {
+    if (it.calculation && it.calculation.corrected_expression) {
       var c = it.calculation;
       var cb = el('div', 'rp-calc');
       cb.appendChild(el('span', 'rp-clabel', CALC_LABEL[c.kind] || 'Calculation'));
@@ -64,16 +64,19 @@
       }
       var b = el('div', 'rp-calc-step');
       b.appendChild(el('span', 'rp-calc-k', c.kind === 'arithmetic_error' ? 'Corrected calculation' : 'Calculation'));
-      b.appendChild(el('span', 'rp-calc-v', c.corrected_expression.replace(/\d{4,}/g, function (m) { return Number(m).toLocaleString('en-US'); }).replace(/\*/g, ' \u00d7 ').replace(/\//g, ' \u00f7 ') + ' = ' + fmtNum(c.corrected_result) + (c.unit ? ' ' + c.unit : '')));
+      b.appendChild(el('span', 'rp-calc-v', String(c.corrected_expression).replace(/\d{4,}/g, function (m) { return Number(m).toLocaleString('en-US'); }).replace(/\*/g, ' \u00d7 ').replace(/\//g, ' \u00f7 ')
+        + (c.corrected_result === undefined || c.corrected_result === null ? '' : ' = ' + fmtNum(c.corrected_result) + (c.unit ? ' ' + c.unit : ''))));
       row.appendChild(b);
       cb.appendChild(row);
-      cb.appendChild(el('p', 'rp-calc-imp', 'What it means: ' + c.implication));
+      if (c.implication) cb.appendChild(el('p', 'rp-calc-imp', 'What it means: ' + c.implication));
       box.appendChild(cb);
     }
-    var ex = el('div', 'rp-cpart rp-example');
-    ex.appendChild(el('span', 'rp-clabel', 'What a stronger answer could sound like (an example, not what you said)'));
-    ex.appendChild(el('p', null, '\u201c' + it.stronger_answer + '\u201d'));
-    box.appendChild(ex);
+    if (it.stronger_answer) {
+      var ex = el('div', 'rp-cpart rp-example');
+      ex.appendChild(el('span', 'rp-clabel', 'What a stronger answer could sound like (an example, not what you said)'));
+      ex.appendChild(el('p', null, '\u201c' + it.stronger_answer + '\u201d'));
+      box.appendChild(ex);
+    }
     return box;
   }
   function coachingBlock(co) {
@@ -83,11 +86,58 @@
     sum.appendChild(el('span', 'rp-coach-n', co.items.length + (co.items.length === 1 ? ' point' : ' points')));
     det.appendChild(sum);
     var body = el('div', 'rp-coach-body');
-    co.items.forEach(function (it, i) { body.appendChild(coachItem(it, i + 1)); });
+    var drawn = 0;
+    co.items.forEach(function (it, i) {
+      try { body.appendChild(coachItem(it, i + 1)); drawn++; }
+      catch (e) {
+        if (window.console) console.error('coaching point ' + (i + 1) + ' could not be drawn', e);
+        body.appendChild(el('p', 'muted', 'One of the points on this skill could not be shown. The rest are below.'));
+      }
+    });
     if (co.keep_doing) body.appendChild(part('Keep doing', co.keep_doing, 'rp-keep'));
     det.appendChild(body);
+    // nothing could be drawn: say so on the card rather than leaving a silent gap where the panel was
+    if (!drawn) return el('p', 'muted', 'The coaching notes for this skill could not be shown. Reload the page to try again.');
     return det;
   }
+  // What to study about the weakest skills: the lessons that teach them, a video, and a line to open with Nour.
+  // The links go straight to the lesson rather than to the Academy's front door.
+  function studyCard(study) {
+    var box = el('div', 'card rp-study');
+    box.appendChild(el('span', 'tag', 'What to study next'));
+    box.appendChild(el('p', 'rp-study-i', 'Based on this report, these are the lessons that cover what cost you marks.'));
+    study.forEach(function (s) {
+      var sec = el('div', 'rp-study-s');
+      var h = el('div', 'rp-study-h');
+      h.appendChild(el('strong', null, s.label));
+      h.appendChild(el('span', 'rp-study-sc', 'scored ' + s.score + ' of 5'));
+      sec.appendChild(h);
+      var ul = el('ul', 'rp-study-l');
+      s.lessons.forEach(function (l) {
+        var li = el('li');
+        var a = el('a', null, l.title); a.href = '../learn/?lesson=' + encodeURIComponent(l.key);
+        li.appendChild(a);
+        li.appendChild(el('span', 'rp-study-m', (l.module ? l.module + ' \u00b7 ' : '') + l.minutes + ' min'));
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      var row = el('div', 'rp-study-b');
+      if (s.video) {
+        var v = el('a', 'btn btn-ghost btn-sm', 'Watch: ' + s.video.title);
+        v.href = '../learn/?video=' + encodeURIComponent(s.video.id);
+        row.appendChild(v);
+      }
+      if (s.nour) {
+        var n = el('a', 'btn btn-ghost btn-sm', 'Talk it through with Nour');
+        n.href = '../learn/?lesson=' + encodeURIComponent(s.lessons[0].key) + '&coach=nour';
+        row.appendChild(n);
+      }
+      if (row.childNodes.length) sec.appendChild(row);
+      box.appendChild(sec);
+    });
+    return box;
+  }
+
   function planCard(plan) {
     var box = el('div', 'card dark rp-next');
     box.appendChild(el('span', 'tag', 'Practise next'));
@@ -116,7 +166,7 @@
     printState = [];
   });
 
-  function render(r, mount, ins, level) {
+  function render(r, mount, ins, level, study) {
     var MI = window.MadaInsights || null;
     var om = MI && ins ? MI.othersMap(ins) : {};
     while (mount.firstChild) mount.removeChild(mount.firstChild);
@@ -150,8 +200,7 @@
     var panel = MI ? MI.reportPanel(r, ins) : null;
     if (panel) root.appendChild(panel);
 
-    root.appendChild(el('h3', null, r.product === 'case' ? 'Case skills' : 'Behavioural skills'));
-    r.competencies.forEach(function (c) {
+    function compCard(root, c, om, ins) {
       var card = el('div', 'rp-comp card');
       var head = el('div', 'rp-comp-head');
       head.appendChild(el('strong', null, c.label));
@@ -167,8 +216,29 @@
       quotes.forEach(function (e) { card.appendChild(el('blockquote', 'rp-quote', '\u201c' + e.quote + '\u201d')); });
       var ex = MI ? MI.explain(c.id) : null;
       if (ex) card.appendChild(ex);
-      if (c.coaching && c.coaching.items && c.coaching.items.length) card.appendChild(coachingBlock(c.coaching));
+      if (c.coaching && c.coaching.items && c.coaching.items.length) {
+        try {
+          var cb2 = coachingBlock(c.coaching);
+          if (cb2) card.appendChild(cb2);
+        } catch (e) {
+          if (window.console) console.error('coaching for ' + c.id + ' could not be drawn', e);
+          card.appendChild(el('p', 'muted', 'The coaching notes for this skill could not be shown. Reload the page to try again.'));
+        }
+      }
       root.appendChild(card);
+    }
+
+    root.appendChild(el('h3', null, r.product === 'case' ? 'Case skills' : 'Behavioural skills'));
+
+    r.competencies.forEach(function (c) {
+      try { compCard(root, c, om, ins); }
+      catch (e) {
+        if (window.console) console.error('skill ' + (c && c.id) + ' could not be drawn', e);
+        var fb = el('div', 'rp-comp card');
+        fb.appendChild(el('strong', null, (c && c.label) || 'This skill'));
+        fb.appendChild(el('p', 'muted', 'This skill could not be shown. Reload the page to try again.'));
+        root.appendChild(fb);
+      }
     });
 
     if (r.milestones && r.milestones.length) {
@@ -206,6 +276,7 @@
       next.appendChild(el('p', null, r.next_practice_action));
       root.appendChild(next);
     }
+    if (study && study.length) root.appendChild(studyCard(study));
     if (MI && ins) { var nf = MI.nextFocusCard(ins); if (nf) root.appendChild(nf); }
     if (MI) root.appendChild(MI.guide());
 

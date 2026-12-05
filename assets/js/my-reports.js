@@ -20,6 +20,15 @@
   }
   function clear() { while (app.firstChild) app.removeChild(app.firstChild); }
   function say(msg) { clear(); app.appendChild(el('p', 'muted', msg)); }
+
+  // A wait, shown the way every other signed-in page shows one: the Mada circle, not a line of grey text.
+  function spin(msg) {
+    clear();
+    var box = el('div', 'mada-loader'); box.setAttribute('role', 'status');
+    var ring = el('div', 'mada-loader-ring'); ring.setAttribute('aria-hidden', 'true');
+    box.appendChild(ring); box.appendChild(el('p', 'muted', msg));
+    app.appendChild(box);
+  }
   function ready() { return API && KEY && API.indexOf('https://') === 0 && S; }
   function post(path, body, bearer) {
     var h = { 'content-type': 'application/json', apikey: KEY };
@@ -135,7 +144,7 @@
   }
 
   function load() {
-    say('Loading your reports…');
+    spin('Loading your reports…');
     post('/functions/v1/interview-report', {}, token).then(function (r) {
       if (r.status === 401) return S.recover(API, KEY).then(function (ok) { if (ok) { location.reload(); return; } S.clear(); token = null; signInForm('Your session expired. Sign in again.'); });
       if (!r.ok) return say('Something went wrong. Please try again shortly.');
