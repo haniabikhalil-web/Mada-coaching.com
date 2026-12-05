@@ -162,7 +162,7 @@ def home():
     <h1>Get into consulting.<br>Then get ahead in it.</h1>
     <p class="lede lede-short">Expert Coaching. AI-Powered Preparation.</p>
     <p class="brand-line">Reach the room. Rise in it.</p>
-    <div class="btn-row">{hero_ai_btn(ctx)}<a class="btn btn-ghost" href="{u('expert')}">See Mada Expert and prices</a></div>
+    <div class="btn-row">{hero_ai_btn(ctx)}<a class="btn btn-ghost" href="{u('expert')}">See Mada Experts and prices</a></div>
     <p class="hero-sub">Prefer to talk to a person first? {intro_btn(ctx, 'btn-link', 'Book a free intro call')}</p>
     {HORIZON}
     <div class="stats two">
@@ -394,7 +394,7 @@ def services():
     fj_inc = ''.join(f'<li>{x}</li>' for x in fj['includes'])
     body = f'''
 <header class="subhero"><div class="wrap">
-  <p class="eyebrow">Mada Expert &middot; 1:1 coaching</p>
+  <p class="eyebrow">Mada Experts &middot; 1:1 coaching</p>
   <h1>Expert coaching for every stage of your consulting journey</h1>
   <p class="lede">Work 1:1 with experienced consultants and interviewers who understand what it takes to break into consulting&mdash;and succeed once you&rsquo;re there.</p>
   <p class="lede" style="margin-top:12px">Whether you need help choosing your target firms, strengthening your application, preparing for interviews, evaluating an offer or navigating life inside consulting, start with the support you need.</p>
@@ -445,7 +445,7 @@ def services():
 </section>
 {cta_band(ctx, 'Not sure which service you need?', 'Tell us where you are on a free 20-minute call and we&rsquo;ll point you to the right starting step.')}
 '''
-    page('expert', 'Mada Expert: coaching & prices',
+    page('expert', 'Mada Experts: coaching & prices',
          'Expert 1:1 coaching from experienced consultants and interviewers: career strategy, CV and LinkedIn, applications and networking, mock interviews, offer negotiation and support once you are in. From $50.',
          body, ctx)
 
@@ -482,7 +482,7 @@ def ai():
     # ---- 2. Journey: the same card style as "Four steps, one journey" on the Expert page.
     steps = [
         ('01', 'search', 'Assess', 'Understand your strengths and identify gaps.'),
-        ('02', 'compass', 'Learn', 'Build consulting skills through Mada Academy.'),
+        ('02', 'compass', 'Learn', 'Build the knowledge first, in Mada Academy.'),
         ('03', 'mic', 'Practise', 'Simulate realistic interviews with Mada AI.'),
         ('04', 'bolt', 'Improve', 'Get personalised feedback and focus on your weaknesses.'),
     ]
@@ -518,9 +518,6 @@ def ai():
              '<b>Free</b>', not ready_live),
         card('doc', 'AI CV Review', 'Improve your CV and resubmit it, with structured feedback each time.',
              notify('AI CV Review'), '<b>$20</b> for 3 CV reviews', True),
-        card('compass', 'Mada Academy', 'Learn to solve cases step by step, with exercises and a voice coach.',
-             (btn('Try for free', 'ai/learn', 'academy_free') + btn(f'Subscribe &middot; ${acad_p}/mo', 'ai/learn', 'academy_subscribe', False, '?subscribe=1')) if learn_live else notify('Introduction to Case Solving'),
-             '', not learn_live),
         card('mic', 'Fit Interviews', 'Practise your stories, motivation and leadership answers.',
              off('Try for free') + off(f'Subscribe &middot; ${pass_p}/mo'),
              f'{notify("Fit Interviews", "Get notified")}', True),
@@ -534,9 +531,9 @@ def ai():
     ]
     catalog = f'''<section class="bg-mist" id="tools">
   <div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">Preparation tools</p><h2>Six ways to prepare</h2></div>
+    <div class="section-head reveal"><p class="eyebrow">Preparation tools</p><h2>Five ways to prepare. One goal: better performance.</h2></div>
     <div class="lp-cards">{"".join(tools)}</div>
-    <p class="lp-foot reveal">The Practice Pass covers the AI interviews and Case Math, with up to 3 interviews in 24 hours. Mada Academy is a separate subscription.</p>
+    <p class="lp-foot reveal">The Practice Pass covers the AI interviews and Case Math, with up to 3 interviews in 24 hours. Learning lives next door in <a href="{u('academy')}">Mada Academy</a>, which is its own subscription.</p>
   </div>
 </section>'''
 
@@ -559,26 +556,11 @@ def ai():
                   ('04', 'doc', 'Get your feedback', 'A scored report with strengths and what to improve.', vis4)]
     case_html = ''.join(f'<li class="ai-step reveal"><div class="ai-step-top">{icon(ic)}<span class="ai-num">{n}</span></div><h3>{t}</h3><p>{d}</p><div class="ai-step-vis">{v}</div></li>'
                         for n, ic, t, d, v in case_steps)
-    rd = ('<div class="ai-vis lp-read"><p class="lp-lesson">Approaching a Case</p><ul><li class="done">Read the lesson</li><li class="done">Try the exercise</li><li>Get specific AI feedback</li></ul></div>')
-    nw = ''.join(f'<i style="--d:{i * 0.1:.1f}s"></i>' for i in range(9))
-    tk = (f'<div class="ai-vis lp-talk" aria-label="Sample conversation with Nour">'
-          '<p class="b1 you">Can we work through my structure together?</p>'
-          f'<p class="b2 bot"><b>Nour</b><span class="nw" aria-hidden="true">{nw}</span>Of course. What is your first branch, and why does it come first?</p>'
-          '<p class="b3 you">Costs, because profit fell while revenue held.</p>'
-          f'<p class="b4 bot"><b>Nour</b><span class="nw" aria-hidden="true">{nw}</span>Good. What would you test next to confirm it?</p></div>')
-    wt = ('<div class="ai-vis lp-watch"><span class="lp-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></div>')
-    acad = [('01', 'book', 'Read &amp; Learn', 'Written lessons with interactive exercises and specific feedback.', rd),
-            ('02', 'play', 'Watch &amp; Learn', 'Short animated videos that explain concepts visually.', wt),
-            ('03', 'chat', 'Talk with Nour', 'Your AI coach: explains, questions you and works through cases with you.', tk)]
-    acad_html = ''.join(f'<li class="ai-step reveal"><div class="ai-step-top">{icon(ic)}<span class="ai-num">{n}</span></div><h3>{t}</h3><p>{d}</p><div class="ai-step-vis">{v}</div></li>'
-                        for n, ic, t, d, v in acad)
     previews = f'''<section id="inside">
   <div class="wrap">
     <div class="section-head reveal"><p class="eyebrow">Inside Mada AI</p><h2>See what you will use</h2></div>
     <h3 class="lp-sub reveal">Practise a case interview</h3>
     <ol class="ai-steps">{case_html}</ol>
-    <h3 class="lp-sub reveal">Learn in Mada Academy</h3>
-    <ol class="ai-steps three">{acad_html}</ol>
   </div>
 </section>'''
 
@@ -758,6 +740,173 @@ def ai_maths():
 
 
 # ---------------------------------------------------------------- Mada Academy: Introduction to Case Solving
+# ---------------------------------------------------------------- Mada Academy (the learning pillar's own page)
+def academy():
+    """The Academy's own landing page. Every count comes from academy_data.py, which mirrors the live catalogue."""
+    import academy_data as A
+    ctx = Ctx('academy')
+    u = ctx.url
+    arrow = '<span class="arrow" aria-hidden="true">&rarr;</span>'
+    price = C.ACADEMY_PRICE_USD
+
+    # ---- 1. Hero
+    hero = f'''<header class="subhero lp-hero"><div class="wrap">
+  <p class="eyebrow">Mada Academy &middot; Learn</p>
+  <h1 class="lp-h1"><span>Master consulting.</span><span>One lesson at a time.</span></h1>
+  <p class="lede">Written lessons, animated videos, interactive exercises and a tutor you can talk to. Build the knowledge first, so the practice has something to stand on.</p>
+  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="academy_start">Start learning {arrow}</a><a class="btn btn-ghost" href="#curriculum">Explore the curriculum {arrow}</a></div>
+  <p class="lp-free">The first two lessons are free. After that the Academy is ${price} a month.</p>
+</div></header>'''
+
+    # ---- 2. What is actually in it. Verified counts only.
+    stats = [(f'{A.MODULES}', 'modules', f'{A.LESSONS} written lessons, about {round(A.LESSON_MINUTES / 60)} hours'),
+             (f'{A.VIDEOS}', 'animated videos', f'about {round(A.VIDEO_MINUTES / 60, 1)} hours, across six video modules'),
+             (f'{A.EXERCISES}', 'exercises', 'marked on the server, with feedback on written answers'),
+             ('Nour', 'your AI tutor', 'ask questions by voice or in writing, lesson by lesson')]
+    stats_html = ''.join(f'<div class="ac-stat reveal"><b>{n}</b><span>{l}</span><p>{d}</p></div>' for n, l, d in stats)
+    strip = f'''<section class="tight"><div class="wrap">
+  <div class="ac-stats">{stats_html}</div>
+  <p class="muted small ac-note">Everything listed here is published and open to subscribers today.</p>
+</div></section>'''
+
+    # ---- 3. Three ways to learn
+    rd = ('<div class="ai-vis lp-read"><p class="lp-lesson">Approaching a Case</p><ul><li class="done">Read the lesson</li><li class="done">Try the exercise</li><li>Get specific AI feedback</li></ul></div>')
+    nw = ''.join(f'<i style="--d:{i * 0.1:.1f}s"></i>' for i in range(9))
+    tk = (f'<div class="ai-vis lp-talk" aria-label="Sample conversation with Nour">'
+          '<p class="b1 you">Can we work through my structure together?</p>'
+          f'<p class="b2 bot"><b>Nour</b><span class="nw" aria-hidden="true">{nw}</span>Of course. What is your first branch, and why does it come first?</p>'
+          '<p class="b3 you">Costs, because profit fell while revenue held.</p>'
+          f'<p class="b4 bot"><b>Nour</b><span class="nw" aria-hidden="true">{nw}</span>Good. What would you test next to confirm it?</p></div>')
+    # Real thumbnails from the video curriculum, not a generic play button.
+    thumbs = [('wv-17', 'Building a Profitability Tree'), ('wv-14', 'Market Sizing: Top-Down'), ('wv-41', 'Complete Profitability Case')]
+    wt = ('<div class="ac-thumbs">' + ''.join(
+        f'<figure><img src="{ctx.asset("img/academy/" + f + ".svg")}" alt="" loading="lazy" decoding="async" width="320" height="180">'
+        f'<span class="lp-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>'
+        f'<figcaption>{t}</figcaption></figure>' for f, t in thumbs) + '</div>')
+    ways = [('book', 'Read &amp; Learn', 'Understand the logic, not just the answer.',
+             f'{A.LESSONS} lessons across {A.MODULES} modules: the concept, a worked business example, then an exercise that is marked and comes back with specific feedback.',
+             ['Worked examples with real numbers', 'Exercises marked on the server', 'Written answers reviewed against a rubric', 'Charts and exhibits to read'], rd),
+            ('play', 'Watch &amp; Learn', 'See the concepts come to life.',
+             f'{A.VIDEOS} animated explainers, from two-minute concepts to full case walkthroughs worked end to end.',
+             ['Step-by-step calculations on screen', f'Case walkthroughs that stop and ask you {A.CHECKPOINTS} questions', 'Captions throughout', 'Rewatch any part at any time'], wt),
+            ('chat', 'Talk with Nour', 'Your own consulting tutor.',
+             'A conversational tutor who explains a concept another way, works through an example with you and pushes back on loose reasoning.',
+             ['Speak or type', 'Context from the lesson you are on', 'Hints in steps, never the answer first', 'Practise a mini case out loud'], tk)]
+    ways_html = ''.join(
+        f'''<article class="ac-way reveal">
+  <div class="ac-way-top">{icon(ic)}<h3>{title}</h3></div>
+  <p class="ac-way-lead">{lead}</p>
+  <div class="ac-way-vis">{vis_}</div>
+  <p>{body_}</p>
+  <ul class="ac-ticks">{''.join(f'<li>{b}</li>' for b in bullets)}</ul>
+</article>''' for ic, title, lead, body_, bullets, vis_ in ways)
+    ways_sec = f'''<section class="bg-mist" id="ways"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">How you learn</p><h2>One academy. Three ways to learn.</h2>
+    <p class="lede">Everyone learns differently, and most people want more than one way. Read it, watch it, or talk it through.</p></div>
+  <div class="ac-ways">{ways_html}</div>
+  <p class="lp-foot reveal">They are one curriculum, not three products: a lesson points at the video that shows it, and the video hands you to Nour to practise it.</p>
+</div></section>'''
+
+    # ---- 4. The curriculum, stage by stage
+    def stage_block(i, title, blurb, mods):
+        rows = ''.join(
+            f'''<li class="ac-mod"><div class="ac-mod-h"><h4>{t}</h4><span class="ac-mod-n">{l} lesson{"s" if l != 1 else ""} &middot; {m} min</span></div><p>{d}</p></li>'''
+            for t, l, m, d in mods)
+        open_ = ' open' if i == 0 else ''
+        return f'''<details class="ac-stage reveal"{open_}>
+  <summary><span class="ac-stage-n">{i + 1}</span><span class="ac-stage-t">{title}</span><span class="ac-stage-c">{len(mods)} module{"s" if len(mods) != 1 else ""}</span></summary>
+  <p class="ac-stage-b">{blurb}</p>
+  <ul class="ac-mods">{rows}</ul>
+</details>'''
+    stages_html = ''.join(stage_block(i, t, b, ms) for i, (t, b, ms) in enumerate(A.CURRICULUM))
+    vids_html = ''.join(f'<li><b>{n}</b> {t}</li>' for t, n in A.VIDEO_MODULES)
+    curriculum = f'''<section id="curriculum"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">The curriculum</p><h2>A structured path from fundamentals to mastery</h2>
+    <p class="lede">Five stages, {A.MODULES} modules, {A.LESSONS} lessons. Each module builds on the one before it, but nothing is locked: start where you are.</p></div>
+  <div class="ac-stages">{stages_html}</div>
+  <div class="ac-videos reveal">
+    <h3>The video curriculum</h3>
+    <p>{A.VIDEOS} animated videos, organised the same way and included with the Academy.</p>
+    <ul class="ac-vmods">{vids_html}</ul>
+  </div>
+</div></section>'''
+
+    # ---- 5. Learning by doing
+    doing = f'''<section class="bg-mist" id="practise"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">Interactive</p><h2>Understand business by doing</h2>
+    <p class="lede">Reading about contribution margin is not the same as working one out and being told where you went wrong.</p></div>
+  <div class="ac-do">
+    <article class="ac-do-card reveal">{icon('target')}<h3>Exercises that are marked</h3>
+      <p>{A.EXERCISES} exercises across the curriculum. Numbers are checked against a key held on the server, with a tolerance, so sensible rounding passes. Written answers come back with specific feedback, not a score alone.</p></article>
+    <article class="ac-do-card reveal">{icon('play')}<h3>Case videos that stop and ask</h3>
+      <p>The five complete case walkthroughs pause at {A.CHECKPOINTS} points and put the question to you: work out the profit bridge, size the market, give the recommendation. Answer it, then the video plays the model answer.</p></article>
+    <article class="ac-do-card reveal">{icon('chart')}<h3>Exhibits to read</h3>
+      <p>Charts and tables are drawn into the lessons themselves, so reading an exhibit is practised where it is taught rather than described in the abstract.</p></article>
+    <article class="ac-do-card reveal">{icon('mic')}<h3>A mini case out loud</h3>
+      <p>Finish the foundations and the Mini Case Challenge opens: a short case worked in stages, from clarifying questions to a recommendation.</p></article>
+  </div>
+</div></section>'''
+
+    # ---- 6. The learning journey
+    steps = [('01', 'book', 'Learn it', 'Read the lesson, watch the video, or both.'),
+             ('02', 'chat', 'Understand it', 'Ask Nour what is still unclear, in your own words.'),
+             ('03', 'target', 'Apply it', 'Work the exercises and the case checkpoints.'),
+             ('04', 'refresh', 'Master it', 'Take what you have learned into a Mada AI interview, and come back to what the feedback points at.')]
+    journey = f'''<section class="tight"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">The learning journey</p><h2>Learn it. Understand it. Apply it. Master it.</h2></div>
+  <div class="journey">{''.join(f'<div class="step reveal"><div class="step-top">{icon(ic)}<span class="num">{n}</span></div><h3>{t}</h3><p>{d}</p></div>' for n, ic, t, d in steps)}</div>
+</div></section>'''
+
+    # ---- 7. Pricing
+    incl = ['All {m} modules and {l} written lessons'.format(m=A.MODULES, l=A.LESSONS),
+            f'All {A.VIDEOS} animated videos, including the five case walkthroughs',
+            f'All {A.EXERCISES} exercises, marked, with feedback on written answers',
+            'Nour, the AI tutor: by voice or in writing',
+            'The Mini Case Challenge and your progress across the curriculum']
+    pricing = f'''<section class="bg-navy" id="pricing"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">Access</p><h2>One subscription. The whole Academy.</h2></div>
+  <div class="ac-price reveal">
+    <div class="ac-price-main"><b>${price}</b><span>a month</span><p>Cancel any time from My Mada.</p>
+      <a class="btn btn-light" href="{u('ai/learn')}" data-lp="academy_subscribe_page">Start learning {arrow}</a></div>
+    <ul class="ac-price-list">{''.join(f'<li>{i}</li>' for i in incl)}</ul>
+  </div>
+  <p class="ac-price-note reveal">The first two lessons are free with an account, so you can see how the Academy teaches before paying for it. Mada AI practice and Case Math are separate subscriptions.</p>
+</div></section>'''
+
+    # ---- 8. Where it sits next to the other two pillars
+    cross = f'''<section class="tight"><div class="wrap">
+  <div class="section-head reveal"><h2>Ready to put your knowledge to the test?</h2>
+    <p class="lede">The Academy teaches it. Mada AI makes you do it under interview conditions and tells you what to work on. A Mada expert helps when a person is what you need.</p></div>
+  <div class="m-nav-grid m-nav-pair">
+    <a class="m-nav-card" href="{u('ai')}">{icon('mic')}<span class="m-nav-body"><span class="m-nav-title">Practise with Mada AI</span><span class="m-nav-text">Realistic interviews, a readiness assessment and a scored report that says what to work on.</span><span class="m-nav-cta">Explore Mada AI</span></span></a>
+    <a class="m-nav-card" href="{u('expert')}">{icon('people')}<span class="m-nav-body"><span class="m-nav-title">Refine with a Mada expert</span><span class="m-nav-text">One-to-one coaching from consultants who have sat on the other side of the table.</span><span class="m-nav-cta">Explore Mada Experts</span></span></a>
+  </div>
+</div></section>'''
+
+    faqs = [('Do I need the Academy if I already practise interviews?',
+             'They answer different questions. Practice tells you how you performed; the Academy is where you learn the thing you got wrong. Most people move between the two.'),
+            ('How long does it take?',
+             f'About {round(A.LESSON_MINUTES / 60)} hours of written lessons and {round(A.VIDEO_MINUTES / 60, 1)} hours of video, plus the exercises. Nobody does it in one run: the curriculum is built to be used a module at a time.'),
+            ('Is it included with the Practice Pass?',
+             f'No. The Academy is its own subscription at ${price} a month, and the Practice Pass covers the AI interviews. They are bought separately.'),
+            ('What can I see before paying?',
+             'The first two lessons of Introduction to Case Solving, with an account. You can also see the whole curriculum, which is on this page.')]
+    faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faqs)
+    tail = f'''<section class="bg-mist"><div class="wrap">
+  <div class="section-head reveal"><h2>Questions</h2></div>
+  <div class="faq reveal">{faq_html}</div>
+  <div class="cta-band reveal" style="margin-top:48px"><h2>Start with the fundamentals.</h2>
+    <p>The first two lessons are free. See how it teaches before you decide.</p>
+    <div class="btn-row"><a class="btn btn-light" href="{u('ai/learn')}" data-lp="academy_start_end">Start learning {arrow}</a>{intro_btn(ctx, 'btn-ghost')}</div>
+    <span class="sun" aria-hidden="true"></span>
+  </div>
+</div></section>'''
+
+    page('academy', 'Mada Academy',
+         f'Mada Academy: {A.MODULES} modules, {A.LESSONS} written lessons, {A.VIDEOS} animated videos, {A.EXERCISES} marked exercises and Nour, your AI tutor. ${price} a month.',
+         hero + strip + ways_sec + curriculum + doing + journey + pricing + cross + tail, ctx)
+
+
 def ai_learn():
     ctx = Ctx('ai/learn')
     u = ctx.url
@@ -1251,7 +1400,7 @@ def resources():
   </div>
 </section>
 <section class="tight" style="padding-top:0">
-  <div class="wrap"><p class="muted">From reading to doing: practise with <a href="{u('ai')}">Mada AI</a>, or work 1:1 with a <a href="{u('expert')}">Mada Expert coach</a>.</p></div>
+  <div class="wrap"><p class="muted">From reading to doing: practise with <a href="{u('ai')}">Mada AI</a>, or work 1:1 with a <a href="{u('expert')}">Mada Experts coach</a>.</p></div>
 </section>
 {subscribe_block(ctx)}
 {cta_band(ctx, 'Want this applied to your own situation?', 'A free 20-minute intro call is the quickest way to find out where to focus.')}
@@ -1381,7 +1530,7 @@ def legal_pages():
         ('AI-generated reviews', '<p>AI-generated CV scores and feedback are guidance, not a guarantee of any hiring outcome. Mada coaches review a sample of them for quality.</p>'),
         ('Deleting your account', f'<p>You can delete your account at any time. When you do:</p><ul><li>any active subscription (Practice Pass or Case Math Mastery) is cancelled immediately;</li><li>we do not refund amounts you have already paid, including the unused part of a billing period;</li><li>you cannot delete your account while an AI interview call is in progress (up to 20 minutes). Finish or end the call, then try again.</li></ul><p>If you make a one-off purchase and your account is deleted before the credit is applied, contact <a href="mailto:{E}">{E}</a>.</p>'),
         ('What we do not provide', '<p>We are not a recruitment agency and we do not place candidates into jobs. We have no role in any employer&rsquo;s hiring decision, and we cannot and do not guarantee an interview, an offer, a salary level, a promotion or any other outcome. Nothing on this website or in a session should be read as a promise of employment. We do not provide legal, immigration, tax or financial advice, and any commentary on an offer is general information for your own decision-making, not professional advice in those fields.</p>'),
-        ('Booking and payment', '<p>Sessions are paid in advance unless agreed otherwise. Prices are shown in US dollars on the Mada Expert page. Where a multi-session package is purchased, sessions must be scheduled within 6 months of purchase. Memberships and the Math Drills subscription are billed monthly and renew automatically; they can be cancelled before the next billing date. We may change our prices at any time, but never for a session you have already paid for.</p>'),
+        ('Booking and payment', '<p>Sessions are paid in advance unless agreed otherwise. Prices are shown in US dollars on the Mada Experts page. Where a multi-session package is purchased, sessions must be scheduled within 6 months of purchase. Memberships and the Math Drills subscription are billed monthly and renew automatically; they can be cancelled before the next billing date. We may change our prices at any time, but never for a session you have already paid for.</p>'),
         ('Rescheduling, cancellation and refunds', '<p>Our <a href="{{refunds}}">Cancellation &amp; Refund Policy</a> forms part of these terms.</p>'),
         ('Your responsibilities', '<p>Coaching works when you take part. You agree to provide accurate information about your experience and situation, to arrive for sessions on time and prepared, and to do the agreed work between sessions. You are responsible for every decision you make about your career, your applications and any offer you accept or decline.</p>'),
         ('Honesty in applications', '<p>We help you present your genuine experience as clearly and compellingly as possible. We will not help you fabricate experience, qualifications, employment dates or results, and we may end an engagement without refund if asked to.</p>'),
@@ -1443,7 +1592,7 @@ def not_found():
   <p class="eyebrow">404</p>
   <h1>This page is beyond the horizon</h1>
   <p class="lede">The page you&rsquo;re looking for doesn&rsquo;t exist or has moved.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="/">Go to the homepage</a><a class="btn btn-ghost" href="/expert/">See Mada Expert</a></div>
+  <div class="btn-row"><a class="btn btn-primary" href="/">Go to the homepage</a><a class="btn btn-ghost" href="/expert/">See Mada Experts</a></div>
 </div></header>'''
     page('', 'Page not found | Mada Coaching', 'Page not found.', body, ctx)
     # page() wrote to ROOT/index.html; move it to 404.html and rebuild home after
@@ -1452,16 +1601,16 @@ def not_found():
 
 def build_all():
     not_found()
-    home(); how_it_works(); services(); ai(); ai_case_practice(); ai_start(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); cv_review(); resources(); book(); legal_pages(); thank_you()
+    home(); how_it_works(); services(); academy(); ai(); ai_case_practice(); ai_start(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); cv_review(); resources(); book(); legal_pages(); thank_you()
     root_files()
-    return ['', 'how-it-works', 'expert', 'ai', 'ai/case-practice', 'ai/case-practice/start', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'cv-review', 'resources', 'book',
+    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'ai/case-practice', 'ai/case-practice/start', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'cv-review', 'resources', 'book',
             'privacy', 'terms', 'refunds', 'cookies', 'thank-you', '404']
 
 
 def root_files():
     import os
     from build import ROOT
-    pages_ = ['', 'how-it-works/', 'expert/', 'ai/', 'coaches/', 'about/', 'cv-review/', 'resources/', 'book/',
+    pages_ = ['', 'how-it-works/', 'expert/', 'academy/', 'ai/', 'coaches/', 'about/', 'cv-review/', 'resources/', 'book/',
               'privacy/', 'terms/', 'refunds/', 'cookies/']
     urls = ''.join(f'  <url><loc>https://{C.DOMAIN}/{p}</loc><lastmod>2026-10-02</lastmod></url>\n' for p in pages_)
     files = {
@@ -1479,9 +1628,9 @@ def root_files():
         f.write('/services /expert/ 301\n/services/ /expert/ 301\n')
     os.makedirs(os.path.join(ROOT, 'services'), exist_ok=True)
     with open(os.path.join(ROOT, 'services', 'index.html'), 'w', encoding='utf-8') as f:
-        f.write(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mada Expert | Mada Coaching</title>
+        f.write(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mada Experts | Mada Coaching</title>
 <meta name="robots" content="noindex"><link rel="canonical" href="https://{C.DOMAIN}/expert/">
 <meta http-equiv="refresh" content="0; url=/expert/">
 <script>location.replace('/expert/' + location.search + location.hash)</script></head>
-<body><p>This page has moved to <a href="/expert/">Mada Expert</a>.</p></body></html>
+<body><p>This page has moved to <a href="/expert/">Mada Experts</a>.</p></body></html>
 ''')

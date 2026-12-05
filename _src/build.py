@@ -137,14 +137,15 @@ def cta_band(ctx, title='Tell us where you are. We&rsquo;ll help you find the ne
   <div class="cta-band reveal">
     <h2>{title}</h2>
     <p>{text}</p>
-    <div class="btn-row">{intro_btn(ctx, 'btn-light')}<a class="btn btn-ghost" href="{ctx.url('expert')}">See Mada Expert</a></div>
+    <div class="btn-row">{intro_btn(ctx, 'btn-light')}<a class="btn btn-ghost" href="{ctx.url('expert')}">See Mada Experts</a></div>
     <span class="sun" aria-hidden="true"></span>
   </div>
 </div></section>'''
 
 
 # ---------------------------------------------------------------- layout
-NAV = [('expert', 'Mada Expert'), ('ai', 'Mada AI'),
+# The three pillars first, in the order a candidate meets them: learn, practise, refine.
+NAV = [('', 'Home'), ('academy', 'Mada Academy'), ('ai', 'Mada AI'), ('expert', 'Mada Experts'),
        ('coaches', 'Coaches'), ('resources', 'Resources'), ('about', 'About')]
 
 def header(ctx):
@@ -187,7 +188,16 @@ def footer(ctx):
         <p><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>
       </div>
       <div>
-        <h4>Mada Expert</h4>
+        <h4>Mada Academy</h4>
+        <ul>
+          <li><a href="{u('academy')}">What it covers</a></li>
+          <li><a href="{u('academy')}#curriculum">Curriculum</a></li>
+          <li><a href="{u('academy')}#ways">Three ways to learn</a></li>
+          <li><a href="{u('ai/learn')}">Start learning</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Mada Experts</h4>
         <ul>
           <li><a href="{u('expert#position')}">Position</a></li>
           <li><a href="{u('expert#connect')}">Connect</a></li>
