@@ -10,6 +10,7 @@
   var START = app.getAttribute('data-start') || '../case-practice/start/';
   var REPORTS = app.getAttribute('data-reports') || '../reports/';
   var BOOK = app.getAttribute('data-book') || '../../expert/';
+  var ACADEMY = app.getAttribute('data-learn') || '../learn/';
   var S = window.MadaSession;
   var UI = window.MadaUI;
   var token = null, email = '';
@@ -108,10 +109,11 @@
       call('/functions/v1/interview-checkout', { action: 'balance' }),
       call('/functions/v1/interview-report', {}),
       MATHS_ON ? call('/functions/v1/maths-progress', { action: 'get' }) : Promise.resolve({ off: true }),
-      call('/functions/v1/pass-access', { action: 'status' })
+      call('/functions/v1/pass-access', { action: 'status' }),
+      call('/functions/v1/academy-access', { action: 'status' })
     ]).then(function (res) {
       if (res[3] && res[3].ok && res[3].data && Array.isArray(res[3].data.attempts)) serverAttempts = res[3].data.attempts;
-      var passRes = res[4];
+      var passRes = res[4], acadRes = res[5];
       res = res.slice(0, 3);
       if (res.some(function (x) { return x.unauthorised; })) {
         return S.recover(API, KEY).then(function (ok) {
@@ -119,7 +121,7 @@
           S.clear(); token = null; signInForm('Your session expired. Sign in again.');
         });
       }
-      try { show(res[0], res[1], res[2], passRes); } catch (e) { loadFailed(); }
+      try { show(res[0], res[1], res[2], passRes, acadRes); } catch (e) { if (window.console) console.error('My Mada could not render:', e); loadFailed(); }
     }, loadFailed);
   }
 
@@ -178,6 +180,21 @@
     };
   }
   function renewal(d) { return d && d.renewsOn ? (d.cancelsAtPeriodEnd ? 'Ends on ' : 'Renews on ') + fmtDate(d.renewsOn) + '.' : ''; }
+  // Coaching sessions are booked and confirmed outside this account, so My Mada says where to book and where the details are,
+  // and claims nothing about what has been booked.
+  function coaching() {
+    var g = el('div', 'mm-group');
+    g.appendChild(el('h2', 'mm-label', 'My coaching'));
+    var box = el('div', 'mm-coach');
+    box.appendChild(el('p', null, 'Sessions with a Mada coach are arranged by email once you book, and your confirmation and calendar invite come from there. They are not shown in this account.'));
+    var row = el('div', 'mm-coach-b');
+    row.appendChild(link('Book a session', BOOK, 'btn btn-ghost btn-sm'));
+    row.appendChild(link('Email us about a booking', 'mailto:' + (app.getAttribute('data-email') || 'hello@mada-coaching.com'), 'btn btn-ghost btn-sm'));
+    box.appendChild(row);
+    g.appendChild(box);
+    return g;
+  }
+
   function group(label, tiles) {
     var g = el('div', 'mm-group');
     g.appendChild(el('h2', 'mm-label', label));
@@ -204,7 +221,7 @@
     var sec = app.closest ? app.closest('section') : null; if (sec) sec.classList[signedIn ? 'add' : 'remove']('mm-sec');
   }
 
-  function show(maths, bal, rep, pass) {
+  function show(maths, bal, rep, pass, acad) {
     clear(); hero(true);
     var top = el('div', 'acct-top mm-top');
     top.appendChild(el('span', 'muted', 'Signed in as ' + email));
@@ -214,7 +231,7 @@
     top.appendChild(actions);
     app.appendChild(top);
 
-    var mine = [], more = [], notes = [];
+    var learning = [], practice = [], more = [], notes = [];
     var failed = function (what) { notes.push('We could not load ' + what + ' just now. Refresh in a minute.'); };
 
     var ex = {};   // Explore more tiles by catalog id; the order they appear in is set once, below
@@ -223,7 +240,7 @@
     var passOn = !!(pass && pass.ok && pass.data && pass.data.active);
     if (pass && pass.error) failed('your Practice Pass');
     else if (passOn) {
-      mine.push(tile(P('pass'), { owned: true, pill: 'Active', pillCls: 'good',
+      practice.push(tile(P('pass'), { owned: true, pill: 'Active', pillCls: 'good',
         text: 'Up to ' + pass.data.dailyLimit + ' interviews a day. Quality beats quantity, so space your sessions out and reflect on each report.', note: renewal(pass.data) + (typeof pass.data.minutesUsed === 'number' && pass.data.monthlyMinutes ? (renewal(pass.data) ? ' \u00b7 ' : '') + pass.data.minutesUsed + ' of ' + pass.data.monthlyMinutes + ' interview minutes used in the last ' + pass.data.monthlyWindowDays + ' days' : ''),
         cta: { text: 'Start an interview', href: START }, manage: portal('/functions/v1/pass-access') }));
     } else {
@@ -235,11 +252,11 @@
     var list = rep.ok && rep.data ? (rep.data.reports || []) : null;
     if (credits === null && list === null) failed('your interviews');
     if (credits > 0 && !passOn) {
-      mine.push(tile(P('case'), { owned: true, pill: credits + ' ready', pillCls: 'good',
+      practice.push(tile(P('case'), { owned: true, pill: credits + ' ready', pillCls: 'good',
         text: 'You have ' + credits + ' practice interview' + (credits === 1 ? '' : 's') + ' ready to use.',
         cta: { text: 'Start a practice interview', href: START } }));
     } else if (!passOn && credits !== null && bal.data && bal.data.free_first) {
-      mine.push(tile(P('case'), { owned: true, pill: 'First one free', pillCls: 'good',
+      practice.push(tile(P('case'), { owned: true, pill: 'First one free', pillCls: 'good',
         text: 'Your first AI case interview is free. Choose an interviewer and a case, speak for about 25 minutes and get a scored report.',
         cta: { text: 'Start your free interview', href: START } }));
     } else if (!passOn && credits !== null) {
@@ -252,7 +269,7 @@
       if (maths.error) failed('your Case Math Mastery');
       else if (mOn) {
         var pr = mathsProgress();
-        mine.push(tile(P('maths'), { owned: true, pill: 'Active', pillCls: 'good',
+        practice.push(tile(P('maths'), { owned: true, pill: 'Active', pillCls: 'good',
           text: pr ? pr.n + ' questions answered, ' + pr.pct + '% correct.' : undefined, note: renewal(maths.data),
           cta: { text: 'Open Case Math Mastery', href: MATHS_URL }, manage: portal('/functions/v1/maths-access') }));
       } else {
@@ -260,25 +277,38 @@
       }
     }
 
+    // Mada Academy
+    var acadOn = !!(acad && acad.ok && acad.data && acad.data.active);
+    if (acad && acad.error) failed('your Mada Academy subscription');
+    else if (acadOn) {
+      learning.push(tile(P('academy'), { owned: true, pill: 'Active', pillCls: 'good',
+        text: 'All 20 modules, 93 lessons, 45 videos and Nour, your tutor.', note: renewal(acad.data),
+        cta: { text: 'Continue learning', href: ACADEMY }, manage: portal('/functions/v1/academy-access') }));
+    } else {
+      ex.academy = true;
+    }
+
     // Reports
     if (list && list.length) {
-      mine.push(tile({ id: 'reports', name: 'Your reports', icon: 'reports', status: 'live' }, { owned: true, pill: list.length + (list.length === 1 ? ' report' : ' reports'),
-        text: 'Every practice interview you have taken, ready to read again.', cta: { text: 'See my reports', href: REPORTS } }));
+      practice.push(tile({ id: 'reports', name: 'Your reports', icon: 'reports', status: 'live' }, { owned: true, pill: list.length + (list.length === 1 ? ' report' : ' reports'),
+        text: 'Every practice interview you have taken, with what to study next.', cta: { text: 'See my reports', href: REPORTS } }));
     }
 
     // The rest of the catalog: always something to explore. Coming-soon products are shown so the road ahead is visible.
-    ['readiness', 'academy', 'coach', 'fit', 'cv'].forEach(function (id) { ex[id] = true; });
+    ['readiness', 'coach', 'fit', 'cv'].forEach(function (id) { ex[id] = true; });
     ['pass', 'readiness', 'academy', 'case', 'maths', 'coach', 'fit', 'cv'].forEach(function (id) { if (ex[id] && P(id)) more.push(P(id)); });
 
-    if (mine.length) app.appendChild(group('Your products', mine));
-    else {
+    if (learning.length) app.appendChild(group('My learning', learning));
+    if (practice.length) app.appendChild(group('My practice', practice));
+    if (!learning.length && !practice.length) {
       var empty = el('div', 'mm-empty');
       empty.appendChild(el('h2', null, 'Nothing active yet.'));
       empty.appendChild(el('p', 'muted', 'Start with any of the options below. Your products and reports will show up here.'));
       app.appendChild(empty);
     }
+    app.appendChild(coaching());
     notes.forEach(function (n) { app.appendChild(el('p', 'muted mm-err', n)); });
-    app.appendChild(UI.exploreMore({ label: mine.length ? 'Explore more' : 'Explore', products: more }));
+    app.appendChild(UI.exploreMore({ label: (learning.length || practice.length) ? 'Explore more' : 'Explore', products: more }));
     if (window.MadaProfile) {
       var pfHost = el('div', 'pf-host');
       app.insertBefore(pfHost, top.nextSibling);   // the first-time card sits right under "Signed in as"

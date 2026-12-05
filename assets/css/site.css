@@ -2141,3 +2141,9 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 .rp-study-m{font-size:13px;color:var(--stone)}
 .rp-study-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 @media (max-width:560px){.rp-study-b .btn{flex:1 1 auto;justify-content:center}}
+
+/* ---------------------------------------------------------------- My Mada: coaching group */
+.mm-coach{padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.mm-coach p{margin:0;font-size:15px;line-height:1.55;color:var(--stone)}
+.mm-coach-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media (max-width:560px){.mm-coach-b .btn{flex:1 1 auto;justify-content:center}}

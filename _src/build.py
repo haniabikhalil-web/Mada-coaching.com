@@ -237,7 +237,11 @@ def footer(ctx):
 </footer>'''
 
 
+TRACK_PAGE = {'ai': 'ai_landing'}
+
+
 def page(path, title, description, body, ctx=None, og_title=None, noindex=False, extra_js=()):
+    track_page = TRACK_PAGE.get(path, path.strip('/').replace('/', '_') or 'home')
     ctx = ctx or Ctx(path)
     canonical = f'https://{C.DOMAIN}/' + (f'{path}/' if path else '')
     full_title = title if path == '' else f'{title} | Mada Coaching'
@@ -278,13 +282,14 @@ def page(path, title, description, body, ctx=None, og_title=None, noindex=False,
 <link rel="stylesheet" href="{ctx.asset('css/site.css')}?v={C.VERSION}">
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
+<body data-track-page="{track_page}">
 {header(ctx)}
 <main id="main">
 {body}
 </main>
 {footer(ctx)}
 <script src="{ctx.asset('js/site.js')}?v={C.VERSION}" defer></script>
+<script src="{ctx.asset('js/track.js')}?v={C.VERSION}" defer></script>
 {''.join(f'<script src="{ctx.asset(j)}?v={C.VERSION}" defer></script>' + chr(10) for j in extra_js)}</body>
 </html>
 '''

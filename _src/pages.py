@@ -163,7 +163,7 @@ def home():
     <p class="eyebrow">Mada Academy &middot; Mada AI &middot; Mada Experts</p>
     <h1 class="hm-h1"><span>Learn smarter.</span><span>Practise better.</span><span>Interview confidently.</span></h1>
     <p class="lede">Your complete consulting preparation and career development platform. Master the fundamentals, practise realistic interviews and get personalised guidance from experienced consultants, all in one place.</p>
-    <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="home_get_started">Get started for free {arrow}</a><a class="btn btn-ghost" href="#pillars">Explore Mada {arrow}</a></div>
+    <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="get_started">Get started for free {arrow}</a><a class="btn btn-ghost" href="#pillars">Explore Mada {arrow}</a></div>
     <p class="hero-sub">Prefer to talk to a person first? {intro_btn(ctx, 'btn-link', 'Book a free intro call')}</p>
     {HORIZON}
   </div>
@@ -197,7 +197,7 @@ def home():
   <div class="cta-band reveal">
     <h2>Your consulting journey starts here.</h2>
     <p>Learn at your own pace, practise with confidence, and get expert guidance whenever you need it.</p>
-    <div class="btn-row"><a class="btn btn-light" href="{u('ai/learn')}" data-lp="home_get_started_end">Get started for free {arrow}</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
+    <div class="btn-row"><a class="btn btn-light" href="{u('ai/learn')}" data-lp="get_started_end">Get started for free {arrow}</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
     <span class="sun" aria-hidden="true"></span>
   </div>
 </div></section>'''
@@ -286,10 +286,11 @@ def how_it_works():
 
 
 # ---------------------------------------------------------------- services
-def book_btn(key, label, text, cls='btn-light'):
+def book_btn(key, label, text, cls='btn-light', track='book'):
     href = book_href(key, label)
     ext = ' target="_blank" rel="noopener"' if href.startswith('http') else ''
-    return f'<a class="btn {cls} btn-sm" href="{href}"{ext}>{text} <span class="arrow" aria-hidden="true">&rarr;</span></a>'
+    return (f'<a class="btn {cls} btn-sm" href="{href}"{ext} data-lp="{track}" data-lp-value="{key}">'
+            f'{text} <span class="arrow" aria-hidden="true">&rarr;</span></a>')
 
 
 def svc_row(ctx, svc, rise=False, stage=None):
@@ -303,7 +304,7 @@ def svc_row(ctx, svc, rise=False, stage=None):
     pkg = ''
     if svc.get('package'):
         k, pname, pprice = svc['package']
-        btns += book_btn(k, pname, f'{pname} &middot; {pprice}', 'btn-ghost btn-sm')
+        btns += book_btn(k, pname, f'{pname} &middot; {pprice}', 'btn-ghost btn-sm', 'book_package')
         pkg = f'<span class="svc-pkg">or {pname} <b>{pprice}</b></span>'
     r = ' rise' if rise else ''
     tag = (f'<p class="svc-stage"><span class="svc-stage-n">{stage["num"]}</span>{stage["name"]}</p>' if stage else '')
@@ -701,7 +702,7 @@ def academy():
   <p class="eyebrow">Mada Academy &middot; Learn</p>
   <h1 class="lp-h1"><span>Master consulting.</span><span>One lesson at a time.</span></h1>
   <p class="lede">Written lessons, animated videos, interactive exercises and a tutor you can talk to. Build the knowledge first, so the practice has something to stand on.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="academy_start">Start learning {arrow}</a><a class="btn btn-ghost" href="#curriculum">Explore the curriculum {arrow}</a></div>
+  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="start">Start learning {arrow}</a><a class="btn btn-ghost" href="#curriculum">Explore the curriculum {arrow}</a></div>
   <p class="lp-free">The first two lessons are free. After that the Academy is ${price} a month.</p>
 </div></header>'''
 
@@ -814,7 +815,7 @@ def academy():
   <div class="section-head reveal"><p class="eyebrow">Access</p><h2>One subscription. The whole Academy.</h2></div>
   <div class="ac-price reveal">
     <div class="ac-price-main"><b>${price}</b><span>a month</span><p>Cancel any time from My Mada.</p>
-      <a class="btn btn-light" href="{u('ai/learn')}" data-lp="academy_subscribe_page">Start learning {arrow}</a></div>
+      <a class="btn btn-light" href="{u('ai/learn')}" data-lp="subscribe_page">Start learning {arrow}</a></div>
     <ul class="ac-price-list">{''.join(f'<li>{i}</li>' for i in incl)}</ul>
   </div>
   <p class="ac-price-note reveal">The first two lessons are free with an account, so you can see how the Academy teaches before paying for it. Mada AI practice and Case Math are separate subscriptions.</p>
@@ -844,7 +845,7 @@ def academy():
   <div class="faq reveal">{faq_html}</div>
   <div class="cta-band reveal" style="margin-top:48px"><h2>Start with the fundamentals.</h2>
     <p>The first two lessons are free. See how it teaches before you decide.</p>
-    <div class="btn-row"><a class="btn btn-light" href="{u('ai/learn')}" data-lp="academy_start_end">Start learning {arrow}</a>{intro_btn(ctx, 'btn-ghost')}</div>
+    <div class="btn-row"><a class="btn btn-light" href="{u('ai/learn')}" data-lp="start_end">Start learning {arrow}</a>{intro_btn(ctx, 'btn-ghost')}</div>
     <span class="sun" aria-hidden="true"></span>
   </div>
 </div></section>'''
@@ -979,7 +980,7 @@ def ai_account():
 <section>
   <div class="wrap narrow">
     <div id="account-app" data-api="{cfg_url}" data-key="{cfg_key}" data-maths="{maths}"
-         data-maths-url="{u('ai/maths')}" data-start="{u('ai/case-practice/start')}" data-reports="{u('ai/reports')}" data-book="{u('expert')}" data-catalog="{catalog}" aria-live="polite">
+         data-maths-url="{u('ai/maths')}" data-start="{u('ai/case-practice/start')}" data-reports="{u('ai/reports')}" data-book="{u('expert')}" data-learn="{u('ai/learn')}" data-email="{C.EMAIL}" data-catalog="{catalog}" aria-live="polite">
       <noscript><p>This page needs JavaScript.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>

@@ -1,5 +1,6 @@
 // Homepage: the continuous improvement cycle and the "where are you in your journey" picker.
-// Both work without JavaScript as plain content; this adds the selection. Nothing here fetches or stores anything.
+// Both work without JavaScript as plain content; this adds the selection. Nothing here fetches or stores anything;
+// a chosen stage or starting point is reported to analytics as a label only, through track.js.
 (function () {
   'use strict';
 
@@ -20,7 +21,10 @@
       bodies.forEach(function (b) { b.hidden = b.getAttribute('data-stage') !== stage; });
     };
     tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { show(t.getAttribute('data-stage')); });
+      t.addEventListener('click', function () {
+        show(t.getAttribute('data-stage'));
+        if (window.MadaTrack) window.MadaTrack('cycle_stage', { value_label: t.getAttribute('data-stage') });
+      });
       t.addEventListener('keydown', function (e) {
         var k = e.key, n = null;
         if (k === 'ArrowRight' || k === 'ArrowDown') n = (i + 1) % tabs.length;
@@ -30,6 +34,7 @@
         if (n === null) return;
         e.preventDefault();
         show(tabs[n].getAttribute('data-stage'), true);
+        if (window.MadaTrack) window.MadaTrack('cycle_stage', { value_label: tabs[n].getAttribute('data-stage') });
       });
     });
     // A gentle walk round the cycle until someone takes it over, and never when the visitor asks for less motion.
@@ -64,6 +69,7 @@
         opts.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
         recs.forEach(function (r) { r.hidden = true; });
         if (already) { if (empty) empty.hidden = false; return; }
+        if (window.MadaTrack) window.MadaTrack('starting_point', { value_label: key });
         o.setAttribute('aria-pressed', 'true');
         if (empty) empty.hidden = true;
         recs.forEach(function (r) { if (r.getAttribute('data-start') === key) r.hidden = false; });
