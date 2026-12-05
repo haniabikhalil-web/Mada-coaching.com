@@ -77,6 +77,16 @@
     add(box, ring, el('p', 'muted', msg));
     app.appendChild(box);
   }
+  // Draw a whole view, or leave what is on screen and offer "Try again". The dashboard and the module pages are built
+  // from the server's answer, so a field the page expects and does not get must not cost the learner the page. Without
+  // this a throw halfway through building left a blank screen, because the view clears before it draws.
+  function draw(build, retry) {
+    try { build(); }
+    catch (e) {
+      if (window.console) console.error('learn view could not be drawn', e);
+      failed(retry || load, 'We could not open that just now. Try again, and tell us if it keeps happening.');
+    }
+  }
   function failed(retry, msg) {
     clear(app);
     var box = el('div', 'mada-loader'); box.setAttribute('role', 'alert');
@@ -134,8 +144,7 @@
       if (!r.ok) return failed(load);
       dash = r.json; moduleCache = {};
       if (!dash.level) return levelPicker(false);
-      home();
-      deepLink();
+      draw(function () { home(); deepLink(); }, load);
     });
   }
 
@@ -1151,7 +1160,8 @@
       if (r.status === 401) return expired();
       if (r.status === 403) { load(); return; }
       if (!r.ok) return failed(function () { openModule(key, goTo); }, errText(r));
-      moduleCache[key] = r.json.module; remember('lesson', key); showModule(key); top();
+      moduleCache[key] = r.json.module; remember('lesson', key);
+      draw(function () { showModule(key); top(); }, function () { openModule(key, goTo); });
       if (goTo === 'exercise') { var ex = app.querySelector('.ln-exercise'); if (ex) ex.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
   }
@@ -1379,7 +1389,7 @@
     add(box, el('h2', null, title), el('p', 'lede', text));
     var row = el('div', 'btn-row');
     if (primary) row.appendChild(btn(primary.label, 'btn btn-primary', primary.go));
-    row.appendChild(btn('← Back to the module', 'btn btn-ghost', function () { showModule(key); top(); }));
+    row.appendChild(btn('← Back to the module', 'btn btn-ghost', function () { draw(function () { showModule(key); top(); }, function () { openModule(key); }); }));
     box.appendChild(row);
     app.appendChild(box);
     top();

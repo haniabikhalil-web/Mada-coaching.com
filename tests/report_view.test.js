@@ -115,6 +115,23 @@ server.listen(0, async () => {
   }, REPORT);
   check('a failed second render keeps the report already drawn', second.after, second.before);
 
+  // The report is drawn again when the benchmarks arrive, a second or two after the candidate can already read it.
+  // Anything they opened in between has to survive that, or a panel they opened appears to close by itself.
+  const kept = await page.evaluate(r => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    window.MadaReport.render(r, root);
+    const panels = root.querySelectorAll('details.rp-coach');
+    if (panels[1]) panels[1].open = true;
+    const before = [].slice.call(root.querySelectorAll('details.rp-coach')).map(d => d.open);
+    const ins = { count: 3, others: { available: true, candidates: 42, by_competency: [] },
+                  coverage: [{ id: 'c', label: 'Case', count: 2 }],
+                  by_competency: [{ id: r.competencies[0].id, label: r.competencies[0].label, first: 3, avg_new: 3 }] };
+    window.MadaReport.render(r, root, ins);
+    return { before: before, after: [].slice.call(root.querySelectorAll('details.rp-coach')).map(d => d.open) };
+  }, REPORT);
+  check('a panel the candidate opened stays open when the benchmarks arrive', kept.after, kept.before);
+
   if (got.threw) { console.log('  FAIL render threw: ' + got.threw); fail.push('render threw'); }
   else {
     check('every skill is drawn', got.skills,

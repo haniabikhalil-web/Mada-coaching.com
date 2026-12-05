@@ -121,7 +121,14 @@
     app.appendChild(el('h3', null, 'Your reports'));
     app.appendChild(el('p', 'muted', list.length + (list.length === 1 ? ' report' : ' reports') + ' for ' + (email || 'your account') + ', newest first.'));
     var wrap = el('div', 'rp-list');
-    list.forEach(function (x) { wrap.appendChild(card(x)); });
+    var missed = 0;
+    list.forEach(function (x) {
+      try { wrap.appendChild(card(x)); }
+      catch (e) { missed++; if (window.console) console.error('report ' + (x && x.id) + ' could not be summarised', e); }
+    });
+    if (missed) wrap.appendChild(el('p', 'muted', missed === 1
+      ? 'One report could not be summarised here. Reload the page to try again.'
+      : missed + ' reports could not be summarised here. Reload the page to try again.'));
     app.appendChild(wrap);
     var foot = el('p', null);
     var again = el('a', 'btn btn-ghost', 'Practise another case'); again.href = START;
@@ -148,7 +155,14 @@
     post('/functions/v1/interview-report', {}, token).then(function (r) {
       if (r.status === 401) return S.recover(API, KEY).then(function (ok) { if (ok) { location.reload(); return; } S.clear(); token = null; signInForm('Your session expired. Sign in again.'); });
       if (!r.ok) return say('Something went wrong. Please try again shortly.');
-      return r.json().then(function (j) { show(j.reports || []); loadInsights(); });
+      return r.json().then(function (j) {
+        try { show(j.reports || []); }
+        catch (e) {
+          if (window.console) console.error('the report list could not be drawn', e);
+          return say('We could not show your reports just now. Reload the page to try again.');
+        }
+        loadInsights();
+      });
     }, function () { say('Could not reach the report service. Please try again shortly.'); });
   }
 
