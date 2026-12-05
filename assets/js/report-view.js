@@ -169,7 +169,9 @@
   function render(r, mount, ins, level, study) {
     var MI = window.MadaInsights || null;
     var om = MI && ins ? MI.othersMap(ins) : {};
-    while (mount.firstChild) mount.removeChild(mount.firstChild);
+    // Built detached and swapped in at the end, so a render is all or nothing. The report is drawn twice: once on its
+    // own, then again with the benchmarks once interview-insights answers. Clearing up here would mean a second render
+    // that failed halfway destroyed a report that was already on the screen and complete.
     var root = el('div', 'rp');
 
     root.appendChild(el('p', 'rp-disclaimer', r.disclaimer));
@@ -280,6 +282,7 @@
     if (MI && ins) { var nf = MI.nextFocusCard(ins); if (nf) root.appendChild(nf); }
     if (MI) root.appendChild(MI.guide());
 
+    while (mount.firstChild) mount.removeChild(mount.firstChild);
     mount.appendChild(root);
   }
   window.MadaReport = { render: render, el: el };

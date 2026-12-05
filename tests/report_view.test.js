@@ -102,6 +102,19 @@ server.listen(0, async () => {
     };
   }, REPORT);
 
+  // A report is drawn twice: once alone, then again with the benchmarks when interview-insights answers. A second
+  // render that fails must leave the complete first one standing, not wipe it.
+  const second = await page.evaluate(r => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    window.MadaReport.render(r, root);
+    const before = root.querySelectorAll('.rp-comp').length;
+    const bad = { others: { available: true, by_competency: [], get candidates() { throw new Error('bad insights'); } } };
+    try { window.MadaReport.render(r, root, bad); } catch (e) { /* expected */ }
+    return { before: before, after: root.querySelectorAll('.rp-comp').length };
+  }, REPORT);
+  check('a failed second render keeps the report already drawn', second.after, second.before);
+
   if (got.threw) { console.log('  FAIL render threw: ' + got.threw); fail.push('render threw'); }
   else {
     check('every skill is drawn', got.skills,

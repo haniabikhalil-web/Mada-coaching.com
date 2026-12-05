@@ -1,0 +1,1261 @@
+{
+ "questions": {
+  "version": "readiness-2026-12",
+  "profile": [
+   {
+    "id": "stage_of_career",
+    "prompt": "Where are you in your education or career?",
+    "multi": false,
+    "options": [
+     {
+      "id": "bachelor",
+      "text": "Bachelor's student"
+     },
+     {
+      "id": "masters",
+      "text": "Master's or MiM student"
+     },
+     {
+      "id": "mba",
+      "text": "MBA student"
+     },
+     {
+      "id": "pro_early",
+      "text": "Working professional, under 5 years"
+     },
+     {
+      "id": "pro_senior",
+      "text": "Working professional, 5 years or more"
+     }
+    ]
+   },
+   {
+    "id": "case_experience",
+    "prompt": "How many case interviews have you practiced to date?",
+    "multi": false,
+    "options": [
+     {
+      "id": "none",
+      "text": "None"
+     },
+     {
+      "id": "c1_5",
+      "text": "1\u20135"
+     },
+     {
+      "id": "c6_15",
+      "text": "6\u201315"
+     },
+     {
+      "id": "c16_30",
+      "text": "16\u201330"
+     },
+     {
+      "id": "c31_50",
+      "text": "31\u201350"
+     },
+     {
+      "id": "c50_plus",
+      "text": "More than 50"
+     }
+    ]
+   },
+   {
+    "id": "prep_methods",
+    "prompt": "How have you prepared for case interviews so far? (Select all that apply)",
+    "multi": true,
+    "exclusive": "not_started",
+    "options": [
+     {
+      "id": "not_started",
+      "text": "I have not started preparing"
+     },
+     {
+      "id": "reading",
+      "text": "Reading casebooks and preparation materials"
+     },
+     {
+      "id": "videos",
+      "text": "Watching case interview videos"
+     },
+     {
+      "id": "solo",
+      "text": "Practicing cases independently"
+     },
+     {
+      "id": "ai",
+      "text": "Practicing with an AI interviewer"
+     },
+     {
+      "id": "peers",
+      "text": "Practicing with friends or other candidates"
+     },
+     {
+      "id": "consultants",
+      "text": "Practicing with current or former management consultants"
+     },
+     {
+      "id": "coach",
+      "text": "Working with a professional interview coach"
+     },
+     {
+      "id": "courses",
+      "text": "Participating in structured preparation courses or workshops"
+     }
+    ]
+   },
+   {
+    "id": "firm_types",
+    "prompt": "Which firms are you targeting?",
+    "multi": true,
+    "options": [
+     {
+      "id": "mbb",
+      "text": "MBB (McKinsey, BCG, Bain)"
+     },
+     {
+      "id": "tier2",
+      "text": "Other strategy firms"
+     },
+     {
+      "id": "big4",
+      "text": "Big Four consulting"
+     },
+     {
+      "id": "boutique",
+      "text": "Boutiques and specialists"
+     },
+     {
+      "id": "unsure",
+      "text": "Not sure yet"
+     }
+    ]
+   },
+   {
+    "id": "regions",
+    "prompt": "Where would you like to work?",
+    "multi": true,
+    "options": [
+     {
+      "id": "uae",
+      "text": "UAE"
+     },
+     {
+      "id": "ksa",
+      "text": "Saudi Arabia"
+     },
+     {
+      "id": "gcc",
+      "text": "Other Gulf countries"
+     },
+     {
+      "id": "levant_egypt",
+      "text": "Levant and Egypt"
+     },
+     {
+      "id": "europe_uk",
+      "text": "Europe and UK"
+     },
+     {
+      "id": "north_america",
+      "text": "North America"
+     },
+     {
+      "id": "elsewhere",
+      "text": "Elsewhere"
+     }
+    ]
+   },
+   {
+    "id": "recruitment_stage",
+    "prompt": "Where are you in the recruitment process?",
+    "multi": false,
+    "options": [
+     {
+      "id": "exploring",
+      "text": "Exploring consulting"
+     },
+     {
+      "id": "preparing",
+      "text": "Preparing to apply"
+     },
+     {
+      "id": "applied",
+      "text": "Applied, waiting to hear"
+     },
+     {
+      "id": "screening",
+      "text": "In screening or first rounds"
+     },
+     {
+      "id": "final",
+      "text": "In final rounds"
+     }
+    ]
+   },
+   {
+    "id": "timeline",
+    "prompt": "When is your next interview?",
+    "multi": false,
+    "options": [
+     {
+      "id": "within_7",
+      "text": "Within the next 7 days"
+     },
+     {
+      "id": "d8_14",
+      "text": "8\u201314 days from now"
+     },
+     {
+      "id": "d15_30",
+      "text": "15\u201330 days from now"
+     },
+     {
+      "id": "d31_90",
+      "text": "31\u201390 days from now"
+     },
+     {
+      "id": "d90_plus",
+      "text": "More than 90 days from now"
+     },
+     {
+      "id": "no_date",
+      "text": "No confirmed interview date yet"
+     }
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "id": "application",
+    "title": "Applications",
+    "blurb": "How strong your CV, outreach and firm knowledge are."
+   },
+   {
+    "id": "case",
+    "title": "Case interviews",
+    "blurb": "Structuring, numbers, judgment and how you communicate in a case."
+   },
+   {
+    "id": "fit",
+    "title": "Fit interviews",
+    "blurb": "Your story, motivation and examples."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q02",
+    "section": "application",
+    "prompt": "Which of these bullets is strongest on a consulting CV?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "Responsible for pricing analysis and monthly reporting for 3 product lines."
+     },
+     {
+      "id": "b",
+      "text": "Led a team of 5 to redesign pricing across 3 product lines over six months, with strong feedback."
+     },
+     {
+      "id": "c",
+      "text": "Redesigned pricing for 3 product lines, lifting margin 4 points in six months."
+     },
+     {
+      "id": "d",
+      "text": "Built a pricing model that management adopted and praised for its clarity across the business."
+     }
+    ]
+   },
+   {
+    "id": "r01",
+    "section": "application",
+    "prompt": "Which change would help your CV most?",
+    "context": "A recruiter gives a CV about thirty seconds at first screening.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Add a short profile paragraph at the top describing my strengths."
+     },
+     {
+      "id": "b",
+      "text": "Lead each bullet with the result and its scale, and cut detail on less relevant tasks."
+     },
+     {
+      "id": "c",
+      "text": "Shrink the font and margins so that every role fits on one page."
+     },
+     {
+      "id": "d",
+      "text": "Keep the bullets as they are, and add a list of tools and certificates."
+     }
+    ]
+   },
+   {
+    "id": "r02",
+    "section": "application",
+    "prompt": "How tailored is your cover letter or motivation statement to each firm?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "I have not started writing one for any firm."
+     },
+     {
+      "id": "b",
+      "text": "One version for every firm, with the firm's name changed."
+     },
+     {
+      "id": "c",
+      "text": "Adapted to each firm's work and values, using its published material."
+     },
+     {
+      "id": "d",
+      "text": "Adapted to each firm and role, with specific reasons from conversations and its recent work."
+     }
+    ]
+   },
+   {
+    "id": "r03",
+    "section": "application",
+    "prompt": "Who has reviewed your CV or application so far?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "Nobody has looked at my CV or application yet."
+     },
+     {
+      "id": "b",
+      "text": "Friends or family, none of whom work in consulting."
+     },
+     {
+      "id": "c",
+      "text": "A career advisor, or someone who studied consulting recruitment."
+     },
+     {
+      "id": "d",
+      "text": "A current or former consultant, or a recruiter at a consulting firm."
+     }
+    ]
+   },
+   {
+    "id": "r04",
+    "section": "application",
+    "prompt": "In the past two months, how many consultants or alumni from your target firms have you spoken with?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "None"
+     },
+     {
+      "id": "b",
+      "text": "1\u20132"
+     },
+     {
+      "id": "c",
+      "text": "3\u20135"
+     },
+     {
+      "id": "d",
+      "text": "6\u201310"
+     },
+     {
+      "id": "e",
+      "text": "More than 10"
+     }
+    ]
+   },
+   {
+    "id": "r05",
+    "section": "application",
+    "prompt": "What has come out of those conversations so far?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "I have not had any conversations with them yet."
+     },
+     {
+      "id": "b",
+      "text": "Conversations only. I have not followed up with anyone."
+     },
+     {
+      "id": "c",
+      "text": "I followed up with some contacts, and learned how the firms recruit."
+     },
+     {
+      "id": "d",
+      "text": "I have ongoing relationships, and contacts have given advice or offered referrals."
+     }
+    ]
+   },
+   {
+    "id": "q06",
+    "section": "application",
+    "prompt": "You get a 20-minute call with a consultant at your target firm. What is the best way to use it?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "Present my achievements for most of the call so I make a strong impression."
+     },
+     {
+      "id": "b",
+      "text": "Ask about their work, share my story briefly, and ask what they would do in my position."
+     },
+     {
+      "id": "c",
+      "text": "Ask what the firm looks for in candidates, and request a referral at the end of the call."
+     },
+     {
+      "id": "d",
+      "text": "Ask about their path and what they like about the firm, then follow up with a thank-you note."
+     }
+    ]
+   },
+   {
+    "id": "q07",
+    "section": "application",
+    "prompt": "For your top target firm, can you explain the recruitment stages, the timing and what is assessed at each?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "Not yet; I plan to look into it closer to applying."
+     },
+     {
+      "id": "b",
+      "text": "Yes for one firm, and I know the basics of the others."
+     },
+     {
+      "id": "c",
+      "text": "I know the general shape: applications, online tests, case rounds."
+     },
+     {
+      "id": "d",
+      "text": "Yes, for two or more firms, including how their processes differ."
+     }
+    ]
+   },
+   {
+    "id": "r06",
+    "section": "case",
+    "prompt": "An interviewer tells you that a client's profitability has declined and asks you to investigate. What should you do first?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "Immediately identify potential cost-reduction opportunities"
+     },
+     {
+      "id": "b",
+      "text": "Ask clarifying questions to confirm the objective, scope and relevant context before structuring the problem"
+     },
+     {
+      "id": "c",
+      "text": "Start calculating the company's profit margins"
+     },
+     {
+      "id": "d",
+      "text": "Apply a memorized profitability framework without further clarification"
+     },
+     {
+      "id": "e",
+      "text": "I am not sure"
+     }
+    ]
+   },
+   {
+    "id": "q10",
+    "section": "case",
+    "prompt": "Which opening structure is strongest?",
+    "context": "A Gulf airline's profit has fallen over two years.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Fuel prices, pricing, operations, customer service, competition, costs and management."
+     },
+     {
+      "id": "b",
+      "text": "Revenue (fares, cargo, extras) and costs (fuel, crew, aircraft), then which I would check first."
+     },
+     {
+      "id": "c",
+      "text": "Customers, competitors, company and context, then which of the four looks weakest to me."
+     },
+     {
+      "id": "d",
+      "text": "Profit = revenue - costs; revenue = passengers x fare; costs = fixed + variable; then externals."
+     }
+    ]
+   },
+   {
+    "id": "r07",
+    "section": "case",
+    "prompt": "How do you decide which branch to analyse first?",
+    "context": "You have structured a profitability case into revenue and cost branches, and you have about ten minutes for analysis.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Go through the branches in the order I drew them."
+     },
+     {
+      "id": "b",
+      "text": "Ask the interviewer which branch to analyse first."
+     },
+     {
+      "id": "c",
+      "text": "Start with the branch my hypothesis says most likely explains the decline."
+     },
+     {
+      "id": "d",
+      "text": "Check both branches at a high level, then go deeper where something looks off."
+     }
+    ]
+   },
+   {
+    "id": "r08",
+    "section": "case",
+    "prompt": "What do you do next?",
+    "context": "You tell the interviewer: \"My starting hypothesis is that entering this market is attractive, because it is growing and its competitors are fragmented.\"",
+    "options": [
+     {
+      "id": "a",
+      "text": "Stay with it whatever the data shows, since changing my view could look weak."
+     },
+     {
+      "id": "b",
+      "text": "Ask for data that supports it, and use that data to build my recommendation."
+     },
+     {
+      "id": "c",
+      "text": "Test it against the first data I receive, and revise it if the data points elsewhere."
+     },
+     {
+      "id": "d",
+      "text": "Name the data that would disprove it, ask for that first, and revise if it does."
+     }
+    ]
+   },
+   {
+    "id": "q12",
+    "section": "case",
+    "prompt": "What is the profit margin on revenue?",
+    "context": "No calculator. A company has revenue of AED 80m and costs of AED 68m.",
+    "options": [
+     {
+      "id": "a",
+      "text": "12%"
+     },
+     {
+      "id": "b",
+      "text": "17.6%"
+     },
+     {
+      "id": "c",
+      "text": "15%"
+     },
+     {
+      "id": "d",
+      "text": "85%"
+     }
+    ]
+   },
+   {
+    "id": "q13",
+    "section": "case",
+    "prompt": "What was the growth rate?",
+    "context": "No calculator. Sales grew from 250 to 310 over one year.",
+    "options": [
+     {
+      "id": "a",
+      "text": "19%"
+     },
+     {
+      "id": "b",
+      "text": "60%"
+     },
+     {
+      "id": "c",
+      "text": "25%"
+     },
+     {
+      "id": "d",
+      "text": "24%"
+     }
+    ]
+   },
+   {
+    "id": "q14",
+    "section": "case",
+    "prompt": "What is the best way to start?",
+    "context": "Interviewer: \"Estimate how many cups of coffee are sold in cafes in a city of 2 million people each year.\"",
+    "options": [
+     {
+      "id": "a",
+      "text": "Pick a plausible total, such as 50 million cups, and test it for reasonableness."
+     },
+     {
+      "id": "b",
+      "text": "Start with population x cups per person per day, then refine the assumptions if time allows."
+     },
+     {
+      "id": "c",
+      "text": "Segment by who buys, estimate cups per week for each, then cross-check from the supply side."
+     },
+     {
+      "id": "d",
+      "text": "Say it depends on too many factors, so I would ask for data before estimating."
+     }
+    ]
+   },
+   {
+    "id": "q15",
+    "section": "case",
+    "prompt": "What is the best first read of this table?",
+    "context": "Revenue, AED m. Product A: 100 (2021), 110 (2022), 121 (2023). Product B: 100 (2021), 90 (2022), 80 (2023).",
+    "options": [
+     {
+      "id": "a",
+      "text": "A grows ~10% a year while B falls ~10%; I would look at B's decline first."
+     },
+     {
+      "id": "b",
+      "text": "A is larger than B in 2023, so A is the product the company should focus on."
+     },
+     {
+      "id": "c",
+      "text": "Both are above 80, so both are performing acceptably and need no action."
+     },
+     {
+      "id": "d",
+      "text": "A is growing and B is shrinking, so I would ask what is driving the decline in B."
+     }
+    ]
+   },
+   {
+    "id": "q16",
+    "section": "case",
+    "prompt": "What is the most valuable thing to check before choosing?",
+    "context": "A Riyadh supermarket chain can open three new stores (SAR 30m each) or put SAR 90m into online delivery.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Which option has the lower running cost once it is open."
+     },
+     {
+      "id": "b",
+      "text": "Which option the leadership team is more enthusiastic about."
+     },
+     {
+      "id": "c",
+      "text": "How comparable chains fared with each option, and what explains the difference."
+     },
+     {
+      "id": "d",
+      "text": "Payback and expected profit of each, plus the demand evidence."
+     }
+    ]
+   },
+   {
+    "id": "r09",
+    "section": "case",
+    "prompt": "What is the most useful first step?",
+    "context": "A client's main competitor has cut its prices by 15%, and the client's CEO wants to match the cut immediately.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Estimate how many customers would switch, and what matching would cost in margin."
+     },
+     {
+      "id": "b",
+      "text": "Compare the client's cost position with the competitor's, then decide how far to follow."
+     },
+     {
+      "id": "c",
+      "text": "Match the cut at once, since losing customers is the bigger risk."
+     },
+     {
+      "id": "d",
+      "text": "Advise holding prices, since price wars rarely help either side."
+     }
+    ]
+   },
+   {
+    "id": "q18",
+    "section": "case",
+    "prompt": "How do you close the case?",
+    "context": "Your analysis shows Option X adds AED 12m of value, but it needs scarce engineering talent and faces a regulatory risk.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Recommend X and give the AED 12m reason, and mention that there are some risks."
+     },
+     {
+      "id": "b",
+      "text": "Set out the pros and cons of X and let the interviewer decide."
+     },
+     {
+      "id": "c",
+      "text": "Recommend X first, give the AED 12m reason, name two risks and mitigations."
+     },
+     {
+      "id": "d",
+      "text": "Walk through the analysis step by step, then recommend X at the end."
+     }
+    ]
+   },
+   {
+    "id": "q19",
+    "section": "case",
+    "prompt": "What do you do?",
+    "context": "Interviewer: \"I disagree with your assumption that 60% of customers would switch.\"",
+    "options": [
+     {
+      "id": "a",
+      "text": "Ask what concerns them, explain my reasoning, and test 40% and 60%."
+     },
+     {
+      "id": "b",
+      "text": "Stay quiet and wait for the interviewer to tell me what to do next."
+     },
+     {
+      "id": "c",
+      "text": "Explain my reasoning and keep the number, since I chose it deliberately and can defend it."
+     },
+     {
+      "id": "d",
+      "text": "Change the number to 40% so that we can move on with the case quickly."
+     }
+    ]
+   },
+   {
+    "id": "r10",
+    "section": "case",
+    "prompt": "What do you do?",
+    "context": "Halfway through a market-sizing calculation, you realise that you multiplied by the wrong number two steps ago.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Carry on and hope the interviewer does not notice, since time is short."
+     },
+     {
+      "id": "b",
+      "text": "Say so calmly, correct the step and re-check the numbers that depend on it."
+     },
+     {
+      "id": "c",
+      "text": "Pause, tell the interviewer, and restart the calculation from the top."
+     },
+     {
+      "id": "d",
+      "text": "Quietly correct my notes and carry on without drawing attention to it."
+     }
+    ]
+   },
+   {
+    "id": "q21",
+    "section": "fit",
+    "prompt": "If asked \"tell me about yourself\" now, your answer would be:",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "A structured answer, but longer and more general than it should be."
+     },
+     {
+      "id": "b",
+      "text": "A 90-second story linking my background to consulting."
+     },
+     {
+      "id": "c",
+      "text": "A walk through my CV in order, from earliest to latest role."
+     },
+     {
+      "id": "d",
+      "text": "I would work out what to say in the moment, as I go."
+     }
+    ]
+   },
+   {
+    "id": "q22",
+    "section": "fit",
+    "prompt": "Which is the strongest answer to \"Why this firm?\"",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "It pays well, and honestly any strong firm would do for me."
+     },
+     {
+      "id": "b",
+      "text": "Its reputation and the learning, plus one specific thing about it that I like."
+     },
+     {
+      "id": "c",
+      "text": "Specific reasons from conversations, its regional work, and what I could add."
+     },
+     {
+      "id": "d",
+      "text": "Prestige, the steep learning curve and the variety of the work on offer."
+     }
+    ]
+   },
+   {
+    "id": "q23",
+    "section": "fit",
+    "prompt": "How many distinct stories do you have ready (leadership, teamwork, conflict, failure, impact) with specifics?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "Five, written and rehearsed, with outcomes and lessons."
+     },
+     {
+      "id": "b",
+      "text": "One or two stories that I can adapt to most questions."
+     },
+     {
+      "id": "c",
+      "text": "Three or four, with the details clear enough in my head."
+     },
+     {
+      "id": "d",
+      "text": "None prepared yet; I plan to think of some closer to the interview."
+     }
+    ]
+   },
+   {
+    "id": "q24",
+    "section": "fit",
+    "prompt": "\"Tell me about a time you failed.\" Which answer is strongest?",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "An honest failure and the lesson learned, with less on what I changed afterwards."
+     },
+     {
+      "id": "b",
+      "text": "A situation where others let the team down and I had to cope with it."
+     },
+     {
+      "id": "c",
+      "text": "A failure that is really a strength, like working too hard at things."
+     },
+     {
+      "id": "d",
+      "text": "Brief context, my mistake and its cost, what I changed since."
+     }
+    ]
+   },
+   {
+    "id": "r11",
+    "section": "fit",
+    "prompt": "Which is the strongest answer to \"Why consulting?\"",
+    "context": null,
+    "options": [
+     {
+      "id": "a",
+      "text": "I like solving varied problems, working with smart people and learning quickly."
+     },
+     {
+      "id": "b",
+      "text": "It offers high pay, fast promotion and a strong name on my CV."
+     },
+     {
+      "id": "c",
+      "text": "A specific experience showed me I enjoy structuring unclear problems, and it shapes what I want next."
+     },
+     {
+      "id": "d",
+      "text": "I want to see many industries before I decide which one to specialise in."
+     }
+    ]
+   }
+  ]
+ },
+ "state": {
+  "inProgress": null,
+  "latest": {
+   "completedAt": "2026-12-01T00:00:00Z",
+   "scores": {
+    "version": "readiness-scoring-2",
+    "bank": "readiness-2026-12",
+    "complete": true,
+    "answered": 26,
+    "total": 26,
+    "competencies": [
+     {
+      "id": "app_materials",
+      "label": "CV and application materials",
+      "group": "application",
+      "self": 64,
+      "demonstrated": null,
+      "demonstratedReports": 0,
+      "combined": 64,
+      "basis": "self_reported",
+      "gap": null
+     },
+     {
+      "id": "app_network",
+      "label": "Networking and firm knowledge",
+      "group": "application",
+      "self": 64,
+      "demonstrated": null,
+      "demonstratedReports": 0,
+      "combined": 64,
+      "basis": "self_reported",
+      "gap": null
+     },
+     {
+      "id": "problem_solving",
+      "label": "Structuring and problem solving",
+      "group": "case",
+      "self": 75,
+      "demonstrated": null,
+      "demonstratedReports": 0,
+      "combined": 75,
+      "basis": "self_reported",
+      "gap": null
+     },
+     {
+      "id": "quantitative_skills",
+      "label": "Quantitative skills",
+      "group": "case",
+      "self": 36,
+      "demonstrated": null,
+      "demonstratedReports": 0,
+      "combined": 36,
+      "basis": "self_reported",
+      "gap": null
+     },
+     {
+      "id": "business_acumen",
+      "label": "Business judgment",
+      "group": "case",
+      "self": 50,
+      "demonstrated": null,
+      "demonstratedReports": 0,
+      "combined": 50,
+      "basis": "self_reported",
+      "gap": null
+     },
+     {
+      "id": "impact_execution",
+      "label": "Synthesis and recommendation",
+      "group": "case",
+      "self": 100,
+      "demonstrated": null,
+      "demonstratedReports": 0,
+      "combined": 100,
+      "basis": "self_reported",
+      "gap": null
+     },
+     {
+      "id": "communication",
+      "label": "Communication under challenge",
+      "group": "case",
+      "self": 17,
+      "demonstrated": null,
+      "demonstratedReports": 0,
+      "combined": 17,
+      "basis": "self_reported",
+      "gap": null
+     },
+     {
+      "id": "fit_interview",
+      "label": "Fit and behavioral interviews",
+      "group": "fit",
+      "self": 54,
+      "demonstrated": null,
+      "demonstratedReports": 0,
+      "combined": 54,
+      "basis": "self_reported",
+      "gap": null
+     }
+    ],
+    "headline": {
+     "application": {
+      "score": 64,
+      "band": "developing",
+      "label": "Developing",
+      "capped": false
+     },
+     "interview": {
+      "score": 56,
+      "band": "developing",
+      "label": "Developing",
+      "capped": false
+     },
+     "caseShare": 0.7
+    },
+    "calibration": {
+     "status": "balanced",
+     "habit": 71,
+     "evidence": 53
+    },
+    "discrepancies": [],
+    "evidence": {
+     "interviews": 0,
+     "basis": "questionnaire_only"
+    },
+    "strengths": [
+     {
+      "id": "impact_execution",
+      "label": "Synthesis and recommendation",
+      "score": 100
+     },
+     {
+      "id": "problem_solving",
+      "label": "Structuring and problem solving",
+      "score": 75
+     },
+     {
+      "id": "app_materials",
+      "label": "CV and application materials",
+      "score": 64
+     }
+    ]
+   },
+   "roadmap": {
+    "band": "developing",
+    "timeline": "within_7",
+    "horizon": "About a week to your interview",
+    "intensity": {
+     "id": "sprint",
+     "label": "Final-week sprint",
+     "rhythm": "Each day: one case out loud, 20 minutes of mental math and 15 minutes on your story.",
+     "focus": "Rehearse what you already know. Do not start new topics now."
+    },
+    "prep": {
+     "cases": "none yet",
+     "feedback": false,
+     "humanFeedback": false,
+     "notes": [
+      "You are at the start. The quickest progress comes from doing cases out loud, so aim for your first five, and have someone give you feedback on each."
+     ]
+    },
+    "preparation": "Roughly 4 to 8 weeks of regular, targeted practice. This is a rough guide, not a prediction.",
+    "priorities": [
+     {
+      "id": "fit_interview",
+      "label": "Fit and behavioral interviews",
+      "score": 54,
+      "importance": 0.21,
+      "priority": 0.1208,
+      "why": "Your story, why consulting and this firm, and structured examples. Your current level is 54, which is where the most can be gained in the fit part of the interview. It can improve quickly with focused practice, which matters with your interview this close."
+     },
+     {
+      "id": "quantitative_skills",
+      "label": "Quantitative skills",
+      "score": 36,
+      "importance": 0.122,
+      "priority": 0.0784,
+      "why": "Mental math, market sizing and reading charts and tables accurately. Your current level is 36, which is where the most can be gained in the case part of the interview. Case skills carry about 70% of what your target firms look at."
+     }
+    ],
+    "steps": [
+     {
+      "phase": "learn",
+      "kind": "self_task",
+      "title": "Rehearse your opening, your stories and your close",
+      "addresses": [
+       "fit_interview",
+       "quantitative_skills"
+      ],
+      "target": null,
+      "why": "Say your first-minute opening, your three best stories and a case close out loud, until each takes the time it should."
+     },
+     {
+      "phase": "practice",
+      "kind": "case_interview",
+      "title": "Take a Mada AI case interview",
+      "addresses": [],
+      "target": "case_interview",
+      "why": "A scored interview shows how you actually perform and sets a real baseline."
+     },
+     {
+      "phase": "practice",
+      "kind": "self_task",
+      "title": "Find a practice partner for live cases",
+      "addresses": [
+       "quantitative_skills"
+      ],
+      "target": null,
+      "why": "A friend, a fellow candidate or a former consultant can play the interviewer for free. Feedback from a person shows what an AI interview cannot."
+     },
+     {
+      "phase": "practice",
+      "kind": "self_task",
+      "title": "Write and rehearse five stories out loud",
+      "addresses": [
+       "fit_interview"
+      ],
+      "target": null,
+      "why": "Cover leadership, teamwork, conflict, failure and impact, each with context, your action, the result and what you learned. Mada AI fit interviews are not open yet, so your fit score stays self-reported until they are."
+     },
+     {
+      "phase": "feedback",
+      "kind": "self_task",
+      "title": "Read your interview report and pick one thing to change",
+      "addresses": [
+       "fit_interview",
+       "quantitative_skills"
+      ],
+      "target": null,
+      "why": "Your report names the gaps in each skill. Fix one at a time, then practise again."
+     },
+     {
+      "phase": "improve",
+      "kind": "self_task",
+      "title": "Repeat: lesson, practice case, report",
+      "addresses": [
+       "fit_interview",
+       "quantitative_skills"
+      ],
+      "target": null,
+      "why": "Improvement comes from the loop, not from any single step."
+     },
+     {
+      "phase": "reassess",
+      "kind": "reassess",
+      "title": "Retake the assessment",
+      "addresses": [],
+      "target": "assessment",
+      "why": "Your questionnaire answers are self-reported; your interview scores are what show real change."
+     }
+    ],
+    "coaching": {
+     "level": "optional",
+     "reason": "You can make good progress with Mada Academy and AI practice alone. Coaching is available if you want a person's feedback."
+    },
+    "reassessAfter": "after your next one or two practice interviews",
+    "notes": [
+     "With your interview this week, new lessons are not in the plan. Use the time to rehearse what you already know.",
+     "Fit interviews with Mada AI are not open yet, so fit readiness is based on your answers only.",
+     "Your interview date is close for your current level, so the plan is shortened to your top priorities. Practise out loud every day. A coach is worth considering if you want feedback from a person.",
+     "You are at the start. The quickest progress comes from doing cases out loud, so aim for your first five, and have someone give you feedback on each.",
+     "Lessons you have finished are shown on your dashboard as activity. They do not change your readiness scores; interviews do."
+    ],
+    "locked": false
+   },
+   "diagnostic": {
+    "interviews": 0,
+    "case": {
+     "available": true,
+     "suggestedTypes": [
+      {
+       "id": "market-sizing",
+       "label": "Market sizing"
+      },
+      {
+       "id": "investment",
+       "label": "Investment decision"
+      }
+     ],
+     "why": "A scored interview shows how you actually perform. It replaces guesses with evidence and updates your scores."
+    },
+    "fit": {
+     "available": false,
+     "note": "Mada AI fit interviews are not open yet. Your fit score is based on your answers only until they are."
+    }
+   }
+  },
+  "progress": {
+   "attempts": [
+    {
+     "id": "a48c20b9-6f57-40a5-be0c-806a7e480edd",
+     "completedAt": "2026-12-01T00:00:00Z",
+     "application": null,
+     "interview": null,
+     "self": {
+      "app_materials": 64,
+      "app_network": 64,
+      "problem_solving": 75,
+      "quantitative_skills": 36,
+      "business_acumen": 50,
+      "impact_execution": 100,
+      "communication": 17,
+      "fit_interview": 54
+     }
+    }
+   ],
+   "bankChanged": false,
+   "selfReported": {
+    "competencies": [
+     {
+      "id": "app_materials",
+      "label": "CV and application materials",
+      "first": 64,
+      "latest": 64,
+      "change": 0
+     },
+     {
+      "id": "app_network",
+      "label": "Networking and firm knowledge",
+      "first": 64,
+      "latest": 64,
+      "change": 0
+     },
+     {
+      "id": "problem_solving",
+      "label": "Structuring and problem solving",
+      "first": 75,
+      "latest": 75,
+      "change": 0
+     },
+     {
+      "id": "quantitative_skills",
+      "label": "Quantitative skills",
+      "first": 36,
+      "latest": 36,
+      "change": 0
+     },
+     {
+      "id": "business_acumen",
+      "label": "Business judgment",
+      "first": 50,
+      "latest": 50,
+      "change": 0
+     },
+     {
+      "id": "impact_execution",
+      "label": "Synthesis and recommendation",
+      "first": 100,
+      "latest": 100,
+      "change": 0
+     },
+     {
+      "id": "communication",
+      "label": "Communication under challenge",
+      "first": 17,
+      "latest": 17,
+      "change": 0
+     },
+     {
+      "id": "fit_interview",
+      "label": "Fit and behavioral interviews",
+      "first": 54,
+      "latest": 54,
+      "change": 0
+     }
+    ]
+   },
+   "demonstrated": {
+    "interviews": [],
+    "first": null,
+    "latest": null,
+    "change": null
+   },
+   "selfChange": null,
+   "activity": {
+    "lessonsCompleted": 1,
+    "interviews": 0
+   },
+   "message": "Complete a Mada AI interview to see how your real performance compares with your answers."
+  }
+ }
+}
