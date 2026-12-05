@@ -9,18 +9,10 @@ STAGES = [
         'bullets': ['Target firms and roles', 'CV and LinkedIn', 'Your story'],
         'icon': 'search',
         'services': [
-            {'key': 'career-strategy', 'outcome': 'A clear target list of firms, offices and level, with a realistic timeline.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Candidates who have not yet decided which firms, offices or level to target.', 'name': 'Career Strategy',
-             'desc': 'Decide where to aim before you apply: the firms, roles, offices and level that fit your profile, and a realistic timeline to get there.',
-             'includes': ['60-minute 1:1 session', 'Target list across firm tiers', 'Office and entry-level choice', 'Written next steps'],
+            {'key': 'career-strategy', 'outcome': 'A target list of firms, offices and level you can act on, and application materials that read like consulting.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Candidates deciding where to apply, or whose CV does not yet read like consulting.', 'name': 'Career &amp; Positioning Strategy',
+             'desc': 'Build the strategy before you apply: where to aim, at what level, and how your experience should read. Your CV, cover letter and LinkedIn are reviewed live in the session.',
+             'includes': ['60-minute 1:1 session', 'Target firms, offices and entry level', 'Live CV review', 'Cover letter and LinkedIn guidance', 'Written next steps'],
              'expert': '$100', 'ai': '$60'},
-            {'key': 'cv-linkedin', 'outcome': 'A CV and LinkedIn profile that read like consulting, reviewed again once revised.', 'format': '1 &times; 60-min live session + 1 review', 'best': 'Candidates with a target list whose CV and LinkedIn do not yet read like consulting.', 'name': 'CV &amp; LinkedIn Review',
-             'desc': 'Rework your CV and LinkedIn with a coach so your experience reads as evidence a consulting screener is looking for.',
-             'includes': ['60-minute live session', 'Annotated feedback on your CV and LinkedIn', 'One review of the revised versions'],
-             'expert': '$100', 'ai': '$60'},
-            {'key': 'cv-review', 'outcome': 'Expert feedback on your CV within 48 hours: an annotated CV, a scorecard and five priority fixes.', 'format': 'Recorded video review &middot; no meeting', 'best': 'Candidates who want expert feedback on their CV quickly, without scheduling a call.', 'name': 'CV Review <span class="muted">(No Meeting)</span>',
-             'desc': 'Upload your CV and target role. A coach records a 10&ndash;15 minute video walkthrough and sends it back with an annotated CV, a scorecard and five priority fixes.',
-             'includes': ['Delivered within 48 hours', 'Nothing to schedule'],
-             'expert': '$50', 'ai': '$30', 'more': 'cv-review'},
         ],
     },
     {
@@ -41,15 +33,11 @@ STAGES = [
         'bullets': ['Case and fit mocks', 'Offer evaluation', 'Negotiation'],
         'icon': 'check',
         'services': [
-            {'key': 'mock', 'outcome': 'Specific feedback on case and fit from someone who has interviewed for real, so you know what to fix before the real thing.', 'format': '1 &times; 60-min mock + feedback', 'best': 'Candidates with a first-round or final-round interview coming up.', 'name': 'Mock Interview + Feedback',
-             'desc': 'A realistic case and fit interview, run the way your target firm runs it, by someone who has interviewed for real. Then detailed, specific feedback.',
-             'includes': ['60-minute mock interview', 'Detailed feedback on case and fit', 'Your priorities before the real thing'],
+            {'key': 'mock', 'outcome': 'Interviews that feel like the real thing, feedback you can act on, and a plan for the offer when it comes.', 'format': '1 &times; 60-min session &middot; or a four-session package', 'best': 'Candidates with interviews coming up, or holding an offer they want to check before accepting.', 'name': 'Interview &amp; Offer Preparation',
+             'desc': 'Case and fit mocks run the way your target firm runs them, by someone who has interviewed candidates for real. Tell us at booking what you want: interview practice, written or presentation cases, or help reading and negotiating an offer.',
+             'includes': ['60-minute session, case or fit', 'Detailed feedback and your priorities', 'Written and presentation cases where relevant', 'Offer and level review, package benchmarking', 'Negotiation plan and rehearsal', 'Check-ins between sessions on the package'],
              'expert': '$200', 'ai': '$100',
-             'package': ('mock-4', '4-mock package', '$600')},
-            {'key': 'offer', 'outcome': 'Confidence in your level and package, and a plan to negotiate the right things.', 'format': '1:1 session', 'best': 'Candidates holding an offer, or about to, who want to check level and package before accepting.', 'name': 'Offer Evaluation &amp; Negotiation',
-             'desc': 'Understand what you have actually been offered, from level to package to Gulf allowances and gratuity, then ask for the right things.',
-             'includes': ['Offer and level review', 'Package benchmarking', 'Negotiation plan and rehearsal'],
-             'expert': '$100', 'ai': '$60'},
+             'package': ['mock-4', '4-session package', '$600']},
         ],
     },
     {
@@ -58,11 +46,11 @@ STAGES = [
         'bullets': ['Onboarding', 'Performance and reviews', 'Promotion'],
         'icon': 'chart',
         'services': [
-            {'key': 'membership', 'outcome': 'Navigate consulting, perform better, and progress in your career.', 'format': '1 &times; 60-min session per month', 'best': 'Consultants who want ongoing guidance to succeed and grow within consulting.', 'name': 'Consulting Career Mentorship',
+            {'key': 'membership', 'outcome': 'Navigate consulting, perform better, and progress in your career.', 'format': '60-min session &middot; monthly, cancel any time', 'best': 'Consultants who want ongoing guidance to succeed and grow within consulting.', 'name': 'Career Mentorship',
              'desc': 'Get an independent perspective on staffing opportunities, project challenges, performance reviews, feedback, promotions, and longer-term career decisions.',
              'includes': ['One 60-minute mentor session each month', 'Staffing and project check-ins', 'Performance review preparation', 'Promotion guidance'],
-             'expert': '$50<small>/month</small>', 'ai': None, 'cta': 'Enroll now'},
-            {'key': 'progress-session', 'outcome': 'Plan your next career move beyond consulting.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Consultants considering leaving consulting or evaluating their next career move.', 'name': 'Exit Consulting Session',
+             'expert': '$50', 'ai': None, 'cta': 'Book a mentorship session'},
+            {'key': 'progress-session', 'outcome': 'Plan your next career move beyond consulting.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Consultants considering leaving consulting or evaluating their next career move.', 'name': 'Consulting Exit Strategy',
              'desc': 'Explore exit opportunities, identify transferable skills, position your experience, and prepare for a transition into industry, corporate strategy, or other roles.',
              'includes': ['60-minute 1:1 career transition session'],
              'expert': '$100', 'ai': None},
@@ -71,10 +59,13 @@ STAGES = [
 ]
 
 FULL_JOURNEY = {
-    'key': 'full-journey', 'outcome': 'One coherent campaign, from target list to negotiated offer, with the same coach throughout.', 'expert': '$750', 'ai': '$450', 'saving': 'Save 25% vs booking separately',
+    'key': 'full-journey', 'outcome': 'One coherent campaign, from target list to negotiated offer, with the same coach throughout.', 'expert': '$800', 'ai': '$450', 'saving': 'Save 25% vs booking separately',
     'best': 'Candidates starting from scratch who want the whole process handled as one engagement.',
-    'includes': ['Career strategy session', 'CV &amp; LinkedIn review', 'Application &amp; networking session',
-                 'Four mock interviews with feedback', 'Offer negotiation session', 'Email check-ins between stages'],
+    'includes': ['Career &amp; Positioning Strategy session, CV and LinkedIn included',
+                 'Application &amp; Networking Strategy session',
+                 'Four interview preparation sessions with feedback',
+                 'Offer review and a negotiation rehearsal',
+                 'Email check-ins between stages', 'One career mentorship session after you start'],
 }
 
 # ---------------------------------------------------------------- AI

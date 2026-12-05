@@ -2073,3 +2073,81 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
   .cy-centre{grid-area:auto;order:9}
   .cy-panel{min-height:0}
 }
+
+/* ---------------------------------------------------------------- Mada Experts: compact service cards */
+.fj-buy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;align-self:center;padding:22px 24px;border-radius:18px;background:var(--mist)}
+.fj-k{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--stone)}
+.fj-amt{margin:4px 0 0;font-family:var(--display);font-weight:700;font-size:44px;line-height:1;color:var(--navy)}
+.fj-save{margin:2px 0 14px;font-size:14px;color:var(--cobalt);font-weight:600}
+.fj-note{margin:14px 0 0;font-size:13.5px;color:var(--stone)}
+
+.svc-card{display:block;border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden;box-shadow:none}
+.svc-main{padding:24px 26px 20px}
+.svc-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 18px}
+.svc-head h3{margin:0;font-size:23px;line-height:1.2}
+.svc-fmt{font-size:13.5px;font-weight:600;color:var(--cobalt)}
+.svc-grid{display:grid;gap:18px;margin-top:20px}
+.svc-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.svc-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.svc-grid .svc-card{display:flex;flex-direction:column;margin-top:0}
+.svc-grid .svc-main{flex:1}
+.svc-stage{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--stone)}
+.svc-stage-n{display:grid;place-items:center;width:22px;height:22px;border-radius:999px;background:var(--mist);font-size:11px;color:var(--cobalt);letter-spacing:0}
+.svc-card.rise .svc-stage{color:var(--on-navy-eyebrow)}
+.svc-card.rise .svc-stage-n{background:var(--navy-2);color:var(--dawn)}
+.svc-card .svc-fmt{display:block;margin:4px 0 0}
+@media (max-width:1040px){.svc-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.svc-grid.three,.svc-grid.two{grid-template-columns:1fr}}
+.svc-main{padding:20px 24px 16px}
+.svc-more{margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px}
+.svc-more summary{list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--cobalt)}
+.svc-more summary::-webkit-details-marker{display:none}
+.svc-more summary::after{content:" +";font-weight:700}
+.svc-more[open] summary::after{content:" \2212"}
+.svc-more .desc{margin:10px 0 0}
+.svc-card .outcome{margin:10px 0 0}
+.svc-card .checks.cols{margin:12px 0 0}
+.svc-card.rise .svc-more{border-top-color:rgba(255,255,255,.2)}
+.svc-card.rise .svc-more summary{color:var(--dawn)}
+.svc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 26px;border-top:1px solid var(--line);background:var(--mist)}
+.svc-amt{font-family:var(--display);font-weight:700;font-size:28px;line-height:1;color:var(--navy)}
+.svc-pkg{font-size:14px;color:var(--stone)}
+.svc-pkg b{color:var(--navy)}
+.svc-btns{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
+.svc-card.rise .svc-main{background:var(--navy);color:#fff}
+.svc-card.rise .svc-main h3{color:#fff}
+.svc-card.rise .outcome,.svc-card.rise .desc,.svc-card.rise .svc-best,.svc-card.rise .svc-main li{color:var(--on-navy)}
+.svc-card.rise .svc-fmt{color:var(--on-navy-eyebrow)}
+.svc-card.rise .svc-main .checks li::before{border-color:var(--dawn)}
+@media (max-width:620px){
+  .svc-main{padding:20px}
+  .svc-foot{padding:14px 20px}
+  .svc-btns{margin-left:0;width:100%}
+  .svc-btns .btn{flex:1 1 auto;justify-content:center}
+}
+
+/* ---------------------------------------------------------------- Report: what to study next */
+.rp-study{margin-top:24px}
+.rp-study-i{margin:10px 0 0;font-size:15px;color:var(--stone)}
+.rp-study-s{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.rp-study-s:first-of-type{border-top:0;padding-top:6px}
+.rp-study-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+.rp-study-h strong{font-family:var(--display);font-size:18px;color:var(--navy)}
+.rp-study-sc{font-size:13px;font-weight:600;color:#B5461F}
+.rp-study-l{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.rp-study-l li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 14px;border-radius:12px;background:var(--mist)}
+.rp-study-l a{font-weight:600;color:var(--cobalt);text-decoration:none}
+.rp-study-l a:hover{text-decoration:underline}
+.rp-study-m{font-size:13px;color:var(--stone)}
+.rp-study-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media (max-width:560px){.rp-study-b .btn{flex:1 1 auto;justify-content:center}}
+
+/* ---------------------------------------------------------------- My Mada: coaching group */
+.mm-coach{padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.mm-coach p{margin:0;font-size:15px;line-height:1.55;color:var(--stone)}
+.mm-coach-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media (max-width:560px){.mm-coach-b .btn{flex:1 1 auto;justify-content:center}}
+
+/* Stage anchors on the Experts page. The journey cards and the footer link to /expert/#position and the rest; the
+   anchor sits at the top of that stage's first card and takes the sticky header into account. */
+.svc-anchor{display:block;position:relative;top:-96px;width:0;height:0;overflow:hidden}

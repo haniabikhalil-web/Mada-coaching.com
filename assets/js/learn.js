@@ -135,7 +135,31 @@
       dash = r.json; moduleCache = {};
       if (!dash.level) return levelPicker(false);
       home();
+      deepLink();
     });
+  }
+
+  // A report recommends a lesson or a video, and links straight to it: ?lesson=cm-margins, ?video=wv-17.
+  // Used once, then taken out of the address bar so a refresh or a back button does not reopen it.
+  function deepLink() {
+    var q = new URLSearchParams(location.search);
+    var lesson = q.get('lesson'), video = q.get('video');
+    if (!lesson && !video) return;
+    q.delete('lesson'); q.delete('video');
+    var rest = q.toString();
+    try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '')); } catch (e) {}
+    // The server decides whether the lesson can be opened; a key that is not in the dashboard is still worth trying, because
+    // the catalogue may have moved on since this page was last loaded.
+    if (lesson && /^[a-z0-9-]{2,40}$/.test(lesson)) return openModule(lesson);
+    if (video) {
+      var vs = (dash.watch && dash.watch.videos) || [];
+      for (var i = 0; i < vs.length; i++) {
+        if (vs[i].id === video && vs[i].status === 'available') return openVideo(vs[i], null, vs[i].parts ? 1 : undefined);
+        if (vs[i].parts) {
+          for (var j = 0; j < vs[i].parts.length; j++) if (vs[i].parts[j].id === video) return openVideo(vs[i], null, j + 1);
+        }
+      }
+    }
   }
 
   // ---------------------------------------------------------------- level
@@ -423,7 +447,8 @@
     var vids = videosFor(key);
     var v = vids.filter(function (x) { return !videoDone(x); })[0] || vids[0];
     if (v) cards.push(stepCard('play', 'See it in action', v.title + (v.locked ? ' (included with Mada Academy)' : ''), v.locked ? 'See Mada Academy' : 'Watch the video', function (b) { openWatch(v, b); }));
-    var struggling = infoFor(key).attempted && !infoFor(key).completed;
+    var inf = infoFor(key) || {};
+    var struggling = inf.attempted && !inf.completed;
     cards.push(stepCard('chat', 'Put your knowledge to the test', struggling ? 'Stuck on an exercise? Work through the idea with Nour, one step at a time.' : 'Apply this lesson to a business problem and get coached on your thinking.', 'Practise with Nour', openChat));
     var next = place && place.next ? infoFor(place.next) : null;
     if (next) cards.push(stepCard('arrow', 'Keep learning', next.title + (next.locked ? ' (included with Mada Academy)' : ''), next.locked ? 'See Mada Academy' : 'Next lesson', function () { if (next.locked) seeAcademy(); else openModule(next.key); }));

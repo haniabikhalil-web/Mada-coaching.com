@@ -204,7 +204,6 @@ def footer(ctx):
           <li><a href="{u('expert#land')}">Land</a></li>
           <li><a href="{u('expert#progress')}">Progress</a></li>
           <li><a href="{u('expert#full-journey')}">The Full Journey</a></li>
-          <li><a href="{u('cv-review')}">CV Review</a></li>
         </ul>
       </div>
       <div>
@@ -238,7 +237,11 @@ def footer(ctx):
 </footer>'''
 
 
-def page(path, title, description, body, ctx=None, og_title=None, noindex=False, extra_js=()):
+TRACK_PAGE = {'ai': 'ai_landing'}
+
+
+def page(path, title, description, body, ctx=None, og_title=None, noindex=False, extra_js=(), ld=''):
+    track_page = TRACK_PAGE.get(path, path.strip('/').replace('/', '_') or 'home')
     ctx = ctx or Ctx(path)
     canonical = f'https://{C.DOMAIN}/' + (f'{path}/' if path else '')
     full_title = title if path == '' else f'{title} | Mada Coaching'
@@ -278,14 +281,16 @@ def page(path, title, description, body, ctx=None, og_title=None, noindex=False,
 <link rel="preload" href="{ctx.asset('fonts/instrument-sans.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{ctx.asset('css/site.css')}?v={C.VERSION}">
 <script>document.documentElement.classList.add('js')</script>
+{ld}
 </head>
-<body>
+<body data-track-page="{track_page}">
 {header(ctx)}
 <main id="main">
 {body}
 </main>
 {footer(ctx)}
 <script src="{ctx.asset('js/site.js')}?v={C.VERSION}" defer></script>
+<script src="{ctx.asset('js/track.js')}?v={C.VERSION}" defer></script>
 {''.join(f'<script src="{ctx.asset(j)}?v={C.VERSION}" defer></script>' + chr(10) for j in extra_js)}</body>
 </html>
 '''
