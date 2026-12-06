@@ -260,7 +260,7 @@ TESTIMONIALS = [
     ('My session with Karim was one of the most valuable learning experiences of my life.',
      'Vincenzo', 'Consulting candidate &middot; Italy', ['Karim']),
     ('I took the six-session package with four different coaches. The diversity of perspectives was invaluable, and I now feel confident applying to consulting firms everywhere.',
-     'Mohamad', 'Consulting candidate &middot; Turkey', ['Hani', 'Ana', 'Karim']),
+     'Mohamad', 'Consulting candidate &middot; Turkey', ['Hani', 'Ana', 'Karim', 'Kareem']),
 ]
 
 SEGMENTS = [
