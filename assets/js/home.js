@@ -22,6 +22,7 @@
     };
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () {
+        ring.classList.add('is-touched');
         show(t.getAttribute('data-stage'));
         if (window.MadaTrack) window.MadaTrack('cycle_stage', { value_label: t.getAttribute('data-stage') });
       });
@@ -33,6 +34,7 @@
         else if (k === 'End') n = tabs.length - 1;
         if (n === null) return;
         e.preventDefault();
+        ring.classList.add('is-touched');
         show(tabs[n].getAttribute('data-stage'), true);
         if (window.MadaTrack) window.MadaTrack('cycle_stage', { value_label: tabs[n].getAttribute('data-stage') });
       });
