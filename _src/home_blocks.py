@@ -45,7 +45,7 @@ def pillars(u, icon, arrow):
   <div class="hp-card-top">{icon(ic)}<div><h3>{name}</h3><p class="hp-verb">{verb}</p></div></div>
   <p class="hp-lead">{lead}</p>
   <ul class="hp-list">{''.join(f'<li>{b}</li>' for b in bullets)}</ul>
-  <a class="btn btn-ghost btn-sm hp-cta" href="{u(page)}">{cta} {arrow}</a>
+  <a class="btn btn-primary hp-cta" href="{u(page)}">{cta} {arrow}</a>
 </article>''' for page, ic, name, verb, lead, bullets, cta in cards)
     return f'''<section id="pillars"><div class="wrap">
   <div class="section-head reveal"><p class="eyebrow">Three ways Mada supports you</p><h2 class="h2-lines"><span>Everything you need.</span><span>One connected platform.</span></h2>
