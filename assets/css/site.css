@@ -2344,3 +2344,6 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
   .cy-ring .cy-node .cy-go{margin-left:auto;white-space:nowrap}
   .cy-ring .cy-node .cy-p{display:none}
 }
+
+/* homepage pillar buttons: solid blue, same size, centred */
+.hp-card .hp-cta{align-self:stretch;justify-self:stretch;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:48px;padding:12px 20px;font-size:15px}

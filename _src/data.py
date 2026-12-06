@@ -249,7 +249,7 @@ COACHES.sort(key=lambda c: -int(c['count'].rstrip('+')))
 
 # ---------------------------------------------------------------- proof
 TESTIMONIALS = [
-    ('Preparing with Hani was one of the best learning experiences I&rsquo;ve ever had. His knowledge of recruiting, case interviews and the consulting industry as a whole is exceptional, and he pairs it with a very pragmatic approach that cuts straight to what matters. No time wasted. What truly set him apart, though, is how much he cares. It never felt transactional. He understands that coaching is an investment, and he goes above and beyond to make sure you get the most out of it, tailoring everything to your actual needs. He genuinely wants you to succeed, and that made all the difference. I couldn&rsquo;t have felt more supported throughout the process, and I can&rsquo;t recommend him highly enough. He also connected me with other coaches to give me diversity in my preparation which was so much appreciated',
+    ('Preparing with Hani was an exceptional learning experience. His consulting expertise, pragmatic approach and genuinely personalized coaching made all the difference. He truly cares about your success and goes above and beyond, even connecting me with other coaches to diversify my preparation. I couldn&rsquo;t recommend him more highly.',
      'Rafael', 'Consulting candidate &middot; Venezuela', ['Hani', 'Kareem', 'Ana']),
     ('The sessions gave me a much clearer understanding of what interviewers were actually looking for. I left each session knowing exactly what to improve and how to work on it.',
      'Abdulaziz', 'Consulting candidate &middot; Saudi Arabia', ['Samer', 'Kareem']),
@@ -257,6 +257,10 @@ TESTIMONIALS = [
      'Joseph', 'Consulting candidate &middot; Lebanon', ['Alberto', 'Najib']),
     ('The sessions felt very close to the real interview experience. The feedback was specific, challenging, and exactly what I needed to improve quickly.',
      'Rebecca', 'Consulting candidate &middot; UK', ['Hani', 'Nicolas', 'Nabil']),
+    ('My session with Karim was one of the most valuable learning experiences of my life.',
+     'Vincenzo', 'Consulting candidate &middot; Italy', ['Karim']),
+    ('I took the six-session package with four different coaches. The diversity of perspectives was invaluable, and I now feel confident applying to consulting firms everywhere.',
+     'Mohamad', 'Consulting candidate &middot; Turkey', ['Hani', 'Ana', 'Karim']),
 ]
 
 SEGMENTS = [
