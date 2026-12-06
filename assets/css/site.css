@@ -2347,3 +2347,22 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 
 /* homepage pillar buttons: solid blue, same size, centred */
 .hp-card .hp-cta{align-self:stretch;justify-self:stretch;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:48px;padding:12px 20px;font-size:15px}
+
+/* Read & Learn visual: a real lesson preview */
+.rl{gap:10px;align-content:center}
+.rl-head{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--stone)}
+.rl-mod{color:var(--cobalt)}
+.rl-prog{flex:1;height:6px;border-radius:99px;background:#fff;overflow:hidden}
+.rl-prog i{display:block;width:60%;height:100%;border-radius:99px;background:var(--cobalt)}
+.rl-pct{letter-spacing:0;text-transform:none;font-weight:600}
+.rl-tree{display:grid;justify-items:center;gap:8px;padding:12px 8px;background:#fff;border-radius:12px;position:relative}
+.rl-n{display:inline-flex;flex-direction:column;align-items:center;padding:6px 14px;border-radius:10px;border:1.5px solid #C9D1F2;background:var(--mist);font-size:13px;font-weight:700;color:var(--navy);line-height:1.2}
+.rl-n small{font-size:11.5px;font-weight:600;color:var(--stone)}
+.rl-root{background:var(--navy);border-color:var(--navy);color:#fff}
+.rl-kids{display:flex;gap:14px;position:relative}
+.rl-kids::before{content:"";position:absolute;left:50%;top:-9px;width:1.5px;height:9px;background:#C9D1F2}
+.rl-hot{border-color:var(--cobalt);background:#EEF1FF}
+.rl-ex{margin:0;font-size:13px;line-height:1.4;color:var(--ink)}
+.rl-ex b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--cobalt);margin-bottom:2px}
+.rl .rl-fb{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rl .rl-fb b{font-size:12px;color:#14723f;background:#E4F5EA;border-radius:99px;padding:2px 9px;white-space:nowrap}

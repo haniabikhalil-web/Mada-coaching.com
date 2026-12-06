@@ -800,7 +800,14 @@ def academy():
 </div></section>'''
 
     # ---- 3. Three ways to learn
-    rd = ('<div class="ai-vis lp-read"><p class="lp-lesson">Approaching a Case</p><ul><li class="done">Read the lesson</li><li class="done">Try the exercise</li><li>Get specific AI feedback</li></ul></div>')
+    rd = ('<div class="ai-vis lp-read rl" aria-label="Sample lesson">'
+          '<div class="rl-head"><span class="rl-mod">Module 3</span><span class="rl-prog" aria-hidden="true"><i></i></span><span class="rl-pct">3 of 5</span></div>'
+          '<p class="lp-lesson">Approaching a Case</p>'
+          '<div class="rl-tree" aria-hidden="true"><span class="rl-n rl-root">Profit</span>'
+          '<span class="rl-kids"><span class="rl-n">Revenue<small>$4.2M</small></span><span class="rl-n rl-hot">Costs<small>$3.6M</small></span></span></div>'
+          '<p class="rl-ex"><b>Worked example</b> Revenue held, profit fell. Where did the $0.6M go?</p>'
+          '<ul><li class="done">Read the lesson</li><li class="done">Try the exercise</li>'
+          '<li class="rl-fb"><span>Get specific AI feedback</span><b>Marked 8/10</b></li></ul></div>')
     nw = ''.join(f'<i style="--d:{i * 0.1:.1f}s"></i>' for i in range(9))
     tk = (f'<div class="ai-vis lp-talk" aria-label="Sample conversation with Nour">'
           '<p class="b1 you">Can we work through my structure together?</p>'
