@@ -94,6 +94,23 @@ def testimonial_cards():
     return ''.join(f'<div class="quote-col">{"".join(c)}</div>' for c in cols if c)
 
 
+def feedback_cards():
+    """Candidate feedback in the same card as the Mada AI candidate experiences: initial, name, where from, what they said, who coached them.
+    Where every piece of feedback shares the same role ("Consulting candidate"), the card shows only the country and the section says the role once.
+    A long piece of feedback takes the full row so one tall card does not stretch its neighbours into empty space."""
+    roles = {loc.split(' &middot; ')[0] for _q, _n, loc, _c in TESTIMONIALS}
+    shared = len(roles) == 1
+    out = []
+    for q, n, loc, coaches in TESTIMONIALS:
+        tag = loc.split(' &middot; ', 1)[1] if shared and ' &middot; ' in loc else loc
+        wide = ' fb-wide' if len(plain(q)) > 420 else ''
+        by = (f'<div class="fb-by"><span>Coached by</span><ul class="lp-chips">{"".join(f"<li>{c}</li>" for c in coaches)}</ul></div>'
+              if coaches else '')
+        out.append(f'''<figure class="lp-person fb{wide} reveal"><div class="lp-person-top"><span class="lp-av" aria-hidden="true">{n[0]}</span><div><h3>{n}</h3><span class="tag">{tag}</span></div></div>
+<blockquote><p>{q}</p></blockquote>{by}</figure>''')
+    return ''.join(out)
+
+
 def segments_block():
     out = []
     for name, phase, line, need in SEGMENTS:
@@ -179,9 +196,10 @@ def home():
     <div class="grid g3">{coach_cards(ctx, HOME_COACHES)}{more_coaches_card(ctx, len(COACHES) - len(HOME_COACHES))}</div>
 </div></section>'''
 
-    stories = f'''<section class="bg-mist"><div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">In their words</p><h2>Real people. Real progress.</h2></div>
-    <div class="grid g3">{testimonial_cards()}</div>
+    stories = f'''<section><div class="wrap">
+    <div class="section-head reveal"><p class="eyebrow">In their words</p><h2>Real people. Real progress.</h2>
+      <p class="lede">Feedback from consulting candidates, and the coaches who worked with them.</p></div>
+    <div class="lp-persons fb-grid">{feedback_cards()}</div>
 </div></section>'''
 
     journey = f'''<section><div class="wrap">
@@ -331,6 +349,30 @@ def svc_row(ctx, svc, rise=False, stage=None, stage_anchor=False):
 </div>'''
 
 
+def svc_card(ctx, svc, rise=False, stage=None, stage_anchor=False):
+    """One coaching service as a fixed-width card in the scrolling row. Every card uses the same six rows, so the stage tag,
+    title, outcome, list, best-for box and price line up across the whole row whatever the card says."""
+    label = svc['name'].split(' <span')[0].replace('&amp;', '&')
+    plain_name = re.sub(r'<[^>]+>', '', label).strip()
+    cta = svc.get('cta', 'Book')
+    inc = ''.join(f'<li>{x}</li>' for x in svc.get('includes', []))
+    btns = book_btn(svc['key'], plain_name, cta, 'btn-primary')
+    pkg = ''
+    if svc.get('package'):
+        k, pname, pprice = svc['package']
+        pkg = book_btn(k, pname, f'{pname} &middot; {pprice}', 'btn-ghost', 'book_package')
+    jump = f'<span class="svc-anchor" id="{stage["id"]}" aria-hidden="true"></span>' if stage_anchor else ''
+    r = ' rise' if rise else ''
+    return f'''<article class="sv-card{r}" id="{svc['key']}" data-stage="{stage['id']}">{jump}
+  <p class="sv-stage"><span>{stage['num']}</span>{stage['name']}</p>
+  <div class="sv-title"><h3>{svc['name']}</h3><p class="sv-fmt">{svc['format']}</p></div>
+  <p class="sv-outcome">{svc['outcome']}</p>
+  <ul class="sv-list">{inc}</ul>
+  <p class="sv-best"><b>Best for</b>{svc['best']}</p>
+  <div class="sv-foot"><div class="sv-price"><b>{svc['expert']}</b></div><div class="sv-btns">{btns}{pkg}</div></div>
+</article>'''
+
+
 def plain(markup):
     """The visible words of a snippet of page HTML: no tags, no entities, single-spaced."""
     txt = re.sub(r'<[^>]+>', ' ', markup)
@@ -355,13 +397,22 @@ def expert_offers():
 def services():
     ctx = Ctx('expert')
     u = ctx.url
-    get_in, rise_on = [], []
-    for s in STAGES:
-        for i, x in enumerate(s['services']):
-            row = svc_row(ctx, x, s['phase'] == 'rise', s, stage_anchor=(i == 0))
-            (rise_on if s['phase'] == 'rise' else get_in).append(row)
-    groups = [f'<div class="svc-grid three">{"".join(get_in)}</div>',
-              f'<div class="svc-grid two">{"".join(rise_on)}</div>']
+    cards = []
+    for st in STAGES:
+        for i, x in enumerate(st['services']):
+            cards.append(svc_card(ctx, x, st['phase'] == 'rise', st, stage_anchor=(i == 0)))
+    tabs = ''.join(f'<button type="button" class="sv-tab{" is-on" if i == 0 else ""}" data-stage="{st["id"]}" aria-pressed="{"true" if i == 0 else "false"}"><span class="sv-tab-n">{st["num"]}</span>{st["name"]}</button>'
+                   for i, st in enumerate(STAGES))
+    chev_l = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    chev_r = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    carousel = f'''<div class="sv" data-sv>
+    <div class="sv-bar">
+      <div class="sv-tabs" role="group" aria-label="Jump to a step">{tabs}</div>
+      <div class="sv-arrows"><button type="button" class="sv-arrow" data-dir="-1" aria-label="Previous service">{chev_l}</button><button type="button" class="sv-arrow" data-dir="1" aria-label="Next service">{chev_r}</button></div>
+    </div>
+    <div class="sv-track" tabindex="0" role="region" aria-label="Coaching services, scroll sideways">{"".join(cards)}</div>
+    <p class="sv-hint">Swipe or use the arrows. Each step has its own coaching.</p>
+  </div>'''
     fj = FULL_JOURNEY
     fj_inc = ''.join(f'<li>{x}</li>' for x in fj['includes'])
     body = f'''
@@ -402,7 +453,7 @@ def services():
 
 <section id="coaching" style="padding-top:8px">
   <div class="wrap">
-    {''.join(groups)}
+    {carousel}
     <p class="muted small">Indicative USD prices. Multi-session packages are used within 6 months of purchase. See <a href="{u('terms')}">terms</a> and <a href="{u('refunds')}">cancellations and refunds</a>.</p>
   </div>
 </section>
@@ -421,7 +472,7 @@ def services():
     page('expert', 'Consulting career coaching, one to one',
          'Coaching from experienced consultants and official interviewers: positioning and CV, applications, '
          'interview and offer prep, and progression once in. From $50.',
-         body, ctx, ld=SEO.experts(expert_offers()))
+         body, ctx, extra_js=('js/services.js',), ld=SEO.experts(expert_offers()))
 
 
 # ---------------------------------------------------------------- Mada AI
@@ -493,11 +544,14 @@ def ai():
         card('doc', 'AI CV Review', 'Improve your CV and resubmit it, with structured feedback each time.',
              notify('AI CV Review'), '<b>$20</b> for 3 CV reviews', True),
         card('mic', 'Fit Interviews', 'Practise your stories, motivation and leadership answers.',
-             off('Try for free') + off(f'Subscribe &middot; ${pass_p}/mo'),
-             f'{notify("Fit Interviews", "Get notified")}', True),
+             notify('Fit Interviews', 'Get notified'),
+             f'Included with the <b>${pass_p}</b>/mo Practice Pass', True),
         card('chat', 'Case Interviews', 'Solve a live, spoken case with an interviewer you choose.',
-             ((btn('Try for free', 'ai/case-practice/start', 'free_interview_card') if free_first else btn('Start a case', 'ai/case-practice/start', 'start_case_card')) +
-              (btn(f'Subscribe &middot; ${pass_p}/mo', 'ai/case-practice/start', 'pass_subscribe', False, '?subscribe=1') if C.AI_PASS_LIVE else '')) if case_live else notify('Case Interviews'),
+             ((btn(f'Subscribe &middot; ${pass_p}/mo', 'ai/case-practice/start', 'pass_subscribe', True, '?subscribe=1') +
+               (btn('Try for free', 'ai/case-practice/start', 'free_interview_card', False) if free_first else btn('Start a case', 'ai/case-practice/start', 'start_case_card', False)))
+              if C.AI_PASS_LIVE else
+              (btn('Try for free', 'ai/case-practice/start', 'free_interview_card') if free_first else btn('Start a case', 'ai/case-practice/start', 'start_case_card')))
+             if case_live else notify('Case Interviews'),
              '', not case_live),
         card('bolt', 'Case Math Mastery', 'Build the speed and accuracy that cases demand.',
              btn(f'Subscribe &middot; ${maths_p}/mo', 'ai/maths', 'maths_subscribe') if drills_live else notify('Case Math Mastery'),
@@ -777,7 +831,7 @@ def academy():
   <ul class="ac-ticks">{''.join(f'<li>{b}</li>' for b in bullets)}</ul>
 </article>''' for ic, title, lead, body_, bullets, vis_ in ways)
     ways_sec = f'''<section class="bg-mist" id="ways"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">How you learn</p><h2>One academy. Three ways to learn.</h2>
+  <div class="section-head reveal"><p class="eyebrow">How you learn</p><h2 class="h2-lines"><span>One Academy.</span><span>Three ways to learn.</span></h2>
     <p class="lede">Everyone learns differently, and most people want more than one way. Read it, watch it, or talk it through.</p></div>
   <div class="ac-ways">{ways_html}</div>
   <p class="lp-foot reveal">They are one curriculum, not three products: a lesson points at the video that shows it, and the video hands you to Nour to practise it.</p>
@@ -829,7 +883,7 @@ def academy():
              ('03', 'target', 'Apply it', 'Work the exercises and the case checkpoints.'),
              ('04', 'refresh', 'Master it', 'Take what you have learned into a Mada AI interview, and come back to what the feedback points at.')]
     journey = f'''<section class="tight"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">The learning journey</p><h2>Learn it. Understand it. Apply it. Master it.</h2></div>
+  <div class="section-head reveal"><p class="eyebrow">The learning journey</p><h2>Every topic follows the same four steps</h2></div>
   <div class="journey">{''.join(f'<div class="step reveal"><div class="step-top">{icon(ic)}<span class="num">{n}</span></div><h3>{t}</h3><p>{d}</p></div>' for n, ic, t, d in steps)}</div>
 </div></section>'''
 
@@ -840,7 +894,7 @@ def academy():
             'Nour, the AI tutor: by voice or in writing',
             'The Mini Case Challenge and your progress across the curriculum']
     pricing = f'''<section class="bg-navy" id="pricing"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">Access</p><h2>One subscription. The whole Academy.</h2></div>
+  <div class="section-head reveal"><p class="eyebrow">Access</p><h2 class="h2-lines"><span>One subscription.</span><span>The whole Academy.</span></h2></div>
   <div class="ac-price reveal">
     <div class="ac-price-main"><b>${price}</b><span>a month</span><p>Cancel any time from My Mada.</p>
       <a class="btn btn-light" href="{u('ai/learn')}" data-lp="subscribe_page">Start learning {arrow}</a></div>

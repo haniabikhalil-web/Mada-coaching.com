@@ -10,24 +10,17 @@ from data import COACHES
 
 
 # ---------------------------------------------------------------- credibility
-def firm_names():
-    """Consulting firms the coach bench has worked at, most represented first. Names describe experience, not partnership."""
-    seen = {}
-    for c in COACHES:
-        for f in c.get('companies', []):
-            seen[f] = seen.get(f, 0) + 1
-    return [f for f, _ in sorted(seen.items(), key=lambda kv: -kv[1])]
+def rounded_down(n, step=10):
+    """The honest "N+" figure: the real count rounded down, so the plus sign is never doing any work."""
+    return f'{n // step * step:,}+'
 
 
 def credibility(icon):
-    firms = firm_names()[:8]
-    chips = ''.join(f'<span>{f}</span>' for f in firms)
-    stats = [(f'{len(COACHES)}', 'coaches'), ('1,000+', 'candidates coached'), ('500+', 'official interviews conducted'),
-             (f'{A.LESSONS + A.VIDEOS}', 'lessons and videos published')]
+    """Four numbers and nothing else. The two counts that come from the catalogue are derived from it, so they cannot drift."""
+    stats = [(f'{len(COACHES)}+', 'coaches'), ('1,000+', 'candidates coached'), ('500+', 'official interviews conducted'),
+             (rounded_down(A.LESSONS + A.VIDEOS), 'lessons and videos')]
     s_html = ''.join(f'<div class="hc-stat"><b>{n}</b><span>{l}</span></div>' for n, l in stats)
     return f'''<section class="tight hc-strip"><div class="wrap">
-  <p class="hc-eyebrow">Experience across leading consulting firms</p>
-  <div class="hc-firms">{chips}</div>
   <div class="hc-stats">{s_html}</div>
 </div></section>'''
 
@@ -55,7 +48,7 @@ def pillars(u, icon, arrow):
   <a class="btn btn-ghost btn-sm hp-cta" href="{u(page)}">{cta} {arrow}</a>
 </article>''' for page, ic, name, verb, lead, bullets, cta in cards)
     return f'''<section id="pillars"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">Three ways Mada supports you</p><h2>Everything you need. One connected platform.</h2>
+  <div class="section-head reveal"><p class="eyebrow">Three ways Mada supports you</p><h2 class="h2-lines"><span>Everything you need.</span><span>One connected platform.</span></h2>
     <p class="lede">Build your knowledge, put it into practice, and get expert guidance whenever you need it.</p></div>
   <div class="hp-cards">{html}</div>
 </div></section>'''
@@ -82,9 +75,18 @@ CYCLE = [
 ]
 
 
+# One arrow, drawn once and turned by CSS, so all four are exactly the same size and weight.
+CY_ARROW = ('<svg viewBox="0 0 56 56" width="56" height="56" focusable="false"><circle cx="28" cy="28" r="27" class="cy-ar-bg"/>'
+            '<path d="M16 28h22m-8-9 9 9-9 9" class="cy-ar-fg"/></svg>')
+CY_CHEV = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+CY_TAP = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.2a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v4.5a5.5 5.5 0 0 1-5.5 5.5h-1.2a5.5 5.5 0 0 1-4.3-2.1L4.2 14a1.5 1.5 0 0 1 2.3-1.9L9 14.5" '
+          'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
 def cycle(u, icon, arrow):
     nodes = ''.join(f'''<button class="cy-node" id="cy-tab-{k}" role="tab" aria-selected="{'true' if i == 0 else 'false'}" aria-controls="cy-panel" data-stage="{k}" tabindex="{0 if i == 0 else -1}">
   <span class="cy-n">{i + 1}</span>{icon(ic)}<span class="cy-t">{t}</span><span class="cy-p">{pillar}</span>
+  <span class="cy-go"><span class="cy-go-off">See this step {CY_CHEV}</span><span class="cy-go-on">Viewing</span></span>
 </button>''' for i, (k, t, pillar, ic, _d, _b, _l) in enumerate(CYCLE))
     panels = ''.join(f'''<div class="cy-body" data-stage="{k}"{'' if i == 0 else ' hidden'}>
   <p class="cy-step">Step {i + 1} of 4 &middot; {pillar}</p>
@@ -93,15 +95,16 @@ def cycle(u, icon, arrow):
   <a class="btn btn-ghost btn-sm" href="{u(link)}">Go to {'Mada Academy' if link == 'academy' else 'Mada AI'} {arrow}</a>
 </div>''' for i, (k, t, pillar, _ic, d, bullets, link) in enumerate(CYCLE))
     return f'''<section class="bg-mist" id="cycle"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">How Mada works</p><h2>Don&rsquo;t just prepare. Keep getting better.</h2>
+  <div class="section-head reveal"><p class="eyebrow">How Mada works</p><h2 class="h2-lines"><span>Don&rsquo;t just prepare.</span><span>Keep getting better.</span></h2>
     <p class="lede">Learning, practice and feedback are joined up, so you find out not only where you need to improve but how.</p></div>
+  <p class="cy-hint reveal">{CY_TAP}<span>Select a step to see what happens there</span></p>
   <div class="cy-wrap reveal">
     <div class="cy-ring" role="tablist" aria-label="The continuous improvement cycle">
       {nodes}
-      <span class="cy-arrow cy-a1" aria-hidden="true">&rarr;</span>
-      <span class="cy-arrow cy-a2" aria-hidden="true">&darr;</span>
-      <span class="cy-arrow cy-a3" aria-hidden="true">&larr;</span>
-      <span class="cy-arrow cy-a4" aria-hidden="true">&uarr;</span>
+      <span class="cy-arrow cy-a1" aria-hidden="true">{CY_ARROW}</span>
+      <span class="cy-arrow cy-a2" aria-hidden="true">{CY_ARROW}</span>
+      <span class="cy-arrow cy-a3" aria-hidden="true">{CY_ARROW}</span>
+      <span class="cy-arrow cy-a4" aria-hidden="true">{CY_ARROW}</span>
       <div class="cy-centre">
         <p class="cy-centre-k">Mada Experts</p>
         <p class="cy-centre-t">Expert guidance whenever you need it</p>
