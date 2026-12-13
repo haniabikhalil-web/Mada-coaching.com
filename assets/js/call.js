@@ -240,7 +240,9 @@
     { id: 'profitability', name: 'Profitability', desc: 'Is it worth it? Costs, revenue and the decision.', open: true },
     { id: 'market-entry', name: 'Market entry', desc: 'Should the client enter a new market? Price, cost position, risks.', open: true },
     { id: 'pricing', name: 'Pricing', desc: 'What should it cost? Price, volume and profit.', open: true },
-    { id: 'soon-3', name: 'M&A', desc: 'Case type', open: false }
+    { id: 'public-sector', name: 'Public sector', desc: 'Is it worth public money? Policy, costs and wider benefits.', open: true },
+    { id: 'operations', name: 'Operations', desc: 'Capacity, service levels and make or buy.', open: true },
+    { id: 'mergers-acquisitions', name: 'M&A', desc: 'Should the client buy it, and at what price?', open: true }
   ];
 
   var DIFFICULTIES = [
