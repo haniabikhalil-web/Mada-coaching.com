@@ -943,7 +943,7 @@
       fn('learn-state', { action: 'module', module: l.key }).then(function (r) {
         if (r.status === 401) return expired();
         if (!r.ok) return failed(load, errText(r));
-        moduleCache[l.key] = r.json.module; coachIntro(l.key, v.id);
+        moduleCache[l.key] = r.json.module; moduleCache[l.key].practice = r.json.practice || []; coachIntro(l.key, v.id);
       });
     }));
     o.box.appendChild(panel);
@@ -1160,7 +1160,7 @@
       if (r.status === 401) return expired();
       if (r.status === 403) { load(); return; }
       if (!r.ok) return failed(function () { openModule(key, goTo); }, errText(r));
-      moduleCache[key] = r.json.module; remember('lesson', key);
+      moduleCache[key] = r.json.module; moduleCache[key].practice = r.json.practice || []; remember('lesson', key);
       draw(function () { showModule(key); top(); }, function () { openModule(key, goTo); });
       if (goTo === 'exercise') { var ex = app.querySelector('.ln-exercise'); if (ex) ex.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
@@ -1264,6 +1264,13 @@
     function openChat() {
       chat.open = true; chat.scrollIntoView({ behavior: 'smooth', block: 'center' });
       var ta = chat.querySelector('textarea'); if (ta) try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+    }
+    if (m.practice && m.practice.length && app.getAttribute('data-start')) {
+      var pc = el('div', 'card ln-practice');
+      pc.appendChild(el('h3', null, 'Practise this in a case interview'));
+      var pl = el('ul');
+      m.practice.forEach(function (c) { var li = el('li'); var a = el('a', null, c.title); a.href = app.getAttribute('data-start') + '?case=' + encodeURIComponent(c.id); li.appendChild(a); pl.appendChild(li); });
+      pc.appendChild(pl); read.appendChild(pc);
     }
     read.appendChild(lessonNext(key, place, openChat));
 

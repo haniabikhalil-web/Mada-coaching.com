@@ -29,6 +29,12 @@
   var wantsPass = /[?&]subscribe=1/.test(location.search);
   var paidReturn = /[?&]paid=1/.test(location.search) || passReturn;
   var CONSENT_VERSION = '2026-10-v1';
+  // A link to one library case (?case=id) survives sign-in and the trip to Stripe.
+  var wantsCase = (function () {
+    var q = (/[?&]case=([a-z0-9-]+)/.exec(location.search) || [])[1];
+    try { if (q) sessionStorage.setItem('mada_case', q); return q || sessionStorage.getItem('mada_case'); } catch (e) { return q || null; }
+  })();
+  var library = null, libraryCase = null, chosenMode = null;
   var RETENTION_DAYS = 90;
   // The sign-in survives the trip to Stripe and back in this browser (localStorage, www and non-www are folded into one host below), so the candidate
   // is not asked for their email and code twice. It expires after 50 minutes and is cleared on any 401.
@@ -326,19 +332,51 @@
   function setup(msg) {
     clear();
     var chosenI = 'victoria', chosenC = 'random', chosenD = 'standard';
+    if (chosenMode === null) chosenMode = wantsCase ? 'library' : 'type';
+    if (wantsCase) libraryCase = wantsCase;
     var form = el('form', 'rp-form rp-wide card');
     form.appendChild(el('h3', null, 'Set up your AI interview'));
     if (msg) form.appendChild(el('p', 'rp-notice', msg));
     var slotI = el('div'), slotC = el('div'), slotD = el('div');
+    var note = el('p', 'muted');
+    // Step 2: a random case of a type, as before, or one case picked from the library.
+    function drawCases() {
+      slotC.textContent = '';
+      var L = window.MadaLibrary;
+      if (L) {
+        var tabs = el('div', 'lib-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'How to choose your case');
+        [['type', 'Surprise me by case type'], ['library', 'Pick from the case library']].forEach(function (m) {
+          var t = el('button', 'lib-tab' + (chosenMode === m[0] ? ' is-on' : ''), m[1]); t.type = 'button';
+          t.setAttribute('aria-pressed', chosenMode === m[0] ? 'true' : 'false');
+          t.addEventListener('click', function () { chosenMode = m[0]; drawCases(); });
+          tabs.appendChild(t);
+        });
+        slotC.appendChild(tabs);
+      }
+      note.textContent = (chosenMode === 'library' ? 'Choose a case above, then start.' : 'You will get a case of this type at random.') + ' You need a quiet place, a microphone and about 25 minutes. The interview ends automatically at 25 minutes.';
+      if (chosenMode !== 'library' || !L) {
+        slotC.appendChild(picker('2. Choose a case type', CASE_TYPES, chosenC, function (id) { chosenC = id; drawCases(); }, false));
+        return;
+      }
+      slotC.appendChild(el('h4', 'pk-title', '2. Choose a case'));
+      if (library) { slotC.appendChild(L.picker(library, CASE_TYPES, libraryCase, function (id) { libraryCase = id; wantsCase = null; try { sessionStorage.removeItem('mada_case'); } catch (e) {} })); return; }
+      slotC.appendChild(el('p', 'muted', 'Loading the case library\u2026'));
+      post('/functions/v1/interview-library', { action: 'list' }, token).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (j) { library = j; drawCases(); }, function () {
+          if (chosenMode !== 'library') return;
+          slotC.textContent = ''; chosenMode = 'type'; drawCases();
+          slotC.appendChild(el('p', 'rp-notice', 'The case library is not available right now. You can still start a case by type.'));
+        });
+    }
     function draw() {
       slotI.textContent = ''; slotC.textContent = ''; slotD.textContent = '';
       slotI.appendChild(picker('1. Choose your interviewer', INTERVIEWERS, chosenI, function (id) { chosenI = id; interviewer = id === 'alex' ? 'alex' : id === 'faisal' ? 'faisal' : id === 'layal' ? 'layal' : id === 'joe' ? 'joe' : id === 'mona' ? 'mona' : 'victoria'; draw(); }, true));
-      slotC.appendChild(picker('2. Choose a case type', CASE_TYPES, chosenC, function (id) { chosenC = id; draw(); }, false));
+      drawCases();
       slotD.appendChild(difficultySlider('3. Choose a difficulty', chosenD, function (id) { chosenD = id; draw(); }));
     }
     draw();
     form.appendChild(slotI); form.appendChild(slotC); form.appendChild(slotD);
-    form.appendChild(el('p', 'muted', 'You will get a case of this type at random. You need a quiet place, a microphone and about 25 minutes. The interview ends automatically at 25 minutes.'));
+    form.appendChild(note);
 
     // "Before you start": every disclosure stays, folded into an accordion that is closed by default. The consent checkbox sits
     // outside it, so nobody has to open it to accept, and the Start button stays off until the box is ticked.
@@ -382,8 +420,14 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!cb.checked) return;
+      var caseId = null, type = chosenC === 'random' ? randomCaseType() : chosenC;
+      if (chosenMode === 'library') {
+        var picked = library && library.cases.filter(function (c) { return c.id === libraryCase; })[0];
+        if (!picked) { note.textContent = 'Choose a case from the library first.'; return; }
+        caseId = picked.id; type = picked.type;
+      }
       btn.disabled = true;
-      start(chosenC === 'random' ? randomCaseType() : chosenC, chosenD);
+      start(type, chosenD, caseId);
     });
     app.appendChild(form);
   }
@@ -425,13 +469,13 @@
     });
   }
 
-  function start(caseType, difficulty) {
-    checkMic(function () { begin(caseType, difficulty); });
+  function start(caseType, difficulty, caseId) {
+    checkMic(function () { begin(caseType, difficulty, caseId); });
   }
 
-  function begin(caseType, difficulty) {
+  function begin(caseType, difficulty, caseId) {
     loader('Getting your interviewer ready\u2026', who() + ' is preparing your case. This usually takes a few seconds.');
-    post('/functions/v1/interview-start', { interviewer: interviewer, case_type: caseType, difficulty: difficulty || 'standard', consent: true, consent_version: CONSENT_VERSION }, token, 30000).then(function (r) {
+    post('/functions/v1/interview-start', { interviewer: interviewer, case_type: caseType, case_id: caseId || undefined, difficulty: difficulty || 'standard', consent: true, consent_version: CONSENT_VERSION }, token, 30000).then(function (r) {
       if (r.status === 401) return expire('Your session expired. Sign in again.');
       return r.json().then(function (j) {
         if (!r.ok) {
@@ -447,7 +491,7 @@
       });
     }, function (e) {
       loaderFailed('We could not start the interview. Check your connection and try again. If it keeps happening, wait a minute first.',
-        function () { begin(caseType, difficulty); }, function () { setup(); });
+        function () { begin(caseType, difficulty, caseId); }, function () { setup(); });
     });
   }
 
@@ -474,6 +518,9 @@
     [orbWrap, name, stat, clock, left, bar].forEach(function (n) { side.appendChild(n); });
     var main = el('div', 'call-main');
     main.appendChild(warn);
+    var exhibits = el('div', 'call-exhibits'), shownEx = {};
+    exhibits.setAttribute('aria-live', 'polite');
+    main.appendChild(exhibits);
     main.appendChild(el('p', 'call-tr-title', 'Live transcript'));
     main.appendChild(tr);
     stage.appendChild(side); stage.appendChild(main);
@@ -540,6 +587,20 @@
       orb.className = 'orb is-' + (m === 'speaking' ? 'speaking' : 'listening');
       stat.textContent = m === 'speaking' ? who() + ' is speaking' : 'Listening… your turn';
     }
+    // When the interviewer names an exhibit, fetch it and keep it on screen for the rest of the call.
+    function showExhibit(n) {
+      if (shownEx[n] || !window.MadaLibrary) return;
+      shownEx[n] = true;
+      post('/functions/v1/interview-library', { action: 'exhibit', session_id: s.session_id, number: n }, token).then(function (r) {
+        if (r.status === 404) return;
+        if (!r.ok) throw new Error();
+        return r.json().then(function (j) {
+          var box = window.MadaLibrary.exhibit(j.exhibit);
+          exhibits.appendChild(box);
+          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }).catch(function () { shownEx[n] = false; });
+    }
     function addLine(source, text) {
       if (!text) return;
       var empty = tr.querySelector('.call-tr-empty');
@@ -597,7 +658,11 @@
         raf = requestAnimationFrame(animate);
       },
       onModeChange: function (m) { setMode(m && m.mode === 'speaking' ? 'speaking' : 'listening'); },
-      onMessage: function (m) { if (m && m.message) addLine(m.source === 'user' ? 'user' : 'ai', String(m.message)); },
+      onMessage: function (m) {
+        if (!m || !m.message) return;
+        addLine(m.source === 'user' ? 'user' : 'ai', String(m.message));
+        if (m.source !== 'user' && window.MadaLibrary) window.MadaLibrary.mentioned(m.message).forEach(showExhibit);
+      },
       onDisconnect: function () { if (connected) finish(); else giveUp(); },
       onError: function () { if (!connected) giveUp(); else stat.textContent = 'There was a connection problem.'; }
     }).then(function (c) {
@@ -635,7 +700,7 @@
       post('/functions/v1/interview-status', { session_id: sessionId }, token).then(function (r) {
         if (r.status === 401) return expire('Your session expired. Sign in again to see your report; it has also been emailed to you.');
         return r.json().then(function (j) {
-          if (j.status === 'ready') return window.MadaReport.render(j.report, app, undefined, j.difficulty);
+          if (j.status === 'ready') return window.MadaReport.render(j.report, app, undefined, j.difficulty, undefined, j.debrief);
           if (j.status === 'in_review') return say('Your report needs a little more time. We will email it to ' + email + ' as soon as it is ready.');
           if (j.status === 'failed') return say('We could not score this call. It may have been too short, or there was a technical problem. Please email us and we will sort it out.');
           if (j.status === 'expired') return say('This call did not start in time. You can start again.');

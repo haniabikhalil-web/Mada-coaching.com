@@ -166,7 +166,7 @@
     printState = [];
   });
 
-  function render(r, mount, ins, level, study) {
+  function render(r, mount, ins, level, study, debrief) {
     var MI = window.MadaInsights || null;
     var om = MI && ins ? MI.othersMap(ins) : {};
     // What the candidate had open, so the second render does not take it away from them. The report is drawn once on
@@ -291,6 +291,7 @@
       root.appendChild(next);
     }
     if (study && study.length) root.appendChild(studyCard(study));
+    if (debrief && window.MadaLibrary) root.appendChild(window.MadaLibrary.debrief(debrief));
     if (MI && ins) { var nf = MI.nextFocusCard(ins); if (nf) root.appendChild(nf); }
     if (MI) root.appendChild(MI.guide());
 
