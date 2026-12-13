@@ -427,6 +427,7 @@
         caseId = picked.id; type = picked.type;
       }
       btn.disabled = true;
+      wantsCase = null; try { sessionStorage.removeItem('mada_case'); } catch (e2) {}
       start(type, chosenD, caseId);
     });
     app.appendChild(form);

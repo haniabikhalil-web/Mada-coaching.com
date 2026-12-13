@@ -197,11 +197,11 @@
       items.forEach(function (it) { var li = el('li'); var a = el('a', null, text(it)); a.href = href(it); li.appendChild(a); u.appendChild(li); });
       box.appendChild(u);
     }
-    links('Lessons for this case', d.lessons, function (l) { return '../learn/?lesson=' + encodeURIComponent(l.key); }, function (l) { return l.title; });
-    links('Practise next', d.next, function (c) { return '../case-practice/start/?case=' + encodeURIComponent(c.id); }, function (c) { return c.title; });
+    links('Lessons for this case', d.lessons, function (l) { return '/ai/learn/?lesson=' + encodeURIComponent(l.key); }, function (l) { return l.title; });
+    links('Practise next', d.next, function (c) { return '/ai/case-practice/start/?case=' + encodeURIComponent(c.id); }, function (c) { return c.title; });
     var row = el('p', 'lib-row');
-    if (d.lessons.length) { var n = el('a', 'btn btn-outline btn-sm', 'Talk it through with Nour'); n.href = '../learn/?lesson=' + encodeURIComponent(d.lessons[0].key) + '&coach=nour'; row.appendChild(n); }
-    var x = el('a', 'btn btn-ghost btn-sm', 'Work with a Mada Expert'); x.href = '../../expert/'; row.appendChild(x);
+    if (d.lessons.length) { var n = el('a', 'btn btn-outline btn-sm', 'Talk it through with Nour'); n.href = '/ai/learn/?lesson=' + encodeURIComponent(d.lessons[0].key) + '&coach=nour'; row.appendChild(n); }
+    var x = el('a', 'btn btn-ghost btn-sm', 'Work with a Mada Expert'); x.href = '/expert/'; row.appendChild(x);
     box.appendChild(row);
     box.appendChild(el('p', 'muted small', d.disclaimer));
     return box;
