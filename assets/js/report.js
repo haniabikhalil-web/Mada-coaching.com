@@ -30,8 +30,9 @@
     app.appendChild(box);
   }
 
+  var debrief = null;
   var study = null;   // what the server says to study, from this report's scores and today's catalogue
-  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study); suggest(r); }
+  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study, debrief); suggest(r); }
 
   // Where to work on the weaker skills of this report. Only what the scores point to, and at most two cards.
   function suggest(r) {
@@ -113,6 +114,7 @@
         var shown = j.reports[0].report;
         var level = j.reports[0].difficulty;
         study = j.reports[0].study || null;
+        debrief = j.reports[0].debrief || null;
         render(shown, undefined, level);
         // Benchmarks and next focus load after the report, so a slow or failed insights call never hides the report.
         post('/functions/v1/interview-insights', {}, token).then(function (ir) { return ir.ok ? ir.json() : null; })

@@ -2347,3 +2347,46 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 
 /* homepage pillar buttons: solid blue, same size, centred */
 .hp-card .hp-cta{align-self:stretch;justify-self:stretch;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:48px;padding:12px 20px;font-size:15px}
+
+/* case library, exhibits and case solution */
+.lib-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.lib-tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;cursor:pointer}
+.lib-tab.is-on{background:var(--ink);border-color:var(--ink);color:#fff}
+.lib-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.lib-f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink);min-width:0}
+.lib-f select{width:100%;font:inherit;font-weight:400;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.lib-count{font-size:14px;margin:10px 0}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.lib-card{display:flex;flex-direction:column;gap:8px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
+.lib-card.is-on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.lib-head{display:flex;gap:12px;align-items:center}
+.lib-art{flex:0 0 auto;display:flex;border-radius:12px}
+.lib-titles{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.lib-sub,.lib-desc,.lib-meta{font-size:14px;line-height:1.45}
+.lib-meta{font-size:12.5px;opacity:.75}
+.lib-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.lib-tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.lib-done{background:#E3F6E8;border-color:#E3F6E8}
+.lib-sel{background:var(--ink);border-color:var(--ink);color:#fff}
+.call-exhibits{display:flex;flex-direction:column;gap:12px;margin-bottom:12px;max-height:60vh;overflow:auto}
+.call-exhibits:empty{display:none}
+.ex{margin:0;padding:16px;text-align:left;min-width:0;background:#fff;color:var(--ink);flex:0 0 auto}
+.ex th,.ex td,.ex strong,.ex span,.ex p{color:var(--ink)}
+.ex figcaption{display:flex;flex-direction:column;margin-bottom:10px;line-height:1.3}
+.ex-unit{font-size:13px;opacity:.75}
+.ex-chart{width:100%;height:auto;max-width:520px;display:block;margin:0 auto 10px}
+.ex-scroll{overflow-x:auto}
+.ex-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35}
+.ex-table th,.ex-table td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;vertical-align:top}
+.ex-table th:first-child,.ex-table td:first-child{text-align:left}
+.ex-key{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:0 0 8px}
+.ex-key span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--k);margin-right:6px}
+.lib-debrief{text-align:left}
+.lib-debrief h4{margin:16px 0 6px}
+.lib-fold{border-top:1px solid var(--line);padding:10px 0}
+.lib-fold summary{cursor:pointer;font-weight:600}
+.lib-fold .ex{margin-top:12px}
+.lib-quote{border-left:3px solid var(--ink);padding-left:12px}
+.lib-row{display:flex;flex-wrap:wrap;gap:8px}
+.ln-practice{margin-top:16px}
+@media (max-width:520px){.lib-debrief .ex{padding:10px}.ex{padding:10px}.ex-table{font-size:12.5px}.ex-table th,.ex-table td{padding:5px 4px}}
