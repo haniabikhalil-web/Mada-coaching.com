@@ -28,7 +28,17 @@
     people: ['#FDE7F1', ['M24 22a6 6 0 1 0 .1 0M42 24a5 5 0 1 0 .1 0', 'M12 48c0-10 6-14 12-14s12 4 12 14', 'M38 36c8-1 14 3 14 12']],
     parachute: ['#E0F2FF', ['M12 30c0-10 9-16 20-16s20 6 20 16z', 'M12 30l18 18M52 30L34 48M32 30v18', 'M29 48h6v6h-6z']],
     crates: ['#F5E9DA', ['M14 34h16v16H14zM34 34h16v16H34zM24 16h16v16H24z', 'M14 34l16 16M34 34l16 16M24 16l16 16']],
-    hand: ['#E2F5F3', ['M24 50V34l-6-8c-2-3 2-5 4-3l4 5V16c0-3 5-3 5 0v12-15c0-3 5-3 5 0v15-12c0-3 5-3 5 0v14-8c0-3 5-3 5 0v18c0 6-4 10-10 10z']]
+    hand: ['#E2F5F3', ['M24 50V34l-6-8c-2-3 2-5 4-3l4 5V16c0-3 5-3 5 0v12-15c0-3 5-3 5 0v15-12c0-3 5-3 5 0v14-8c0-3 5-3 5 0v18c0 6-4 10-10 10z']],
+    ticket: ['#FFF0DB', ['M14 22h36v7a4 4 0 0 0 0 8v7H14v-7a4 4 0 0 0 0-8z', 'M38 24v3M38 32v3M38 39v3']],
+    globe: ['#E1F1FF', ['M32 14a18 18 0 1 0 .1 0', 'M14 32h36', 'M32 14c-12 10-12 26 0 36M32 14c12 10 12 26 0 36']],
+    building: ['#ECE9F7', ['M18 50V16h18v34', 'M36 28h10v22', 'M12 50h40', 'M24 23h6M24 31h6M24 39h6M41 35h.1M41 42h.1']],
+    train: ['#E3EEF9', ['M20 16h24a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z', 'M16 30h32', 'M23 37h.1M41 37h.1', 'M22 44l-5 8M42 44l5 8']],
+    plane: ['#E6F4FF', ['M32 12c2 0 3 3 3 6v8l17 11v4l-17-6v10l5 4v3l-8-2-8 2v-3l5-4V35l-17 6v-4l17-11v-8c0-3 1-6 3-6z']],
+    car: ['#FFE9E3', ['M12 40v-8l6-2 6-10h16l8 10 4 2v8z', 'M22 30h22M32 20v10', 'M21 40a4 4 0 1 0 .1 0M43 40a4 4 0 1 0 .1 0']],
+    chip: ['#EAE7FF', ['M20 20h24v24H20z', 'M27 27h10v10H27z', 'M26 20v-7M32 20v-7M38 20v-7M26 51v-7M32 51v-7M38 51v-7M20 26h-7M20 32h-7M20 38h-7M51 26h-7M51 32h-7M51 38h-7']],
+    bolt: ['#FFF6CF', ['M36 12L18 36h11l-3 16 20-26H34z']],
+    health: ['#E2F7EE', ['M32 14a18 18 0 1 0 .1 0', 'M28 23h8v5h5v8h-5v5h-8v-5h-5v-8h5z']],
+    coffee: ['#F4E8DE', ['M16 28h26v12a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z', 'M42 31h4a5 5 0 0 1 0 10h-4', 'M24 22c-3-4 3-6 0-10M33 22c-3-4 3-6 0-10']]
   };
   function art(kind) {
     var a = ART[kind] || ART.gear;
@@ -40,7 +50,7 @@
   }
 
   // ---- the library: filters and cards
-  var filters = { difficulty: '', industry: '', type: '', skill: '', minutes: '', status: '' };
+  var filters = { difficulty: '', industry: '', geography: '', type: '', skill: '', minutes: '', status: '' };
   function uniq(xs) { return xs.filter(function (x, i) { return xs.indexOf(x) === i; }).sort(); }
   function typeName(types, id) { for (var i = 0; i < types.length; i++) if (types[i].id === id) return types[i].name; return id; }
 
@@ -63,16 +73,19 @@
     var all = data.cases || [];
     select('difficulty', 'Difficulty', ['Beginner', 'Intermediate', 'Advanced'].map(same));
     select('industry', 'Industry', uniq(all.map(function (c) { return c.industry; })).map(same));
+    select('geography', 'Geography', uniq(all.map(function (c) { return c.geography; })).map(same));
     select('type', 'Case type', uniq(all.map(function (c) { return c.type; })).map(function (t) { return [t, typeName(types, t)]; }));
     select('skill', 'Skill to improve', uniq([].concat.apply([], all.map(function (c) { return c.skills; }))).map(same));
     select('minutes', 'Length', uniq(all.map(function (c) { return String(c.minutes); })).map(function (m) { return [m, 'About ' + m + ' min']; }));
     select('status', 'Status', [['new', 'Not practised yet'], ['done', 'Practised']]);
 
     function draw() {
+      var at = grid.scrollTop;
       grid.textContent = '';
       var shown = all.filter(function (c) {
         var done = practised.indexOf(c.id) >= 0;
         return (!filters.difficulty || c.difficulty === filters.difficulty) && (!filters.industry || c.industry === filters.industry) &&
+          (!filters.geography || c.geography === filters.geography) &&
           (!filters.type || c.type === filters.type) && (!filters.skill || c.skills.indexOf(filters.skill) >= 0) &&
           (!filters.minutes || String(c.minutes) === filters.minutes) && (!filters.status || (filters.status === 'done') === done);
       });
@@ -98,8 +111,14 @@
         b.addEventListener('click', function () { chosen = c.id; onPick(c.id); draw(); });
         grid.appendChild(b);
       });
+      grid.scrollTop = at;
     }
     draw();
+    // The list scrolls on its own, so bring a case chosen earlier into view once it is on the page.
+    requestAnimationFrame(function () {
+      var on = grid.querySelector('.is-on');
+      if (on) grid.scrollTop += on.getBoundingClientRect().top - grid.getBoundingClientRect().top - 3;
+    });
     wrap.appendChild(bar); wrap.appendChild(count); wrap.appendChild(grid);
     if (data.disclaimer) wrap.appendChild(el('p', 'muted small', data.disclaimer));
     return wrap;
