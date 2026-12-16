@@ -543,9 +543,13 @@ def ai():
              '<b>Free</b>', not ready_live),
         card('doc', 'AI CV Review', 'Improve your CV and resubmit it, with structured feedback each time.',
              notify('AI CV Review'), '<b>$20</b> for 3 CV reviews', True),
-        card('mic', 'Fit Interviews', 'Practise your stories, motivation and leadership answers.',
-             notify('Fit Interviews', 'Get notified'),
-             f'Included with the <b>${pass_p}</b>/mo Practice Pass', True),
+        (card('mic', 'Fit Interview', 'Put your preparation to the test. Practise with a realistic AI interviewer, tackle challenging follow-up questions and receive detailed, personalised performance feedback.',
+              btn('Start a fit interview', 'ai/fit-interview', 'fit_card'),
+              f'One interview credit, or included with the <b>${pass_p}</b>/mo Practice Pass')
+         if fit_listed() else
+         card('mic', 'Fit Interviews', 'Practise your stories, motivation and leadership answers.',
+              notify('Fit Interviews', 'Get notified'),
+              f'Included with the <b>${pass_p}</b>/mo Practice Pass', True)),
         card('chat', 'Case Interviews', 'Solve a live, spoken case with an interviewer you choose.',
              ((btn(f'Subscribe &middot; ${pass_p}/mo', 'ai/case-practice/start', 'pass_subscribe', True, '?subscribe=1') +
                (btn('Try for free', 'ai/case-practice/start', 'free_interview_card', False) if free_first else btn('Start a case', 'ai/case-practice/start', 'start_case_card', False)))
@@ -595,6 +599,8 @@ def ai():
     # ---- 5. All Access: a proposed membership. No checkout and no entitlement until it is built; interest goes to the waitlist.
     now = ['Mada Academy, in full', 'AI case interviews', 'Case Math Mastery', 'Readiness Assessment']
     later = ['AI fit interviews', 'AI CV Review', 'Combined progress tracking and recommendations across tools']
+    if fit_listed():
+        now.insert(2, later.pop(0))
     li = lambda xs, cls='': ''.join(f'<li class="{cls}">{_tick()}<span>{x}</span></li>' for x in xs)
     allaccess = f'''<section class="bg-navy" id="all-access">
   <div class="wrap lp-aa">
@@ -735,7 +741,76 @@ def ai_report():
 '''
     page('ai/report', 'Your interview report',
          'Your Mada AI interview report: scores, evidence from your interview and one thing to practise next.',
-         body, ctx, noindex=True, extra_js=('js/ai-session.js', 'js/report-insights.js', 'js/mada-ui.js', 'js/case-library.js', 'js/report-view.js', 'js/report.js'))
+         body, ctx, noindex=True, extra_js=('js/ai-session.js', 'js/report-insights.js', 'js/mada-ui.js', 'js/case-library.js', 'js/fit-report.js', 'js/report-view.js', 'js/report.js'))
+
+
+def stories_listed():
+    return bool(C.FIT_PREP_LIVE and C.STORIES_LISTED and C.SUPABASE_PUBLISHABLE_KEY)
+
+
+def fit_listed():
+    return bool(C.FIT_PREP_LIVE and C.FIT_LISTED and C.SUPABASE_PUBLISHABLE_KEY)
+
+
+def stories_band(u, arrow):
+    """The Academy's invitation to build interview answers with Nour."""
+    steps = [('01', 'chat', 'Tell Nour what happened', 'One question at a time, until your own part is clear.'),
+             ('02', 'doc', 'Shape your answers', 'A master story, then 30-second and 90-second versions you can edit and approve.'),
+             ('03', 'mic', 'Test it under pressure', 'Practise with a Mada AI interviewer, then bring the feedback back.')]
+    cards = ''.join(f'<div class="step reveal"><div class="step-top">{icon(ic)}<span class="num">{n}</span></div><h3>{t}</h3><p>{d}</p></div>' for n, ic, t, d in steps)
+    practise = f'<a class="btn btn-ghost" href="{u("ai/fit-interview")}" data-lp="stories_fit">Try a fit interview {arrow}</a>' if fit_listed() else ''
+    return f'''<section class="bg-mist" id="stories"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">Mada Academy &middot; Fit interviews</p><h2>Craft Your Stories with Nour</h2>
+    <p class="lede">Turn your experiences into compelling interview answers. Work with Nour to uncover your achievements, structure your stories and build confidence in what you want to say.</p></div>
+  <div class="journey three">{cards}</div>
+  <div class="btn-row reveal" style="margin-top:28px"><a class="btn btn-primary" href="{u("ai/stories")}" data-lp="stories_start">Craft your first story {arrow}</a>{practise}</div>
+  <p class="muted small reveal" style="margin-top:14px">Your first story and two question guides are free. Mada Academy opens the rest.</p>
+</div></section>'''
+
+
+def _fit_page(path, title, eyebrow, heading, lede, app_html, scripts, description):
+    ctx = Ctx(path)
+    body = f'''
+<header class="subhero"><div class="wrap">
+  <p class="eyebrow">{eyebrow}</p>
+  <h1>{heading}</h1>
+  <p class="lede">{lede}</p>
+</div></header>
+<section>
+  <div class="wrap narrow">
+    {app_html}
+  </div>
+</section>
+'''
+    page(path, title, description, body, ctx, noindex=True, extra_js=scripts)
+
+
+def ai_stories():
+    u = Ctx('ai/stories').url
+    if C.FIT_PREP_LIVE and C.SUPABASE_PUBLISHABLE_KEY:
+        fit = u('ai/fit-interview') if fit_listed() else ''
+        app = (f'<div id="stories-app" class="fit" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}" data-fit="{fit}"'
+               f' data-academy="{u("ai/learn")}" data-expert="{u("expert")}"><noscript><p>This page needs JavaScript.</p></noscript><p class="muted">Loading&hellip;</p></div>')
+    else:
+        app = '<p class="muted">Story coaching opens soon.</p>'
+    _fit_page('ai/stories', 'Craft Your Stories with Nour', 'Mada Academy', 'Craft Your Stories with Nour',
+              'Turn your experiences into compelling interview answers. Work with Nour to uncover your achievements, structure your stories and build confidence in what you want to say.',
+              app, ('js/ai-session.js', 'js/fit-common.js', 'js/stories.js'),
+              'Build your consulting fit interview stories with Nour, your Mada Academy coach.')
+
+
+def ai_fit_interview():
+    u = Ctx('ai/fit-interview').url
+    if C.FIT_PREP_LIVE and C.SUPABASE_PUBLISHABLE_KEY:
+        app = (f'<div id="fit-app" class="fit" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}" data-stories="{u("ai/stories")}"'
+               f' data-price="{C.AI_PRACTICE_PRICE_USD}" data-pass-price="{C.AI_PASS_PRICE_USD}" data-pass-live="{1 if C.AI_PASS_LIVE else 0}" data-terms="{u("terms")}">'
+               '<noscript><p>This page needs JavaScript and a microphone.</p></noscript><p class="muted">Loading&hellip;</p></div>')
+    else:
+        app = '<p class="muted">Fit interviews open soon.</p>'
+    _fit_page('ai/fit-interview', 'Fit Interview', 'Mada AI', 'Fit Interview',
+              'Put your preparation to the test. Practise with a realistic AI interviewer, tackle challenging follow-up questions and receive detailed, personalised performance feedback.',
+              app, ('js/vendor/elevenlabs-client.js', 'js/ai-session.js', 'js/fit-common.js', 'js/fit-report.js', 'js/report-view.js', 'js/fit.js'),
+              'Practise a consulting fit interview with an AI interviewer and get an evidence-based report.')
 
 
 def ai_maths():
@@ -935,7 +1010,7 @@ def academy():
     page('academy', 'Mada Academy: learn consulting case solving',
          f'A structured case-solving curriculum: {A.MODULES} modules, {A.LESSONS} lessons, {A.VIDEOS} animated '
          f'walkthroughs, {A.EXERCISES} marked exercises and an AI tutor. ${price} a month.',
-         hero + strip + ways_sec + curriculum + doing + journey + pricing + cross + tail, ctx,
+         hero + strip + ways_sec + (stories_band(u, arrow) if stories_listed() else '') + curriculum + doing + journey + pricing + cross + tail, ctx,
          ld=SEO.academy(A.MODULES, A.LESSONS, A.VIDEOS, A.EXERCISES, price))
 
 
@@ -1034,8 +1109,12 @@ def product_catalog(u):
         dict(id='academy', kind='product', name='Mada Academy', icon='cap', status=status(C.LEARN_LIVE), href=u('ai/learn'),
              cta='Open Mada Academy', price=f'${C.ACADEMY_PRICE_USD}/month for full access',
              text='Structured lessons and exercises to learn case solving step by step, with Talk with Nour, your AI coach, in every lesson.'),
-        dict(id='fit', kind='product', name='Fit Interviews', icon='fit', status='soon', href='', cta='', price='',
-             text='Practise behavioural and motivation questions with an AI interviewer and get feedback on your stories.'),
+        (dict(id='fit', kind='product', name='Fit Interview', icon='fit', status='live', href=u('ai/fit-interview'), cta='Start a fit interview',
+              price=f'From ${C.AI_PRACTICE_PRICE_USD}, or included with Practice Pass',
+              text='Put your preparation to the test with a realistic AI interviewer and a detailed report.')
+         if fit_listed() else
+         dict(id='fit', kind='product', name='Fit Interviews', icon='fit', status='soon', href='', cta='', price='',
+              text='Practise behavioural and motivation questions with an AI interviewer and get feedback on your stories.')),
         dict(id='case', kind='product', name='Case Interviews', icon='interview', status='live', href=start,
              cta='Practise a case', price=f'From ${C.AI_PRACTICE_PRICE_USD} per interview',
              text='Practise a real case with an AI interviewer and get a scored report.'),
@@ -1045,7 +1124,8 @@ def product_catalog(u):
         dict(id='coach', kind='service', name='Coaching with a Mada coach', icon='coach', status='live', href=u('expert'),
              cta='See coaching options', price='',
              text='Work 1:1 with a consultant on your applications, cases and offers.'),
-    ]
+    ] + ([dict(id='stories', kind='product', name='My Stories', icon='bookmark', status='live', href=u('ai/stories'), cta='Open My Stories', price='',
+               text='Your experiences. Your achievements. Your interview-ready stories. All in one place.')] if stories_listed() else [])
 
 
 def ai_account():
@@ -1469,6 +1549,9 @@ def legal_pages():
         ('Confidentiality of your job search', '<p>What you tell us about your current employer, your search, your compensation or your offers stays between you, your coach and Mada. We will never contact an employer about you, disclose that you are looking, or use your name or materials in marketing without your written permission.</p>'),
         ('International transfers', '<p>We work with candidates, coaches and providers in several countries, so your information may be processed outside your country of residence. Where that happens we rely on the safeguards offered by those providers, including standard contractual clauses where applicable.</p>'),
         ('Mada AI voice interviews', f'<p>When you use Case Interviews, you speak with an AI interviewer (Tatiana, Faisal, Arthur, Layal, Joe or Mona). We collect your email address, a recording of your voice during the call that is turned into a transcript, and the scores and report generated from it. You accept a recording and scoring notice before every call.</p><ul><li><strong>Why</strong>: to run the interview, assess it and send you your report. We rely on your consent and on providing the service you chose.</li><li><strong>Automated scoring</strong>: an AI scores the transcript against Mada&rsquo;s rubric. The report is developmental feedback, not official employer scoring, and it is not used to make decisions about you with legal or similar effect. A Mada coach checks a small number of reports. Ask us at <a href="mailto:{E}">{E}</a> for a human review of yours.</li><li><strong>Who processes it</strong>: ElevenLabs runs the voice call, Anthropic scores the transcript, Supabase stores the data (in Frankfurt, Germany) and our email provider sends your report link. We store the transcript, not the audio; our voice provider may hold the conversation for a limited period under its own settings and terms.</li><li><strong>How long</strong>: we delete the transcript 90 days after your call. We keep your scores and report so you can come back to them until you ask us to delete them.</li><li><strong>Who sees it</strong>: you, and Mada staff where needed to run, check and improve the service. We never share it with employers or recruiters.</li></ul>'),
+    ] + ([
+        ('Fit interview preparation', '<p>When you use Craft Your Stories with Nour, we keep what you tell Nour, the answers drafted from it, their earlier versions and any CV text you choose to share, in your account, until you delete them or your account. Nour&rsquo;s replies and drafts are generated by Anthropic&rsquo;s models, which process that text. Coaches cannot open your stories or CV in Mada&rsquo;s tools, and the fit interviewer and its scoring never read your stories. If you press &ldquo;send to Nour&rdquo; on a fit report, the questions to work on, your answers from that interview and the feedback are added to your stories.</p><p>When you take a fit interview you speak with an AI interviewer, Alex. The recording notice, the 90-day transcript retention, AI scoring and providers are as described for voice interviews above. If you choose a CV interview, or let the interviewer read your CV, the CV text you shared is given to the interviewer for that call. A Mada coach may review a report and its transcript before it is released.</p>'),
+    ] if stories_listed() or fit_listed() else []) + [
         ('Voice coach in the course', f'<p>In Mada Academy (the course Introduction to Case Solving) you can talk through a module with Nour, an AI voice coach. We collect your email address and a recording of your voice during the call, which is turned into a transcript to run the conversation. You accept a recording notice before every call and you must be 18 or over.</p><ul><li><strong>Why</strong>: to teach you the module and answer your questions. We rely on your consent and on providing the service you chose.</li><li><strong>Not scored</strong>: a coach call is a teaching conversation. Nothing you say is scored and it does not affect your Foundations Score.</li><li><strong>Who processes it</strong>: ElevenLabs runs the voice call, Anthropic provides the AI that generates Nour&rsquo;s replies and Supabase stores the data (in Frankfurt, Germany).</li><li><strong>How long</strong>: the conversation is kept for up to 90 days and then deleted. We keep a record that a call took place, its length and the module, without the content.</li><li><strong>Who sees it</strong>: you, and Mada staff where needed to run and improve the service. We never share it with employers or recruiters.</li></ul>'),
         ('AI-generated reviews', '<p>Your CV review score and findings are generated by an AI model. Mada coaches review a sample of AI-generated reviews to check their quality. If you would like a coach to look at your CV directly, it is reviewed live in a Career &amp; Positioning Strategy session.</p>'),
         ('Payments and deleting your account', f'<p>Payments are processed by Stripe. We do not receive or store your full card number.</p><p>When you delete your Mada account, we cancel any active subscription straight away and delete your account data, apart from records we must keep (for example, payment records for accounting and tax).</p><p>Stripe keeps its own records of your payments, and it may keep your customer record, including your email address and saved card details, as needed for payment processing, tax, and fraud prevention. These are held under Stripe&rsquo;s own privacy policy. If you want your Stripe customer record erased as well, contact <a href="mailto:{E}">{E}</a>.</p>'),
@@ -1558,9 +1641,9 @@ def not_found():
 
 def build_all():
     not_found()
-    home(); how_it_works(); services(); academy(); ai(); ai_case_practice(); ai_start(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); book(); legal_pages(); thank_you()
+    home(); how_it_works(); services(); academy(); ai(); ai_case_practice(); ai_start(); ai_stories(); ai_fit_interview(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); book(); legal_pages(); thank_you()
     root_files()
-    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'ai/case-practice', 'ai/case-practice/start', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', 'book',
+    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'ai/case-practice', 'ai/case-practice/start', 'ai/stories', 'ai/fit-interview', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', 'book',
             'privacy', 'terms', 'refunds', 'cookies', 'thank-you', '404']
 
 

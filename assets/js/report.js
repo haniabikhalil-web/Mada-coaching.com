@@ -116,6 +116,7 @@
         study = j.reports[0].study || null;
         debrief = j.reports[0].debrief || null;
         render(shown, undefined, level);
+        if (shown.kind === 'fit_v1') { app.appendChild(backLink()); return; }
         // Benchmarks and next focus load after the report, so a slow or failed insights call never hides the report.
         post('/functions/v1/interview-insights', {}, token).then(function (ir) { return ir.ok ? ir.json() : null; })
           .then(function (ins) { if (ins) { render(shown, ins, level); app.appendChild(backLink()); } }, function () {});
@@ -138,6 +139,7 @@
       if (!r.ok) return say('We could not find that report.');
       return r.json().then(function (row) {
         if (!row || !row.public_report) return say('We could not find that report.');
+        app.setAttribute('data-coach', '1');   // the signed-in person is not the candidate
         render(row.public_report);
         var note = el('p', 'muted', 'Coach view. Status: ' + (row.status || 'unknown') + (row.hold_reason ? ' (' + row.hold_reason + ')' : '') + '. This is not the signed-in account\u2019s own report.');
         app.insertBefore(note, app.firstChild);

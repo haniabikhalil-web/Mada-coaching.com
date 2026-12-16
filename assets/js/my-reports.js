@@ -89,15 +89,16 @@
     var head = el('div', 'rp-item-head');
     var left = el('div');
     left.appendChild(el('span', 'tag', when(x.released_at)));
-    left.appendChild(el('h3', null, caseName(r.title)));
+    var fit = r.kind === 'fit_v1';
+    left.appendChild(el('h3', null, fit ? 'Fit interview \u00b7 ' + r.mode_label : caseName(r.title)));
     if (x.difficulty === 'easier' || x.difficulty === 'harder') left.appendChild(el('span', 'tag', x.difficulty.charAt(0).toUpperCase() + x.difficulty.slice(1)));
     head.appendChild(left);
-    head.appendChild(el('div', 'rp-item-score', r.overall === null || r.overall === undefined ? 'Not scored' : r.overall.toFixed(1) + ' / 5'));
+    head.appendChild(el('div', 'rp-item-score', r.overall === null || r.overall === undefined ? 'Not scored' : fit ? r.overall + ' / 100' : r.overall.toFixed(1) + ' / 5'));
     a.appendChild(head);
     var comps = (r.competencies || []).filter(function (c) { return c.score !== null && c.score !== undefined; });
     if (comps.length) {
       var row = el('div', 'rp-chips');
-      comps.forEach(function (c) { row.appendChild(el('span', 'rp-chip', c.label + ' ' + c.score + '/5')); });
+      comps.forEach(function (c) { row.appendChild(el('span', 'rp-chip', c.label + ' ' + c.score + (fit ? '/100' : '/5'))); });
       a.appendChild(row);
     }
     a.appendChild(el('span', 'rp-item-open', 'Open report'));
@@ -133,6 +134,11 @@
     var foot = el('p', null);
     var again = el('a', 'btn btn-ghost', 'Practise another case'); again.href = START;
     foot.appendChild(again);
+    if (list.some(function (x) { return x.report && x.report.kind === 'fit_v1'; })) {
+      var fitAgain = el('a', 'btn btn-ghost', 'Practise a fit interview'); fitAgain.href = '../fit-interview/';
+      foot.appendChild(document.createTextNode(' '));
+      foot.appendChild(fitAgain);
+    }
     app.appendChild(foot);
     var out = el('button', 'btn btn-ghost', 'Sign out'); out.type = 'button';
     out.addEventListener('click', function () { S.clear(); token = null; signInForm(); });

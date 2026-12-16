@@ -288,6 +288,11 @@
       ex.academy = true;
     }
 
+    // Story bank and fit interviews, when the build lists them
+    if (CAT.stories) learning.push(tile(P('stories'), { owned: true, cta: { text: 'Open My Stories', href: P('stories').href } }));
+    var fitLive = P('fit').status === 'live';
+    if (fitLive && (passOn || credits > 0)) practice.push(tile(P('fit'), { owned: true, pill: 'Ready', pillCls: 'good', cta: { text: 'Start a fit interview', href: P('fit').href } }));
+
     // Reports
     if (list && list.length) {
       practice.push(tile({ id: 'reports', name: 'Your reports', icon: 'reports', status: 'live' }, { owned: true, pill: list.length + (list.length === 1 ? ' report' : ' reports'),
@@ -295,7 +300,8 @@
     }
 
     // The rest of the catalog: always something to explore. Coming-soon products are shown so the road ahead is visible.
-    ['readiness', 'coach', 'fit', 'cv'].forEach(function (id) { ex[id] = true; });
+    ['readiness', 'coach', 'cv'].forEach(function (id) { ex[id] = true; });
+    ex.fit = !(fitLive && (passOn || credits > 0));
     ['pass', 'readiness', 'academy', 'case', 'maths', 'coach', 'fit', 'cv'].forEach(function (id) { if (ex[id] && P(id)) more.push(P(id)); });
 
     if (learning.length) app.appendChild(group('My learning', learning));
