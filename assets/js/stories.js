@@ -202,7 +202,7 @@
         section('Likely follow-ups', g.follow_ups), section('Advice', g.advice));
       var acts = el('div', 'fit-actions');
       add(acts, btn('Craft this story with Nour', 'btn btn-primary', function (b) { start(q.id, null, b); }),
-        FIT ? link('Practise this with Mada AI', FIT + '?mode=single&q=' + encodeURIComponent(q.id), 'btn btn-ghost') : null);
+        FIT ? link('Practise this with Mada AI', FIT + '?mode=quick&q=' + encodeURIComponent(q.id), 'btn btn-ghost') : null);
       root.appendChild(acts);
       C.app.appendChild(root);
       window.scrollTo(0, Math.max(0, C.app.getBoundingClientRect().top + window.scrollY - 90));
@@ -490,7 +490,7 @@
       var row = el('div', 'fit-actions');
       if (p.next.kind === 'story' && p.next.question_id) row.appendChild(btn('Craft it with Nour', 'btn btn-primary btn-sm', function (b) { start(p.next.question_id, null, b); }));
       else if (p.next.kind === 'story') row.appendChild(btn('Choose a question', 'btn btn-primary btn-sm', function () { tab = 'guides'; home(); }));
-      else if (FIT) row.appendChild(link('Practise with Mada AI', FIT + (p.next.competency ? '?mode=competency&competency=' + encodeURIComponent(p.next.competency) : ''), 'btn btn-primary btn-sm'));
+      else if (FIT) row.appendChild(link('Practise with Mada AI', FIT + (p.next.competency ? '?mode=competency&competency=' + encodeURIComponent(p.next.competency) : p.next.question_id ? '?mode=quick&q=' + encodeURIComponent(p.next.question_id) : ''), 'btn btn-primary btn-sm'));
       n.appendChild(row);
       box.appendChild(n);
     }

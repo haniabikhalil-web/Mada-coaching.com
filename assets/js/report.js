@@ -139,6 +139,7 @@
       if (!r.ok) return say('We could not find that report.');
       return r.json().then(function (row) {
         if (!row || !row.public_report) return say('We could not find that report.');
+        app.setAttribute('data-coach', '1');   // the signed-in person is not the candidate
         render(row.public_report);
         var note = el('p', 'muted', 'Coach view. Status: ' + (row.status || 'unknown') + (row.hold_reason ? ' (' + row.hold_reason + ')' : '') + '. This is not the signed-in account\u2019s own report.');
         app.insertBefore(note, app.firstChild);

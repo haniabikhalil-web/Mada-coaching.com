@@ -2479,6 +2479,25 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 .fit .card+.card{margin-top:14px}
 .fit .fit-list .card+.card,.fit .fit-stats .card+.card,.fit .fit-two .card+.card,.fit .fit-scorecard .card+.card{margin-top:0}
 .fit .card>h3:first-child,.fit-report .card>h3:first-child{margin-top:0}
+.fit-rq[open] .fit-rq-a{display:none}
+.fit-rq-a{display:block;font-weight:400;font-size:14px;line-height:1.45;color:var(--stone);margin-top:3px}
+.fit-rq-t{flex:1 1 260px}
+.fit-crit2{border-top:1px solid var(--line);padding:10px 0}
+.fit-crit2 p{margin:2px 0 0}
+.fit-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.fit-mic{margin:8px 0 0}
+.fit-fold{margin-top:14px;padding:18px}
+.fit-fold>summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.fit-fold-body{margin-top:10px}
+.fit-areas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.fit-areas .fit-pill{margin-left:8px}
+.fit-areas p{margin:4px 0 0}
+.fit-fu-q{font-weight:600;margin:10px 0 2px}
+.fit-pill.is-c-strong{background:#e3f4ea;color:#14532d}
+.fit-pill.is-c-adequate{background:var(--cobalt-tint);color:var(--cobalt)}
+.fit-pill.is-c-needs_improvement{background:var(--dawn-tint);color:#9a3412}
+.fit-send{margin-top:18px}
+@media print{.fit-send{display:none}}
 .fit-report .card>.rp-clabel+h3{margin-top:6px}
 /* fit interview */
 .fit-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:8px 0 14px}

@@ -12,24 +12,27 @@
   var PASS_LIVE = app.getAttribute('data-pass-live') === '1';
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
   var CONSENT_VERSION = '2026-10-v1';   // must match the server (interview/policy.ts)
-  var HARD_CAP_MIN = 30;                // matches the max conversation duration on the fit interviewer agent
+  var HARD_CAP_MIN = 40;                // matches the max conversation duration on the fit interviewer agent
+  var PREFS = 'mada_fit_prefs';         // level, firm and region only, so they are not asked for every time
   var C, data = null, choice = null;
 
-  var MODES = [
-    { id: 'full', title: 'Full fit interview', text: 'Introduction, motivation and behavioural questions, as in a real round.', minutes: 25 },
-    { id: 'single', title: 'Single question', text: 'One question, with follow-ups. Good for a quick rehearsal.', minutes: 8 },
-    { id: 'competency', title: 'Competency practice', text: 'Leadership, conflict, resilience or another theme.', minutes: 12 },
-    { id: 'firm', title: 'Firm-specific', text: 'A practice setting shaped around a target firm.', minutes: 20 },
-    { id: 'cv', title: 'CV-based', text: 'Questions about your own choices and experiences.', minutes: 20 },
-    { id: 'story', title: 'Practise my story', text: 'Test one of your approved stories under follow-up.', minutes: 8 },
-    { id: 'targeted', title: 'Targeted improvement', text: 'Go back to a weak spot from a report.', minutes: 12 }
-  ];
-  function modeInfo(id) { return MODES.filter(function (m) { return m.id === id; })[0]; }
+  // The modes, levels and regions come from the server, so the two cannot drift apart.
+  function modes() { return data.interview.modes; }
+  function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || '{}') || {}; } catch (e) { return {}; } }
+  function remember() {
+    try { localStorage.setItem(PREFS, JSON.stringify({ level: choice.level, firm: choice.firm, geography: choice.geography, office: choice.office })); } catch (e) {}
+  }
+  function fresh(mode, extra) {
+    var p = prefs();
+    var c = { mode: mode, difficulty: 'standard', level: p.level || 'graduate', firm: p.firm || '', geography: p.geography || '', office: p.office || '' };
+    for (var k in extra) if (extra[k]) c[k] = extra[k];
+    return c;
+  }
 
   function load(then) {
     C.loader('Getting things ready…');
     C.call('stories', { action: 'overview' }).then(function (r) {
-      if (!r.ok) return C.failed(r.message || 'We could not load this page.', function () { load(then); });
+      if (!r.ok || !r.data.interview) return C.failed(r.message || 'We could not load this page.', function () { load(then); });
       data = r.data;
       then();
     });
@@ -45,20 +48,27 @@
     return bar;
   }
 
+  function modeGrid(group) {
+    var grid = el('div', 'fit-modes');
+    Object.keys(modes()).forEach(function (id) {
+      var m = modes()[id];
+      if (m.group !== group) return;
+      var b = el('button', 'fit-mode'); b.type = 'button';
+      add(b, el('strong', null, m.label), el('span', 'small muted', m.about), el('span', 'fit-pill', 'about ' + m.minutes + ' min'));
+      b.addEventListener('click', function () { choice = fresh(id); setup(); });
+      grid.appendChild(b);
+    });
+    return grid;
+  }
+
   function home() {
     C.clear();
     var root = el('div', 'fit');
     root.appendChild(top());
     if (/[?&]paid=1/.test(location.search)) root.appendChild(el('p', 'fit-ok', 'Payment received. Choose your practice and start.'));
-    var grid = el('div', 'fit-modes');
-    MODES.forEach(function (m) {
-      var b = el('button', 'fit-mode'); b.type = 'button';
-      add(b, el('strong', null, m.title), el('span', 'small muted', m.text), el('span', 'fit-pill', 'about ' + m.minutes + ' min'));
-      b.addEventListener('click', function () { choice = { mode: m.id, difficulty: 'standard' }; setup(); });
-      grid.appendChild(b);
-    });
-    add(root, el('h2', null, 'What do you want to practise?'), grid,
-      el('p', 'muted small', 'Alex interviews and does not coach. To build your answers first, use Craft Your Stories with Nour.'));
+    add(root, el('h2', null, 'Interview with Alex'), modeGrid('main'),
+      el('h3', 'fit-h', 'Focused practice'), modeGrid('focused'),
+      el('p', 'muted small', 'Alex interviews and does not coach: your feedback comes in the report. To build your answers first, use Craft Your Stories with Nour.'));
     var history = data.progress.history;
     if (history.length) {
       var h = el('div', 'card'); h.appendChild(el('strong', null, 'Recent fit interviews'));
@@ -78,37 +88,58 @@
   function select(options, value, onChange) {
     var s = el('select');
     options.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op); });
-    s.value = value || (options[0] && options[0][0]) || '';
+    s.value = value || '';
+    if (s.selectedIndex < 0) s.selectedIndex = 0;
     s.addEventListener('change', function () { onChange(s.value); });
     onChange(s.value);
     return s;
   }
+  function pairs(o) { return Object.keys(o).map(function (k) { return [k, typeof o[k] === 'string' ? o[k] : o[k].label]; }); }
+
+  // Who the candidate is and where they are applying. Kept short: level, firm and region up front, the rest folded away.
+  function settings(form, main) {
+    var level = field('Your level', select(pairs(data.interview.levels), choice.level, function (v) { choice.level = v; }));
+    var firm = field('Target firm', select([['', 'No particular firm']].concat(pairs(data.firms).filter(function (f) { return f[0] !== 'general'; })), choice.firm, function (v) { choice.firm = v; }));
+    var region = field('Region', select([['', 'No particular region']].concat(pairs(data.interview.geographies)), choice.geography, function (v) { choice.geography = v; }));
+    var office = el('input'); office.type = 'text'; office.maxLength = 40; office.placeholder = 'For example Dubai'; office.value = choice.office;
+    office.addEventListener('input', function () { choice.office = office.value.trim(); });
+    var challenge = field('Challenge', select([['easier', 'Easier: fewer follow-ups, patient tone'], ['standard', 'Standard: as a real interviewer'], ['harder', 'Harder: presses for precision']], choice.difficulty, function (v) { choice.difficulty = v; }));
+
+    var grid = el('div', 'fit-settings');
+    add(grid, level, main ? firm : null, main ? region : null);
+    var more = el('details', 'fit-sub');
+    more.appendChild(el('summary', null, main ? 'Office and challenge level' : 'Firm, office and challenge level'));
+    var inner = el('div', 'fit-settings');
+    add(inner, main ? null : firm, main ? null : region, field('Office (optional)', office), challenge);
+    more.appendChild(inner);
+    add(form, grid, more, el('p', 'small muted', data.firm_notice));
+  }
 
   function setup(note) {
-    var m = modeInfo(choice.mode);
+    var m = modes()[choice.mode];
     C.clear();
     var root = el('div', 'fit');
     root.appendChild(top({ label: 'All practice modes', go: home }));
     var form = el('form', 'rp-form rp-wide card');
-    add(form, el('h3', null, m.title), el('p', 'muted', m.text));
+    add(form, el('h3', null, m.label), el('p', 'muted', m.about));
     if (note) { var p = el('p', 'rp-notice', note); p.setAttribute('role', 'alert'); form.appendChild(p); }
     var ready = true;
     var questions = data.questions.map(function (q) { return [q.id, q.label]; });
-    var competencies = Object.keys(data.competencies).map(function (k) { return [k, data.competencies[k]]; });
-    var firms = Object.keys(data.firms).map(function (k) { return [k, data.firms[k]]; });
+    var competencies = pairs(data.competencies);
 
-    if (choice.mode === 'single') form.appendChild(field('Question', select(questions, choice.question_id, function (v) { choice.question_id = v; })));
+    if (choice.mode === 'quick') {
+      // A link from a report names the exact bank question, which is not one of the guide topics listed here.
+      var asked = choice.question_id && !questions.some(function (q) { return q[0] === choice.question_id; }) ? [[choice.question_id, 'The question from your report']] : [];
+      form.appendChild(field('Question', select([['', 'Let Alex choose']].concat(asked, questions), choice.question_id, function (v) { choice.question_id = v; })));
+    }
+    if (choice.mode === 'deep_dive') form.appendChild(field('Competency to include', select([['', 'No preference']].concat(competencies), choice.competency, function (v) { choice.competency = v; })));
     if (choice.mode === 'competency') form.appendChild(field('Competency', select(competencies, choice.competency, function (v) { choice.competency = v; })));
     if (choice.mode === 'targeted') {
       var recurring = data.progress.next && data.progress.next.competency;
-      form.appendChild(field('Competency to work on', select(competencies, choice.competency || recurring, function (v) { choice.competency = v; }),
+      var auto = data.progress.history.length ? [['', 'Choose from my last reports']] : [];
+      form.appendChild(field('Competency to work on', select(auto.concat(competencies), choice.competency || recurring, function (v) { choice.competency = v; }),
         choice.question_id ? 'This also repeats the question from your report.' : null));
     }
-    if (choice.mode === 'firm') {
-      form.appendChild(field('Firm', select(firms, choice.firm, function (v) { choice.firm = v; })));
-      form.appendChild(el('p', 'small muted', data.firm_notice));
-    }
-    if (choice.mode === 'full') form.appendChild(field('Target firm (optional)', select([['', 'No particular firm']].concat(firms), choice.firm, function (v) { choice.firm = v; })));
     if (choice.mode === 'story') {
       var stories = data.stories.filter(function (s) { return s.approved && !s.archived; });
       if (!stories.length) {
@@ -123,13 +154,13 @@
     }
     if (!ready) { root.appendChild(form); C.app.appendChild(root); return; }
 
+    settings(form, m.group === 'main' || choice.mode === 'cv');
     if (choice.mode !== 'cv' && choice.mode !== 'story' && data.has_cv) {
       var l = el('label', 'rp-check'); var cv = el('input'); cv.type = 'checkbox'; cv.checked = !!choice.use_cv;
       cv.addEventListener('change', function () { choice.use_cv = cv.checked; });
       add(l, cv, el('span', null, 'Let Alex read my CV and ask about it'));
       form.appendChild(l);
     }
-    form.appendChild(field('Difficulty', select([['easier', 'Easier: fewer follow-ups, patient tone'], ['standard', 'Standard: as a real interviewer'], ['harder', 'Harder: presses for precision']], choice.difficulty, function (v) { choice.difficulty = v; })));
 
     var box = el('div', 'rp-consent');
     var det = el('details'); det.appendChild(el('summary', null, 'Before you start'));
@@ -153,7 +184,7 @@
     var go = el('button', 'btn btn-primary', 'Start the interview'); go.type = 'submit'; go.disabled = true;
     cb.addEventListener('change', function () { go.disabled = !cb.checked; });
     form.appendChild(go);
-    form.addEventListener('submit', function (e) { e.preventDefault(); if (cb.checked) { go.disabled = true; checkMic(begin); } });
+    form.addEventListener('submit', function (e) { e.preventDefault(); if (cb.checked) { go.disabled = true; remember(); checkMic(begin); } });
     root.appendChild(form);
     C.app.appendChild(root);
   }
@@ -182,7 +213,7 @@
   function begin() {
     C.loader('Alex is getting ready…', 'This usually takes a few seconds.');
     var body = { product: 'fit', mode: choice.mode, difficulty: choice.difficulty, consent: true, consent_version: CONSENT_VERSION };
-    ['question_id', 'competency', 'firm', 'story_id', 'report_id'].forEach(function (k) { if (choice[k]) body[k] = choice[k]; });
+    ['level', 'firm', 'geography', 'office', 'question_id', 'competency', 'story_id', 'report_id'].forEach(function (k) { if (choice[k]) body[k] = choice[k]; });
     if (choice.use_cv) body.use_cv = true;
     C.call('interview-start', body).then(function (r) {
       if (r.ok) return connect(r.data);
@@ -237,7 +268,8 @@
     var end = el('button', 'call-btn call-btn-end', 'End interview'); end.type = 'button'; end.disabled = true;
     add(bar, mute, end);
     var side = el('div', 'call-side');
-    add(side, orbWrap, el('p', 'call-name', 'Alex · Interviewer'), stat, clock, left, bar);
+    var mic = el('p', 'small muted fit-mic'); mic.setAttribute('role', 'status');
+    add(side, orbWrap, el('p', 'call-name', 'Alex · Interviewer'), stat, clock, left, bar, mic);
     var main = el('div', 'call-main');
     add(main, warn, el('p', 'call-tr-title', (s.plan && s.plan.mode_label) || 'Fit interview'), tr);
     add(stage, side, main);
@@ -293,7 +325,7 @@
         if (aborted) { try { if (conv) conv.endSession(); } catch (e) {} return; }
         connected = true; clearTimeout(stall); stall = null;
         window.addEventListener('beforeunload', leaving);
-        setMode('listening'); end.disabled = false; mute.disabled = false; t0 = Date.now();
+        setMode('listening'); end.disabled = false; mute.disabled = false; t0 = Date.now(); mic.textContent = 'Your microphone is on';
         var planned = minutes * 60, hard = Math.min(HARD_CAP_MIN, minutes + 5) * 60;
         timer = setInterval(function () {
           var sec = Math.floor((Date.now() - t0) / 1000);
@@ -316,6 +348,7 @@
         muted = !muted;
         try { c.setMicMuted(muted); } catch (e) { muted = !muted; return; }
         mute.textContent = muted ? 'Unmute' : 'Mute'; mute.classList.toggle('is-on', muted);
+        mic.textContent = muted ? 'Your microphone is muted: Alex cannot hear you' : 'Your microphone is on';
       });
       end.addEventListener('click', function () {
         if (!window.confirm('End the interview now? Your report covers what you have said so far.')) return;
@@ -358,8 +391,8 @@
       var p = new URLSearchParams(location.search);
       load(function () {
         var mode = p.get('mode');
-        if (mode && modeInfo(mode)) {
-          choice = { mode: mode, difficulty: 'standard', question_id: p.get('q'), competency: p.get('competency'), story_id: p.get('story'), report_id: p.get('report') };
+        if (mode && modes().hasOwnProperty(mode)) {
+          choice = fresh(mode, { question_id: p.get('q'), competency: p.get('competency'), story_id: p.get('story'), report_id: p.get('report') });
           return setup();
         }
         home();
