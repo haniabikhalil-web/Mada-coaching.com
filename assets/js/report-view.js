@@ -167,6 +167,12 @@
   });
 
   function render(r, mount, ins, level, study, debrief) {
+    // Fit interview reports have their own shape and are drawn by fit-report.js.
+    if (r && r.kind === 'fit_v1') {
+      if (window.MadaFitReport) return window.MadaFitReport.render(r, mount);
+      mount.textContent = 'This report could not be shown. Reload the page to try again.';
+      return;
+    }
     var MI = window.MadaInsights || null;
     var om = MI && ins ? MI.othersMap(ins) : {};
     // What the candidate had open, so the second render does not take it away from them. The report is drawn once on

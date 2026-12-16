@@ -130,6 +130,12 @@
       if (!b) return signInForm('Your session expired. Sign in again.');
       if (wantsPass && PASS_LIVE && !b.pass && !paidReturn) { wantsPass = false; return payScreen(); }
       if (b.free && !b.pass && b.credits === 0 && !paidReturn) return setup('Your first AI interview is free. Choose your interviewer and case below. No payment needed.');
+      // Paid from the fit interview page: go back there.
+      if (paidReturn && (b.pass || b.credits > 0)) {
+        var back = null;
+        try { back = sessionStorage.getItem('mada_after_pay'); sessionStorage.removeItem('mada_after_pay'); } catch (e) {}
+        if (back === 'fit') return location.replace('../../fit-interview/?paid=1');
+      }
       if (b.pass || b.credits > 0) return setup(paidReturn ? (passReturn ? 'Subscription active. You are ready to start.' : 'Payment received. You are ready to start.') : undefined);
       if (paidReturn && tries < 10) { loader('Confirming your payment\u2026'); return setTimeout(function () { gate(tries + 1); }, 3000); }
       payScreen(paidReturn ? 'We have not received your payment yet. If you were charged, email us and we will sort it out.' : undefined);

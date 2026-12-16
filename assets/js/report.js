@@ -116,6 +116,7 @@
         study = j.reports[0].study || null;
         debrief = j.reports[0].debrief || null;
         render(shown, undefined, level);
+        if (shown.kind === 'fit_v1') { app.appendChild(backLink()); return; }
         // Benchmarks and next focus load after the report, so a slow or failed insights call never hides the report.
         post('/functions/v1/interview-insights', {}, token).then(function (ir) { return ir.ok ? ir.json() : null; })
           .then(function (ins) { if (ins) { render(shown, ins, level); app.appendChild(backLink()); } }, function () {});

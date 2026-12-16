@@ -2,7 +2,7 @@
 
 DOMAIN = 'mada-coaching.com'
 EMAIL = 'hello@mada-coaching.com'
-VERSION = '176'   # bump to force browsers to reload CSS/JS after changes
+VERSION = '177'   # bump to force browsers to reload CSS/JS after changes
 
 GA_ID = 'G-0JW66CX0T1'   # Google Analytics 4 measurement ID
 
@@ -49,6 +49,15 @@ LEARN_LISTED = True    # Academy listed on /ai/ and elsewhere (15 Nov, at Hani's
 # ElevenLabs with ELEVENLABS_LEARN_COACH_AGENT_ID set, and the recording notice added to the Privacy page. Keep False until all three are done.
 LEARN_VOICE_LIVE = True
 LEARN_VOICE_PUBLIC = True  # True: Talk with Nour shows to every signed-in learner. False: only on the private link /ai/learn/?coach=nour.
+
+# Fit interview preparation: Craft Your Stories with Nour (ai/stories/) and the Fit Interview (ai/fit-interview/).
+# FIT_PREP_LIVE builds the two pages (noindex and linked from nowhere) so they can be tried on the live site. It needs the
+# `stories` function and the fit migration deployed. Fit interviews also need the fit interviewer agent in ElevenLabs and the
+# ELEVENLABS_FIT_AGENT_ID secret (mada-ai docs/fit-interviewer-agent.md). Set a LISTED flag to True to show that one to
+# candidates: links, My Mada tiles, page copy and the matching privacy wording.
+FIT_PREP_LIVE = True
+STORIES_LISTED = False    # Craft Your Stories with Nour, shown on the Academy page and in My Mada
+FIT_LISTED = False        # the Fit Interview, shown on the Mada AI page and in My Mada
 
 # Mada AI interview reports (ai/report/). Both values are public by design (the publishable key is
 # meant for browsers). Leave the key as None until the Phase A functions are deployed: the report
