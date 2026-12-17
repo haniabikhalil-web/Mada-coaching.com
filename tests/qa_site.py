@@ -55,7 +55,7 @@ for p in sorted(pages):
                 bad('anchor', f'{here} -> {h} (no #{frag} there)')
 
 print('== metadata')
-PUBLIC = {'/', '/how-it-works/', '/expert/', '/academy/', '/ai/', '/coaches/', '/about/', '/resources/', '/book/',
+PUBLIC = {'/', '/how-it-works/', '/expert/', '/academy/', '/ai/', '/pricing/', '/coaches/', '/about/', '/resources/', '/book/',
           '/privacy/', '/terms/', '/refunds/', '/cookies/'}
 sitemap = set(re.findall(r'<loc>https?://[^/]+(/[^<]*)</loc>', open(os.path.join(ROOT, 'sitemap.xml')).read()))
 for p in sorted(pages):
@@ -100,6 +100,9 @@ print('== prices')
 for p in sorted(pages):
     s, u = open(p).read(), url_of(p)
     if '$750' in s: bad('price', f'{u} still shows $750 for the Full Journey')
+    # plans replaced by the Prep Pass are no longer offered (the legal pages may still name subscriptions bought earlier)
+    for old in ('Practice Pass', '$100/mo', '$150 a month', '$20/month', '$400/month', 'All Access'):
+        if u in PUBLIC and u not in ('/privacy/', '/terms/', '/refunds/') and old in s: bad('price', f'{u} still says "{old}"')
 
 print()
 print('PROBLEMS:', dict(problems) or 'none')

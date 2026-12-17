@@ -95,7 +95,7 @@ def academy(modules, lessons, videos, exercises, price):
                    '@graph': [course, breadcrumb('academy', 'Mada Academy')]})
 
 
-def mada_ai(practice_price, pass_price, maths_price):
+def mada_ai(practice_price, pass30_price, pass90_price):
     svc = {
         '@type': 'Service',
         '@id': _url('ai/') + '#service',
@@ -112,10 +112,10 @@ def mada_ai(practice_price, pass_price, maths_price):
             'itemListElement': [
                 {'@type': 'Offer', 'name': 'AI case interview', 'price': str(practice_price),
                  'priceCurrency': 'USD'},
-                {'@type': 'Offer', 'name': 'Practice Pass', 'price': str(pass_price),
-                 'priceCurrency': 'USD', 'category': 'subscription'},
-                {'@type': 'Offer', 'name': 'Case Math Mastery', 'price': str(maths_price),
-                 'priceCurrency': 'USD', 'category': 'subscription'},
+                {'@type': 'Offer', 'name': 'Prep Pass, 30 days', 'price': str(pass30_price),
+                 'priceCurrency': 'USD'},
+                {'@type': 'Offer', 'name': 'Prep Pass, 90 days', 'price': str(pass90_price),
+                 'priceCurrency': 'USD'},
             ],
         },
     }

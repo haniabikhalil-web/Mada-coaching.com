@@ -2,7 +2,7 @@
 
 DOMAIN = 'mada-coaching.com'
 EMAIL = 'hello@mada-coaching.com'
-VERSION = '179'   # bump to force browsers to reload CSS/JS after changes
+VERSION = '180'   # bump to force browsers to reload CSS/JS after changes
 
 GA_ID = 'G-0JW66CX0T1'   # Google Analytics 4 measurement ID
 
@@ -26,20 +26,21 @@ BOOKING = {
 # informational and Tatiana's button opens a waitlist email. Flip to True only after the voice
 # session, payment and report flow are built and tested end to end.
 AI_PRACTICE_LIVE = True
-AI_PRACTICE_PRICE_USD = 30   # per single interview; shown on the Mada AI page. Revisit once real call costs are known.
+AI_PRACTICE_PRICE_USD = 19   # one AI interview. Must match SINGLE_INTERVIEW_CENTS in mada-ai.
 FREE_FIRST_LIVE = True      # The first AI case interview is free (one per account, limited places per day). Set False to hide the free-interview wording; also set the FREE_FIRST_DAILY_LIMIT secret to 0.
-AI_PASS_LIVE = True        # Practice Pass is on sale (Case Interviews today; Fit joins when built).
-AI_PASS_PRICE_USD = 100      # Practice Pass: unlimited interviews a month, subject to fair use.
-ACADEMY_PRICE_USD = 150   # Mada Academy: its own monthly subscription, separate from the Practice Pass. Must match the Stripe price.
-# Math Drills are included with an active Practice Pass at no extra cost; standalone stays MATHS_PRICE_USD.
+# Mada AI Prep Pass: one payment, no renewal. Prices must match PREP_PLANS in mada-ai (_shared/interview/prep.ts).
+PREP30_PRICE_USD = 49
+PREP90_PRICE_USD = 119
+EXTRA_HOUR_PRICE_USD = 15
+PREP_COACH_PRICE_USD = 449
+PREP_COACH_LIVE = False    # The coach bundle. Set True only with COACH_BUNDLE_ON_SALE in mada-ai, once coaches agree the rate.
 
 # Mada AI maths drills (ai/maths/). While MATHS_PAID_LIVE is False the page is the open, free practice page (unlinked,
 # hidden from search). Flip to True only after the backend is deployed and the Stripe price, webhook events and
-# customer portal are set up and tested: then visitors sign in and subscribe for MATHS_PRICE_USD a month.
+# customer portal are set up and tested: then visitors sign in; the drills are included in the Prep Pass.
 MATHS_PAID_LIVE = True
-MATHS_PRICE_USD = 20
 
-# Mada AI Introduction to Case Solving (ai/learn/). Modules 1 and 2 are free with sign-in; the rest is included with the Practice Pass.
+# Mada AI Introduction to Case Solving (ai/learn/). Modules 1 and 2 are free with sign-in; the rest is included in the Prep Pass.
 # Flip to True only after the learn-state and learn-tutor functions and the learn_* migration are deployed.
 LEARN_LIVE = True      # the course works at /ai/learn/ (noindex, not in the sitemap)
 READINESS_LIVE = True     # the assessment works at /ai/readiness/ (noindex, not in the sitemap)
