@@ -70,11 +70,11 @@ FULL_JOURNEY = {
 
 # ---------------------------------------------------------------- AI
 # Published cases set in the Middle East, counted from the live case library in mada-ai (interview/case_key.ts and
-# interview/library) on 17 Dec 2026: 136 live cases, 130 of them in the region. Update when the library changes.
-CASES_TOTAL = 136
-CASES_MIDDLE_EAST = 130
+# interview/library) after the 15 added on 17 Dec 2026 (mada-ai PR 217): 151 live cases, 145 of them in the region. Update when the library changes.
+CASES_TOTAL = 151
+CASES_MIDDLE_EAST = 145
 # What the site advertises, by the owner's decision on 17 Dec 2026: 150+ Middle East cases, with the library growing to meet it.
-# The live library held 136 (130 Middle East) that day. Publish the rest before launch; until then the claim runs ahead of the product.
+# The live library holds 151 (145 Middle East) once mada-ai PR 217 is merged, so about five more Middle East cases are needed before "150+" is literally true.
 CASES_ADVERTISED = 150
 
 AI_TOOLS = [
