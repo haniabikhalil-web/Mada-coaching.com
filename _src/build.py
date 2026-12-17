@@ -131,13 +131,14 @@ def faq(items, ids=None):
 
 
 def cta_band(ctx, title='Tell us where you are. We&rsquo;ll help you find the next step.',
-             text='Start with a free 20-minute intro call. No obligation to continue.'):
+             text='Start with a free 20-minute intro call. No obligation to continue.', second=None):
+    second = second or (ctx.url('expert'), 'See Mada Experts')
     return f'''
 <section class="tight"><div class="wrap">
   <div class="cta-band reveal">
     <h2>{title}</h2>
     <p>{text}</p>
-    <div class="btn-row">{intro_btn(ctx, 'btn-light')}<a class="btn btn-ghost" href="{ctx.url('expert')}">See Mada Experts</a></div>
+    <div class="btn-row">{intro_btn(ctx, 'btn-light')}<a class="btn btn-ghost" href="{second[0]}">{second[1]}</a></div>
     <span class="sun" aria-hidden="true"></span>
   </div>
 </div></section>'''

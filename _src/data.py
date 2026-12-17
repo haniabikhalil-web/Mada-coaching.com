@@ -69,6 +69,11 @@ FULL_JOURNEY = {
 }
 
 # ---------------------------------------------------------------- AI
+# Published cases set in the Middle East, counted from the live case library in mada-ai (interview/case_key.ts and
+# interview/library) on 17 Dec 2026: 136 live cases, 130 of them in the region. Update when the library changes.
+CASES_TOTAL = 136
+CASES_MIDDLE_EAST = 130
+
 AI_TOOLS = [
     {'name': 'AI CV Review', 'icon': 'doc', 'stage': 'later',
      'desc': 'Upload your consulting CV and receive structured feedback and recommendations.'},

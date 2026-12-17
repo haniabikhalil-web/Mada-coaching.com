@@ -4,7 +4,7 @@ import json
 import html as _html
 from build import (Ctx, page, icon, faq, cta_band, intro_btn, book_href, waitlist_href, mailto, C)
 import seo as SEO
-from data import (STAGES, FULL_JOURNEY, AI_TOOLS, HANI, COACHES, TESTIMONIALS, SEGMENTS, PRINCIPLES, faq_full)
+from data import (CASES_MIDDLE_EAST, STAGES, FULL_JOURNEY, AI_TOOLS, HANI, COACHES, TESTIMONIALS, SEGMENTS, PRINCIPLES, faq_full)
 
 
 # ---------------------------------------------------------------- shared blocks
@@ -30,7 +30,7 @@ def more_coaches_card(ctx, n):
     return f'''<a class="card reveal" href="{ctx.url('coaches')}" style="display:flex;flex-direction:column;justify-content:center;gap:10px;text-decoration:none;color:inherit">
   <h3>See the other coaches</h3>
   <p class="muted">Ex-MBB, Tier 2 strategy firms and Big Four strategy practices. Filter by firm or school.</p>
-  <span>Meet all our coaches <span class="arrow" aria-hidden="true">&rarr;</span></span>
+  <span class="link-more">Meet all our coaches</span>
 </a>'''
 
 
@@ -80,18 +80,10 @@ def coach_filters():
 </div>'''
 
 
-def testimonial_cards():
-    """Two balanced columns, so one long testimonial does not stretch its neighbour into empty space."""
-    def card(q, n, loc, coaches):
-        by = f'<br><span class="coached"><b>Coached by:</b> {" &middot; ".join(coaches)}</span>' if coaches else ''
-        return f'''<figure class="quote reveal" style="margin:0"><p>{q}</p>
-<footer><b>{n}</b><br>{loc}{by}</footer></figure>'''
-    cols, heights = ([], []), [0, 0]
-    for t in TESTIMONIALS:
-        i = 0 if heights[0] <= heights[1] else 1
-        cols[i].append(card(*t))
-        heights[i] += len(t[0]) + 120
-    return ''.join(f'<div class="quote-col">{"".join(c)}</div>' for c in cols if c)
+def text_link(label, href, track='', extra=''):
+    """The one tertiary action style: a plain link with an arrow, never underlined, never inside a sentence."""
+    t = f' data-lp="{track}"' if track else ''
+    return f'<a class="link-more" href="{href}"{t}{extra}>{label}</a>'
 
 
 def feedback_cards():
@@ -126,9 +118,6 @@ def principles_block():
         dark = ' dark' if i == 0 else ''
         out.append(f'<div class="card{dark} reveal">{icon(ic)}<h3>{t}</h3><p>{d}</p></div>')
     return ''.join(out)
-
-
-HORIZON = '''<div class="horizon" aria-hidden="true"><span class="h-line"></span><span class="h-sun"></span></div>'''
 
 
 # ---------------------------------------------------------------- home
@@ -175,17 +164,12 @@ def home():
     u = ctx.url
     arrow = '<span class="arrow" aria-hidden="true">&rarr;</span>'
 
-    hero = f'''<section class="hero">
-  <div class="hero-ar" lang="ar" aria-hidden="true">مدى</div>
-  <div class="wrap" style="position:relative">
-    <p class="eyebrow">Mada Academy &middot; Mada AI &middot; Mada Experts</p>
-    <h1 class="hm-h1"><span>Learn smarter.</span><span>Practise better.</span><span>Interview confidently.</span></h1>
-    <p class="lede">Your complete consulting preparation and career development platform. Master the fundamentals, practise realistic interviews and get personalised guidance from experienced consultants, all in one place.</p>
-    <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="get_started">Get started for free {arrow}</a><a class="btn btn-ghost" href="#pillars">Explore Mada {arrow}</a></div>
-    <p class="hero-sub">Prefer to talk to a person first? {intro_btn(ctx, 'btn-link', 'Book a free intro call')}</p>
-    {HORIZON}
-  </div>
-</section>'''
+    hero = f'''<header class="subhero"><div class="wrap">
+  <p class="eyebrow">Mada Academy &middot; Mada AI &middot; Mada Experts</p>
+  <h1 class="h1-lines"><span>Learn smarter.</span> <span>Practise better.</span> <span>Interview confidently.</span></h1>
+  <p class="lede">Learn the fundamentals, practise realistic interviews and get guidance from experienced consultants, all in one place.</p>
+  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="get_started">Get started for free</a><a class="btn btn-ghost" href="#pillars">Explore Mada</a>{intro_btn(ctx, 'btn-text')}</div>
+</div></header>'''
 
     coaches = f'''<section><div class="wrap">
     <div class="section-head reveal">
@@ -251,7 +235,7 @@ def how_it_works():
   <div><span class="badge {'rise' if rise else 'get'}">{'Rise' if rise else 'Get in'} &middot; Step {s['num']}</span>
     <h2 style="margin-top:16px">{s['name']}</h2><p class="lede" style="margin-top:12px">{s['line']}</p></div>
   <div><p>{intro}</p><ul class="checks">{lis}</ul>
-    <p style="margin-top:20px"><a href="{u('expert#' + s['id'])}">{s['name']} services and prices <span class="arrow" aria-hidden="true">&rarr;</span></a></p></div>
+    <p style="margin-top:20px"><a class="btn btn-ghost" href="{u('expert#' + s['id'])}">{s['name']} services and prices</a></p></div>
 </div>''')
 
     body = f'''
@@ -309,8 +293,9 @@ def how_it_works():
 def book_btn(key, label, text, cls='btn-light', track='book'):
     href = book_href(key, label)
     ext = ' target="_blank" rel="noopener"' if href.startswith('http') else ''
-    return (f'<a class="btn {cls} btn-sm" href="{href}"{ext} data-lp="{track}" data-lp-value="{key}">'
-            f'{text} <span class="arrow" aria-hidden="true">&rarr;</span></a>')
+    size = '' if cls == 'btn-primary' and key == 'full-journey' else ' btn-sm'
+    return (f'<a class="btn {cls}{size}" href="{href}"{ext} data-lp="{track}" data-lp-value="{key}">'
+            f'{text}</a>')
 
 
 def svc_row(ctx, svc, rise=False, stage=None, stage_anchor=False):
@@ -419,8 +404,8 @@ def services():
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada Experts &middot; 1:1 coaching</p>
   <h1>Expert guidance. At every stage of your career.</h1>
-  <p class="lede">Work one to one with experienced consultants to position yourself, secure interviews, land offers and build a career once you are in.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="#coaching">Explore coaching <span class="arrow" aria-hidden="true">&darr;</span></a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
+  <p class="lede">Work one to one with experienced consultants, from your first application to your career once you are in.</p>
+  <div class="btn-row"><a class="btn btn-primary" href="#coaching">Explore coaching</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
 </div></header>
 
 <section class="tight" style="padding-bottom:0">
@@ -432,20 +417,18 @@ def services():
 
 <section id="full-journey" class="tight">
   <div class="wrap">
-    <div class="featured reveal">
+    <div class="featured fj reveal">
       <div>
-        <span class="badge get">Position &rarr; Connect &rarr; Land</span>
-        <h2>The Full Journey</h2>
-        <p class="outcome">{fj['outcome']}</p>
-        <p class="best"><b>Best for:</b> {fj['best']}</p>
+        <p class="eyebrow">The Full Journey</p>
+        <h2>From your first application to your first day and beyond.</h2>
+        <p class="fj-lede">A complete coaching engagement covering career positioning, applications, networking, interview preparation, offer negotiation and post-offer mentorship, with the same coach throughout.</p>
         <ul class="checks">{fj_inc}</ul>
       </div>
       <div class="fj-buy">
-        <p class="fj-k">Package &middot; one engagement</p>
         <p class="fj-amt">{fj['expert']}</p>
-        <p class="fj-save">{fj['saving']}</p>
+        <p class="fj-k">One package, paid once</p>
         {book_btn(fj['key'], 'The Full Journey', 'Start your full journey', 'btn-primary')}
-        <p class="fj-note">Not sure it is right for you? {intro_btn(ctx, 'btn-link', 'Book a free intro call')}</p>
+        {intro_btn(ctx, 'btn-ghost')}
       </div>
     </div>
   </div>
@@ -467,7 +450,7 @@ def services():
     </div>
   </div>
 </section>
-{cta_band(ctx, 'Not sure which service you need?', 'Tell us where you are on a free 20-minute call and we&rsquo;ll point you to the right starting step.')}
+{cta_band(ctx, 'Not sure which service you need?', 'Tell us where you are on a free 20-minute call and we&rsquo;ll point you to the right starting step.', ('#coaching', 'Explore coaching'))}
 '''
     page('expert', 'Consulting career coaching, one to one',
          'Coaching from experienced consultants and official interviewers: positioning and CV, applications, '
@@ -537,8 +520,7 @@ def plan_cards(ctx):
         band_cta, band_href = 'See coaching', u('expert')
     return f'''<div class="plans">{''.join(cards)}</div>
 <div class="plan-band"><div><h3>Want a consultant in your corner?</h3><p>{band_text}</p></div><a class="btn btn-primary" href="{band_href}" data-lp="plan_coach">{band_cta}</a></div>
-<p class="plan-side">Only need one interview? <b>${C.AI_PRACTICE_PRICE_USD}</b>. <a href="{start}?plan=single" data-lp="plan_single">Buy one interview</a>. Move up to a pass within 7 days and we take it off the price.</p>
-<p class="plan-side">Universities and student clubs: <a href="mailto:{C.EMAIL}?subject=Mada%20AI%20for%20our%20university">talk to us</a>.</p>'''
+<p class="plan-side">{text_link(f'Buy a single interview, ${C.AI_PRACTICE_PRICE_USD}', start + '?plan=single', 'plan_single')}<span>Move up to a pass within 7 days and we take it off the price.</span></p>'''
 
 
 def _pass_note():
@@ -621,109 +603,86 @@ def ai():
 
     def face(p, n):
         return f'<img src="{ctx.asset("img/interviewers/" + p["img"] + ".jpg")}" alt="{p["name"]}, {p["title"]}" width="{n}" height="{n}">'
-    layal = next(p for p in INTERVIEWER_PROFILES if p['name'] == 'Layal')
 
-    # ---- hero: what an interview looks like, including an exhibit the interviewer shares when asked
-    exhibit = ''.join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in
-                      (('Fuel', '42'), ('Aircraft lease', '18'), ('Crew', '11'), ('Airport and navigation fees', '9')))
-    demo = f'''<figure class="mai-room" aria-label="Illustrative case interview">
-    <div class="mai-room-top">{face(layal, 48)}<div><b>Layal</b><span>Principal, case interview</span></div><span class="mai-time"><i aria-hidden="true"></i>08:12</span></div>
-    <div class="mai-talk">
-      <p class="mai-ai">Your client is a Gulf airline weighing a new route. How would you decide whether it should launch?</p>
-      <p class="mai-you">Demand first, then the economics of each flight. Do we have the costs?</p>
-      <p class="mai-ai">I am sharing Exhibit 1 on your screen.</p>
-      <div class="mai-exhibit"><table><caption>Exhibit 1: cost per return flight, US$ thousand</caption><tbody>{exhibit}</tbody></table></div>
-    </div>
-    <figcaption>Illustrative interview</figcaption>
-  </figure>'''
-
-    path = [('learn', 'Learn', 'Mada Academy'), ('prepare', 'Prepare', 'Your stories' if stories else 'Your stories, coming soon'),
-            ('practise', 'Practise', 'Mock interviews'), ('improve', 'Improve', 'Reports')]
-    path_html = ''.join(f'<li><a href="#stage-{k}"><b>{v}</b><span>{n}</span></a></li>' for k, v, n in path)
     cfg_url = C.SUPABASE_URL if C.SUPABASE_PUBLISHABLE_KEY else ''
     cfg_key = C.SUPABASE_PUBLISHABLE_KEY or ''
     hero = f'''
 <header class="subhero mai-hero"><div class="wrap">
-  <div class="mai-hero-grid">
-    <div class="mai-hero-copy">
-      <p class="eyebrow">Mada AI</p>
-      <h1><span>Learn smarter.</span> <span>Practise better.</span> <span>Interview confidently.</span></h1>
-      <p class="lede">Consulting interview preparation in one place: a structured course, spoken mock {'case and fit ' if fit else 'case '}interviews and scored feedback.</p>
-      <div class="btn-row" id="mai-actions"><a class="btn btn-primary" href="{start}" data-lp="free_interview">{cta}</a><a class="btn btn-ghost" href="{u('ai/learn')}" data-lp="get_started">Start learning free</a></div>
-      <p class="mai-fine" id="mai-fine">{'No card needed. Free interviews are limited each day. ' if free_first else ''}Prep Passes from ${C.PREP30_PRICE_USD}, paid once.</p>
-      <div class="mai-return" id="mai-return" data-api="{cfg_url}" data-key="{cfg_key}" data-account="{u('ai/account')}" data-start="{start}" hidden>
-        <p class="mai-who"></p>
-        <p class="mai-pass" hidden></p>
-        <p class="mai-links"><a href="{u('ai/learn')}">Continue learning</a><a href="{u('ai/reports')}">My reports</a></p>
-      </div>
-    </div>
-    {demo}
+  <p class="eyebrow">Mada AI</p>
+  <h1 class="h1-lines"><span>Learn smarter.</span> <span>Practise better.</span> <span>Interview confidently.</span></h1>
+  <p class="lede">A structured course, spoken mock {'case and fit ' if fit else 'case '}interviews and scored feedback, in one place.</p>
+  <div class="btn-row" id="mai-actions"><a class="btn btn-primary" href="{start}" data-lp="free_interview">{cta}</a><a class="btn btn-ghost" href="{u('ai/learn')}" data-lp="get_started">Start learning free</a></div>
+  <div class="mai-return" id="mai-return" data-api="{cfg_url}" data-key="{cfg_key}" data-account="{u('ai/account')}" data-start="{start}" hidden>
+    <p class="mai-who"></p>
+    <p class="mai-pass" hidden></p>
+    <p class="mai-links"><a href="{u('ai/learn')}">Continue learning</a><a href="{u('ai/reports')}">My reports</a></p>
   </div>
-  <nav aria-label="The four stages"><ol class="mai-path">{path_html}</ol></nav>
 </div></header>'''
 
     # ---- the four stages, each with a small picture of the real thing
-    def stage(key, verb, product, text, visual, items, access, actions, soon=False):
+    def stage(key, ic, verb, product, visual, text, items, access, actions, third='', soon=False):
         pill = '<span class="mai-soon">Coming soon</span>' if soon else ''
-        return (f'<article class="mai-stage" id="stage-{key}"><header><h3>{verb}</h3><p>{product}</p>{pill}</header>'
+        return (f'<article class="mai-stage" id="stage-{key}"><header>{pill}{icon(ic)}<p class="mai-verb">{verb}</p><h3>{product}</h3></header>'
                 f'<div class="mai-vis">{visual}</div><p class="mai-text">{text}</p>{_checks(items)}'
-                f'<footer><p class="mai-access">{access}</p><div class="mai-acts">{actions}</div></footer></article>')
+                f'<footer><p class="mai-access">{access}</p><div class="mai-acts">{actions}</div><p class="mai-third">{third}</p></footer></article>')
 
     def btn(label, href, track, primary=False):
         return f'<a class="btn {"btn-primary" if primary else "btn-ghost"}" href="{href}" data-lp="{track}">{label}</a>'
 
-    def more(label, href, track):
-        return f'<a class="mai-more" href="{href}" data-lp="{track}">{label}</a>'
-
     thumbs = ''.join(f'<figure><img src="{ctx.asset("img/academy/" + f + ".svg")}" alt="" loading="lazy" width="320" height="180"><figcaption>{t}</figcaption></figure>'
                      for f, t in (('wv-17', 'Building a Profitability Tree'), ('wv-14', 'Market Sizing: Top-Down')))
     learn_vis = f'<div class="mai-thumbs">{thumbs}</div><p class="mai-line"><b>Nour</b> What is your first branch, and why does it come first?</p>'
-    learn = stage('learn', 'Learn', 'Mada Academy', 'Learn how cases work before you are tested on them.', learn_vis,
+    learn = stage('learn', 'book', 'Learn', 'Mada Academy', learn_vis, 'Learn how cases work before you are tested on them.',
                   [f'{A.MODULES} modules and {A.LESSONS} lessons, with exercises marked for you', f'{A.VIDEOS} animated videos', 'Nour, an AI tutor you can talk or type to'],
                   'First two lessons free, the rest in any Prep Pass',
-                  btn('Start learning', u('ai/learn'), 'academy_card', True) + more('See the curriculum', u('academy'), 'academy_curriculum'))
+                  btn('Start learning', u('ai/learn'), 'academy_card', True) + btn('See the curriculum', u('academy'), 'academy_curriculum'))
 
     lengths = ''.join(f'<span{" class=on" if i == 0 else ""}>{t}</span>' for i, t in enumerate(('Full story', '30 sec', '90 sec', '3 min')))
     star = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in
                    (('Situation', 'A student event lost its main sponsor.'), ('Your part', 'You rebuilt the budget and approached new backers.'), ('Result', 'The event ran on the planned date.')))
     prep_vis = f'<p class="mai-q">Tell me about a time you led through a setback.</p><div class="mai-tabs" aria-hidden="true">{lengths}</div><dl class="mai-star">{star}</dl>'
-    prepare = stage('prepare', 'Prepare', 'Craft Your Stories with Nour', 'Turn what you have done into fit interview answers that hold up to follow-ups.', prep_vis,
-                    ['Guided questions until your own part is clear', 'A full story and shorter versions of it', 'Saved stories you can edit and return to'],
+    guide = u('resources') + '#guide-how-to-build-a-star-story-bank'
+    prepare = stage('prepare', 'doc', 'Prepare', 'Craft Your Stories', prep_vis, 'Turn what you have done into fit interview answers that hold up to follow-ups.',
+                    ['Guided questions from Nour until your own part is clear', 'A full story and shorter versions of it', 'Saved stories you can edit and return to'],
                     'First story free, more with any Prep Pass' if stories else 'Not open yet. Our guide is free to read today.',
-                    (btn('Build a story', u('ai/stories'), 'fit_card') + more('STAR story guide', u('resources') + '#guide-how-to-build-a-star-story-bank', 'story_guide'))
-                    if stories else btn('Read the story guide', u('resources') + '#guide-how-to-build-a-star-story-bank', 'story_guide'),
+                    (btn('Build a story', u('ai/stories'), 'fit_card', True) + btn('Read the story guide', guide, 'story_guide'))
+                    if stories else btn('Read the story guide', guide, 'story_guide', True),
                     soon=not stories)
 
-    people = ''.join(f'<li>{face(p, 64)}<b>{p["name"]}</b><span>{p["title"]}</span></li>' for p in INTERVIEWER_PROFILES)
-    practise_vis = (f'<ul class="mai-people">{people}</ul><div class="mai-tabs mai-levels" aria-hidden="true"><span>Easier</span><span class="on">Standard</span><span>Harder</span></div>')
-    practise = stage('practise', 'Practise', 'AI mock interviews', 'Solve a case out loud with an interviewer who pushes back and gives data only when you ask.', practise_vis,
-                     [f'{len(INTERVIEWER_PROFILES)} case interviewers and three difficulty levels', 'Timed case maths drills with worked solutions',
-                      'Fit interviews with follow-up questions' if fit else 'Fit and behavioural interviews are coming soon'],
-                     ('First interview free' if fit else 'First case interview free') + ', then a single interview or a Prep Pass' if free_first else 'A single interview or a Prep Pass',
-                     btn('Run a case', start, 'start_case_card', True)
-                     + (more('Try a fit interview', u('ai/fit-interview'), 'fit_interview_card') if fit else '')
-                     + more('Case maths drills', u('ai/maths'), 'maths_card'))
+    people = ''.join(f'<li>{face(p, 48)}<b>{p["name"]}</b></li>' for p in INTERVIEWER_PROFILES)
+    practise_vis = (f'<p class="mai-stat"><b>{CASES_MIDDLE_EAST}</b><span>Middle East consulting cases</span></p><ul class="mai-people">{people}</ul>')
+    practise = stage('practise', 'mic', 'Practise', 'AI Mock Interviews', practise_vis,
+                     'Practise realistic consulting interviews set to your level and preparation needs, and to your target firm for fit.' if fit else
+                     'Practise realistic consulting case interviews set to your level and preparation needs.',
+                     [('Case and fit interviews' if fit else 'Case interviews') + ' with AI interviewers', 'Three difficulty levels for case interviews',
+                      'Fit practice from one question to a full interview' if fit else 'Fit and behavioural interviews are coming soon'],
+                     ('First interview free, then a single interview or a Prep Pass') if free_first else 'A single interview or a Prep Pass',
+                     btn('Start a case interview', start, 'start_case_card', True)
+                     + (btn('Start a fit interview', u('ai/fit-interview'), 'fit_interview_card') if fit else ''),
+                     text_link('Case maths drills', u('ai/maths'), 'maths_card'))
 
     skills = (('Quantitative skills', 4), ('Problem solving', 3), ('Business sense', 4), ('Impact-driven execution', 3), ('Communication', 4))
     rows = ''.join(f'<li><span>{n}</span><span class="mai-dots" role="img" aria-label="{s} out of 5">{"<i class=on></i>" * s}{"<i></i>" * (5 - s)}</span><b aria-hidden="true">{s}/5</b></li>' for n, s in skills)
-    improve_vis = f'<ul class="mai-score">{rows}</ul><p class="mai-line"><b>Next</b> State the recommendation first, then the two reasons behind it.</p>'
-    improve = stage('improve', 'Improve', 'Performance reports', ('Case reports rate five consulting skills and fit reports score each answer. Both show what to fix next.' if fit else 'See how you did against five consulting skills, and what to fix in the next one.'), improve_vis,
-                    ['Each skill rated from 1 to 5', 'What you solved alone and where you needed help', 'Past reports kept in your account'],
+    improve_vis = f'<ul class="mai-score">{rows}</ul><p class="mai-line"><b>Personalised next steps</b> Clear, actionable recommendations for each improvement area.</p>'
+    improve = stage('improve', 'chart', 'Improve', 'Performance &amp; Feedback', improve_vis,
+                    'See how you did, what to work on and how you compare.',
+                    ['Detailed interview scorecards', 'Personalised improvement recommendations', 'Performance benchmarking against other candidates'],
                     'A report after each completed, scored interview',
-                    btn('Open my reports', u('ai/reports'), 'reports_card') + more('Go to My Mada', u('ai/account'), 'account_card'))
+                    btn('Open my reports', u('ai/reports'), 'reports_card', True) + btn('Go to My Mada', u('ai/account'), 'account_card'))
 
     stages = f'''<section class="bg-mist" id="tools"><div class="wrap">
-  <div class="section-head mai-head"><h2>One preparation, four stages.</h2><p class="lede">Start at whichever one you need. New to consulting? <a href="{u('ai/readiness')}" data-lp="assess_hero">Take the free 10-minute readiness check</a>.</p></div>
+  <div class="section-head mai-head"><h2>One preparation, four stages.</h2></div>
+  <div class="mai-ready"><div><h3>Not sure where to start?</h3><p>Assess your consulting interview readiness in 10 minutes.</p></div><a class="btn btn-ghost" href="{u('ai/readiness')}" data-lp="assess_hero">Take the free readiness check</a></div>
   <div class="mai-stages">{learn}{prepare}{practise}{improve}</div>
 </div></section>'''
 
     why_rows = [['Interviews you out loud', 'You set it up', 'No', 'Yes'],
-                ['Holds back data until you ask', 'Depends on your prompt', 'You see the answers', 'Yes'],
-                ['Scores against a fixed rubric', 'You write one', 'Self-marked', 'Yes'],
-                ['Middle East cases built in', 'No', 'Rarely', 'Yes'],
-                ['A consultant when you need one', 'No', 'Sometimes', 'Yes']]
+                ['Holds back data until you ask', 'Depends on your prompt', 'Answers are printed', 'Yes'],
+                ['Scores against a fixed rubric', 'You write one', 'You mark yourself', 'Yes'],
+                ['Middle East cases ready to use', 'You write the brief', 'Some', f'{CASES_MIDDLE_EAST} cases'],
+                ['A consultant when you need one', 'No', 'Depends on the course', '1:1 coaching']]
     why = f'''<section id="compare"><div class="wrap mai-split">
-  <div><h2>More than a chat window.</h2><p class="lede">The cases, the interviewers and the scoring are built for consulting interviews, so you do not have to write prompts or mark yourself.</p></div>
+  <div><h2>More than a chat window.</h2><p class="lede">The cases, interviewers and scoring are built for consulting interviews.</p></div>
   {_cmp_table(['What you need', 'General chatbot', 'Case book or course', 'Mada AI'], why_rows, 'What you need', 3)}
 </div></section>'''
 
@@ -735,9 +694,9 @@ def ai():
     expert = f'''<section class="bg-navy" id="trust"><div class="wrap mai-split mai-expert">
   <div>
     <h2>Practise with AI. Refine with an expert.</h2>
-    <p class="lede">Our coaches have worked at firms including McKinsey, BCG, Bain, Kearney, Oliver Wyman and Strategy&amp;. A 1:1 mock interview is {_coach_mock_price()} a session.</p>
+    <p class="lede">Our coaches have worked at firms including McKinsey, BCG, Bain, Kearney, Oliver Wyman and Strategy&amp;.</p>
     <div class="btn-row"><a class="btn btn-light" href="{u('expert')}" data-lp="expert">See coaching options</a><a class="btn btn-ghost" href="{u('coaches')}" data-lp="coaches">Meet all coaches</a></div>
-    <blockquote><p>&ldquo;{quote[0]}&rdquo;</p><footer>{quote[1]}, {quote[2]}. About coaching, not the AI tools.</footer></blockquote>
+    <figure class="mai-quote"><figcaption>From a candidate who worked with our human coaches</figcaption><blockquote><p>&ldquo;{quote[0]}&rdquo;</p></blockquote><p class="mai-by">{quote[1]}, {quote[2]}</p></figure>
   </div>
   <ul class="mai-coaches">{coaches}</ul>
 </div></section>'''
@@ -746,7 +705,6 @@ def ai():
   <div class="section-head mai-head"><h2>Start free. Pay once when you want more.</h2><p class="lede">A Prep Pass opens {"the Academy, case and fit interviews, story coaching and maths drills" if stories and fit else "the Academy, case interviews and maths drills"} for 30 or 90 days. Nothing renews.</p></div>
   {plan_cards(ctx)}
   {_pass_note()}
-  <p class="plan-side"><a href="{u('pricing')}" data-lp="compare_all">Compare everything</a></p>
 </div></section>'''
 
     closing = f'''<section class="tight mai-close"><div class="wrap">
@@ -812,7 +770,7 @@ def ai_report():
       <noscript><p>This page needs JavaScript to show your report.</p></noscript>
       <p class="muted" id="report-status">Loading&hellip;</p>
     </div>
-    <p class="muted" style="margin-top:32px">Questions about your report? <a href="mailto:{C.EMAIL}">{C.EMAIL}</a> or <a href="{u('expert')}">book a coach</a>.</p>
+    <div class="btn-row" style="margin-top:32px"><a class="btn btn-ghost" href="{u('expert')}">Book a coach</a><a class="btn btn-ghost" href="mailto:{C.EMAIL}?subject=My%20interview%20report">Email us about this report</a></div>
   </div>
 </section>
 '''
@@ -933,12 +891,11 @@ def academy():
     price = C.PREP30_PRICE_USD
 
     # ---- 1. Hero
-    hero = f'''<header class="subhero lp-hero"><div class="wrap">
+    hero = f'''<header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada Academy &middot; Learn</p>
-  <h1 class="lp-h1"><span>Master consulting.</span><span>One lesson at a time.</span></h1>
-  <p class="lede">Written lessons, animated videos, interactive exercises and a tutor you can talk to. Build the knowledge first, so the practice has something to stand on.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="start">Start learning {arrow}</a><a class="btn btn-ghost" href="#curriculum">Explore the curriculum {arrow}</a></div>
-  <p class="lp-free">The first two lessons are free. The rest is in the Mada AI Prep Pass, from ${price}.</p>
+  <h1 class="h1-lines"><span>Master consulting.</span> <span>One lesson at a time.</span></h1>
+  <p class="lede">Written lessons, animated videos, marked exercises and a tutor you can talk to.</p>
+  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="start">Start learning free {arrow}</a><a class="btn btn-ghost" href="#curriculum">Explore the curriculum {arrow}</a></div>
 </div></header>'''
 
     # ---- 2. What is actually in it. Verified counts only.
@@ -1377,7 +1334,7 @@ def coaches():
 <section>
   <div class="wrap">
     <div class="section-head reveal"><p class="eyebrow">What candidates say</p><h2>Coaching with Mada</h2></div>
-    <div class="quote-cols">{testimonial_cards()}</div>
+    <div class="lp-persons fb-grid">{feedback_cards()}</div>
   </div>
 </section>
 {cta_band(ctx)}
@@ -1515,7 +1472,7 @@ def resources():
   </div>
 </section>
 <section class="tight" style="padding-top:0">
-  <div class="wrap"><p class="muted">From reading to doing: practise with <a href="{u('ai')}">Mada AI</a>, or work 1:1 with a <a href="{u('expert')}">Mada Experts coach</a>.</p></div>
+  <div class="wrap"><div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="{u('ai')}">Practise with Mada AI</a><a class="btn btn-ghost" href="{u('expert')}">Work 1:1 with a coach</a></div></div>
 </section>
 {subscribe_block(ctx)}
 {cta_band(ctx, 'Want this applied to your own situation?', 'A free 20-minute intro call is the quickest way to find out where to focus.')}
@@ -1691,7 +1648,7 @@ def thank_you():
     ctx = Ctx('thank-you')
     u = ctx.url
     body = f'''
-<header class="subhero" style="padding:96px 0"><div class="wrap">
+<header class="subhero"><div class="wrap">
   <p class="eyebrow">Payment received</p>
   <h1>Thank you. You&rsquo;re booked in.</h1>
   <p class="lede">We&rsquo;re matching you with the right coach now. Within one business day, the Mada team will email you with your coach and a link to schedule your session.</p>
@@ -1708,7 +1665,7 @@ def not_found():
     ctx = Ctx('')
     ctx.rel = '/'
     body = f'''
-<header class="subhero" style="padding:120px 0"><div class="wrap">
+<header class="subhero"><div class="wrap">
   <p class="eyebrow">404</p>
   <h1>This page is beyond the horizon</h1>
   <p class="lede">The page you&rsquo;re looking for doesn&rsquo;t exist or has moved.</p>

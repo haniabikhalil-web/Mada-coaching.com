@@ -15,13 +15,12 @@
   if (!api || !key) return;
   S.restore(api, key).then(function (session) {
     if (!session) return;
-    var actions = document.getElementById('mai-actions'), fine = document.getElementById('mai-fine');
+    var actions = document.getElementById('mai-actions');
     if (actions) {
       var main = actions.children[0], other = actions.children[1];
       main.textContent = 'Continue in My Mada'; main.href = box.getAttribute('data-account'); main.setAttribute('data-lp', 'return_account');
       other.textContent = 'Start an interview'; other.href = box.getAttribute('data-start'); other.setAttribute('data-lp', 'return_interview');
     }
-    if (fine) fine.hidden = true;
     box.querySelector('.mai-who').textContent = 'Welcome back. Signed in as ' + session.email;
     box.hidden = false;
     return fetch(api.replace(/\/+$/, '') + '/functions/v1/prep-access', {
