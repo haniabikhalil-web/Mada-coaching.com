@@ -7,6 +7,8 @@
   var FIT = app.getAttribute('data-fit') || '';          // empty while the fit interview is not listed
   var ACADEMY = app.getAttribute('data-academy') || '../learn/';
   var EXPERT = app.getAttribute('data-expert') || '../../expert/';
+  var VOICE_SRC = app.getAttribute('data-voice-src') || '';
+  var mode = 'type', call = null;                        // how the candidate is answering Nour, and the talk in progress
   var STATUS = { not_started: 'Not started', in_progress: 'In progress', draft_completed: 'Draft completed', ready_for_practice: 'Ready for practice', needs_refinement: 'Needs refinement', practised: 'Practised' };
   var C, data = null, tab = 'stories', filter = { q: '', status: '', competency: '', archived: false };
 
@@ -48,6 +50,7 @@
 
   // ---------------------------------------------------------------- home
   function load(then) {
+    hangUp(true);
     C.loader('Opening your stories…');
     api({ action: 'overview' }).then(function (r) {
       if (!r.ok) return C.failed(r.message || 'We could not load your stories.', function () { load(then); });
@@ -57,6 +60,7 @@
   }
 
   function home() {
+    hangUp(true);
     go('');
     C.clear();
     var root = el('div', 'fit');
@@ -230,6 +234,7 @@
   }
 
   function showStory(story, versions, view, note) {
+    hangUp(true);
     go('story=' + story.id);
     C.clear();
     var root = el('div', 'fit');
@@ -320,7 +325,20 @@
       });
     });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send.click(); } });
-    add(main, msg, form);
+    var talk = canTalk() ? talkPanel(story, versions, log) : null;
+    if (talk) {
+      var switcher = el('div', 'fit-how'); switcher.setAttribute('role', 'group'); switcher.setAttribute('aria-label', 'How to answer Nour');
+      var pick = function (m) {
+        if (mode === 'talk' && m === 'type') hangUp();
+        mode = m; form.hidden = m !== 'type'; talk.hidden = m !== 'talk';
+        [typeBtn, talkBtn].forEach(function (x) { var on = x === (m === 'type' ? typeBtn : talkBtn); x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      };
+      var typeBtn = btn('Type it out', 'fit-how-b', function () { pick('type'); });
+      var talkBtn = btn('Talk it out', 'fit-how-b', function () { pick('talk'); });
+      add(switcher, typeBtn, talkBtn);
+      add(main, switcher, msg, form, talk);
+      pick(mode);
+    } else add(main, msg, form);
 
     var side = el('aside', 'card fit-side');
     add(side, el('h3', null, 'Your story so far'), meter(story.completeness, 'Information gathered'),
@@ -349,6 +367,7 @@
   }
 
   function draft(story, versions, b, msg) {
+    if (call) { msg.textContent = ''; msg.appendChild(el('p', 'fit-error', 'End your talk with Nour first, so it is included.')); return; }
     b.disabled = true; msg.textContent = '';
     b.textContent = 'Writing from what you said…';
     api({ action: 'draft', id: story.id }, 120000).then(function (r) {
@@ -367,23 +386,179 @@
     return box;
   }
 
-  function cvPanel() {
-    var d = el('details', 'fit-cv');
-    d.appendChild(el('summary', null, data.has_cv ? 'Your CV is shared' : 'Share your CV (optional)'));
-    var msg = el('div');
-    function done(r, ok) { msg.textContent = ''; if (!r.ok) return oops(r, msg); data.has_cv = r.data.has_cv; msg.appendChild(el('p', 'fit-ok', ok)); }
-    if (data.has_cv) {
-      add(d, el('p', 'small muted', 'Nour uses it to ask better questions. The fit interviewer sees it only if you choose a CV interview.'),
-        btn('Remove my CV', 'btn btn-ghost btn-sm', function () { api({ action: 'cv_remove' }).then(function (r) { done(r, 'Removed.'); }); }), msg);
-      return d;
+  // ---------------------------------------------------------------- talking it out
+  function canTalk() { return !!(data && data.voice && VOICE_SRC && window.isSecureContext !== false && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+
+  // What was said is kept in the tab until the server has it, so a dropped connection loses nothing.
+  function talkKey(id) { return 'mada_talk_' + id; }
+  function keep(id, turns) { try { sessionStorage.setItem(talkKey(id), JSON.stringify(turns)); } catch (e) {} }
+  function kept(id) { try { return JSON.parse(sessionStorage.getItem(talkKey(id)) || '[]'); } catch (e) { return []; } }
+  function forget(id) { try { sessionStorage.removeItem(talkKey(id)); } catch (e) {} }
+
+  function loadVoice() {
+    return new Promise(function (resolve, reject) {
+      if (window.MadaVoice && window.MadaVoice.Conversation) return resolve();
+      var s = document.createElement('script');
+      s.src = VOICE_SRC; s.async = true;
+      s.onload = function () { if (window.MadaVoice && window.MadaVoice.Conversation) resolve(); else reject(new Error('voice')); };
+      s.onerror = function () { reject(new Error('voice')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function hangUp(leaving) { if (call) call.end(!!leaving); }
+
+  function talkPanel(story, versions, log) {
+    var box = el('div', 'fit-talk');
+    var minutes = Math.round(data.voice.max_seconds / 60);
+    function idle(problem) {
+      box.textContent = '';
+      var unsaved = kept(story.id);
+      if (unsaved.some(function (x) { return x.role === 'candidate'; })) {
+        var pending = el('div', 'fit-note');
+        add(pending, el('p', null, 'Your last talk is not saved yet.'),
+          btn('Save it now', 'btn btn-primary btn-sm', function (b) { b.disabled = true; save(unsaved); }),
+          btn('Discard it', 'fit-textbtn', function () { forget(story.id); idle(); }));
+        box.appendChild(pending);
+      }
+      if (problem) { var p = el('p', 'fit-error', problem); p.setAttribute('role', 'alert'); box.appendChild(p); }
+      add(box, el('p', 'small', 'Talk to Nour out loud, one question at a time, for up to ' + minutes + ' minutes. What you say is added to this story.'),
+        el('p', 'small muted', 'This is a voice call with an AI coach. Your voice is recorded and transcribed to run the conversation, and kept for up to 90 days. Nothing you say is scored. You must be 18 or over.'),
+        btn('Agree and start talking', 'btn btn-primary', start));
     }
-    var area = el('textarea'); area.rows = 5; area.maxLength = 12000; area.placeholder = 'Paste the text of your CV. Leave out your address and phone number.'; area.setAttribute('aria-label', 'CV text');
+    function save(turns) {
+      box.textContent = '';
+      var wait = el('p', 'fit-thinking', 'Saving what you said…'); wait.setAttribute('role', 'status'); box.appendChild(wait);
+      return api({ action: 'voice_save', id: story.id, turns: turns }, 90000).then(function (r) {
+        if (!r.ok) return idle(r.message || 'We could not save your talk. Try again.');
+        forget(story.id);
+        if (!box.isConnected) return;
+        if (!r.data.saved) return idle('We did not catch anything from you. Check your microphone and try again.');
+        showStory(r.data.story, versions, 'chat', 'Added to your story. Keep talking, or type the next part.');
+      });
+    }
+    function start() {
+      box.textContent = '';
+      var wait = el('p', 'fit-thinking', 'Connecting to Nour… Allow the microphone if your browser asks.'); wait.setAttribute('role', 'status'); box.appendChild(wait);
+      var turns = kept(story.id), conv = null, over = false, timer = null, stall = null;
+      var me = { end: finish };
+      call = me;
+      var stat = el('p', 'fit-call-stat', 'Connecting…'); stat.setAttribute('role', 'status');
+      var clock = el('span', 'small muted', '');
+      var mute = btn('Mute', 'btn btn-ghost btn-sm', function (b) {
+        var off = b.getAttribute('aria-pressed') !== 'true';
+        try { conv.setMicMuted(off); } catch (e) { return; }
+        b.setAttribute('aria-pressed', off ? 'true' : 'false'); b.textContent = off ? 'Unmute' : 'Mute';
+      });
+      var end = btn('End and save', 'btn btn-primary btn-sm', function () { finish(false); });
+
+      function finish(leaving) {
+        if (over) return;
+        over = true;
+        if (call === me) call = null;
+        if (timer) clearInterval(timer);
+        if (stall) clearTimeout(stall);
+        try { if (conv) conv.endSession(); } catch (e) {}
+        var said = turns.some(function (x) { return x.role === 'candidate'; });
+        if (!said) { forget(story.id); if (!leaving) idle(); return; }
+        // Leaving the page saves in the background; the story shows it next time it is opened.
+        if (leaving) api({ action: 'voice_save', id: story.id, turns: turns }, 90000).then(function (r) { if (r.ok) forget(story.id); });
+        else save(turns);
+      }
+      function fail(text) { if (over) return; over = true; if (call === me) call = null; if (timer) clearInterval(timer); if (stall) clearTimeout(stall); try { if (conv) conv.endSession(); } catch (e) {} idle(text); }
+      function live() {
+        box.textContent = '';
+        var row = el('div', 'fit-actions'); add(row, mute, end, clock);
+        add(box, stat, row);
+      }
+
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        stream.getTracks().forEach(function (x) { x.stop(); });
+        if (over) return;
+        return loadVoice().then(function () { return api({ action: 'voice_start', id: story.id, consent: true, consent_version: data.voice.consent_version }); }).then(function (r) {
+          if (over) return;
+          if (!r.ok) return fail(r.message || 'Could not start the call. Try again shortly, or type instead.');
+          var max = r.data.max_seconds || data.voice.max_seconds;
+          stall = setTimeout(function () { fail('The call did not connect. Check your connection and try again, or type instead.'); }, 45000);
+          return window.MadaVoice.Conversation.startSession({
+            conversationToken: r.data.token,
+            connectionType: 'webrtc',
+            dynamicVariables: r.data.dynamic_variables,
+            onConnect: function () {
+              if (over) return;
+              clearTimeout(stall); stall = null;
+              live(); stat.textContent = 'Nour is listening';
+              var t0 = Date.now();
+              timer = setInterval(function () {
+                var left = max - Math.floor((Date.now() - t0) / 1000);
+                if (left <= 0) return finish(false);
+                clock.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2) + ' left';
+              }, 1000);
+            },
+            onModeChange: function (m) { if (!over) stat.textContent = m && m.mode === 'speaking' ? 'Nour is speaking' : 'Nour is listening'; },
+            onMessage: function (m) {
+              if (over || !m || !m.message) return;
+              var text = String(m.message).replace(/\[[A-Za-z][A-Za-z ,'-]{0,30}\]\s*/g, '').trim();
+              if (!text) return;
+              var turn = { role: m.source === 'user' ? 'candidate' : 'nour', text: text };
+              turns.push(turn); keep(story.id, turns);
+              log.appendChild(bubble(turn)); log.scrollTop = log.scrollHeight;
+            },
+            onDisconnect: function () { if (over) return; if (stall) fail('The call did not connect. Try again, or type instead.'); else finish(false); },
+            onError: function () { if (over) return; if (stall) fail('The call did not connect. Try again, or type instead.'); else stat.textContent = 'There was a connection problem.'; }
+          }).then(function (c) { conv = c; if (over) try { c.endSession(); } catch (e) {} });
+        });
+      }).catch(function (e) {
+        fail(e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError')
+          ? 'Nour could not use your microphone. Allow it in your browser, or type instead.'
+          : 'Could not start the call. Try again shortly, or type instead.');
+      });
+    }
+    idle();
+    return box;
+  }
+
+  // ---------------------------------------------------------------- CV
+  var CV_MAX = 4 * 1024 * 1024;
+
+  function cvPanel(said) {
+    var d = el('details', 'fit-cv');
+    d.appendChild(el('summary', null, data.has_cv ? 'Your CV is shared' : 'Upload your CV (optional)'));
+    var msg = el('div'); msg.setAttribute('aria-live', 'polite');
+    function redraw(note) { var next = cvPanel(note); next.open = true; d.replaceWith(next); }
+    function done(r, note) { msg.textContent = ''; if (!r.ok) return oops(r, msg); data.has_cv = r.data.has_cv; redraw(note); }
+    if (said) msg.appendChild(el('p', 'fit-ok', said));
+    d.appendChild(el('p', 'small muted', data.has_cv
+      ? 'Nour uses it to ask better questions. The fit interviewer sees it only if you choose a CV interview.'
+      : 'PDF or Word, up to 4 MB. We keep the text, not the file, and take out your contact details.'));
+
     var label = el('label', 'fit-check'); var cb = el('input'); cb.type = 'checkbox';
-    add(label, cb, el('span', 'small', 'I agree that Mada keeps this text and that Nour and the fit interviewer may read it, processed by our AI providers. I can remove it at any time.'));
-    var row = el('div', 'fit-actions');
-    add(row, btn('Save my CV', 'btn btn-ghost btn-sm', function () { api({ action: 'cv_save', text: area.value, consent: cb.checked }).then(function (r) { done(r, 'Saved. Nour will use it from your next message.'); }); }),
-      btn('Use the CV from my AI CV Review', 'btn btn-ghost btn-sm', function () { api({ action: 'cv_import', consent: cb.checked }).then(function (r) { done(r, 'Added from your CV review.'); }); }));
-    add(d, area, label, row, msg);
+    add(label, cb, el('span', 'small', 'I agree that Mada keeps the text of my CV and that Nour and the fit interviewer may read it, processed by our AI providers. I can remove it at any time.'));
+    var file = el('input'); file.type = 'file'; file.hidden = true; file.setAttribute('aria-label', 'CV file');
+    file.accept = '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    function agreed() { if (cb.checked) return true; msg.textContent = ''; msg.appendChild(el('p', 'fit-error', 'Tick the box first to share your CV.')); cb.focus(); return false; }
+    var upload = btn(data.has_cv ? 'Upload a newer CV' : 'Upload your CV', 'btn btn-primary btn-sm', function () { if (agreed()) file.click(); });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      file.value = '';
+      if (!f || !agreed()) return;
+      msg.textContent = '';
+      if (f.size > CV_MAX) return msg.appendChild(el('p', 'fit-error', 'That file is larger than 4 MB. Save a smaller copy and upload it again.'));
+      var reader = new FileReader();
+      reader.onerror = function () { msg.textContent = ''; msg.appendChild(el('p', 'fit-error', 'We could not open that file. Try again.')); };
+      reader.onload = function () {
+        upload.disabled = true; upload.textContent = 'Reading your CV…';
+        api({ action: 'cv_upload', file: String(reader.result).split(',')[1] || '', consent: true }, 90000).then(function (r) {
+          upload.disabled = false; upload.textContent = data.has_cv ? 'Upload a newer CV' : 'Upload your CV';
+          done(r, 'Uploaded. Nour will use it from your next message.');
+        });
+      };
+      reader.readAsDataURL(f);
+    });
+    var row = el('div', 'fit-actions'); add(row, upload, file);
+    if (data.has_cv) row.appendChild(btn('Remove my CV', 'btn btn-ghost btn-sm', function () { api({ action: 'cv_remove' }).then(function (r) { done(r, 'Removed.'); }); }));
+    else row.appendChild(btn('Use the CV from my AI CV Review', 'fit-textbtn', function () { if (agreed()) api({ action: 'cv_import', consent: true }).then(function (r) { done(r, 'Added from your CV review.'); }); }));
+    add(d, label, row, msg);
     return d;
   }
 
