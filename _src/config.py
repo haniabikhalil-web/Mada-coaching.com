@@ -2,7 +2,7 @@
 
 DOMAIN = 'mada-coaching.com'
 EMAIL = 'hello@mada-coaching.com'
-VERSION = '184'   # bump to force browsers to reload CSS/JS after changes
+VERSION = '185'   # bump to force browsers to reload CSS/JS after changes
 
 GA_ID = 'G-0JW66CX0T1'   # Google Analytics 4 measurement ID
 
@@ -31,12 +31,12 @@ FREE_FIRST_LIVE = True      # The first AI case interview is free (one per accou
 # Mada AI Prep Pass: one payment, no renewal. Prices must match PREP_PLANS in mada-ai (_shared/interview/prep.ts).
 # Prep Passes. Must match PREP_PLANS in mada-ai (interview/prep.ts): the server charges and grants its own figures.
 PREP30_PRICE_USD = 100
-PREP90_PRICE_USD = 199
-PREP30_INTERVIEWS = 10
-PREP90_INTERVIEWS = 25
-PREP30_NOUR_HOURS = 2       # live voice with Nour, counted separately from interviews
-PREP90_NOUR_HOURS = 5
-PREP_COACH_PRICE_USD = 449
+PREP90_PRICE_USD = 200
+PREP30_INTERVIEWS = 20
+PREP90_INTERVIEWS = 50
+PREP30_NOUR_HOURS = 4       # live voice with Nour, counted separately from interviews
+PREP90_NOUR_HOURS = 10
+PREP_COACH_PRICE_USD = 450
 PREP_COACH_LIVE = True     # The coach bundle: coaches agreed the rate (17 Dec). Turn off together with COACH_BUNDLE_ON_SALE in mada-ai.
 
 # Mada AI maths drills (ai/maths/). While MATHS_PAID_LIVE is False the page is the open, free practice page (unlinked,

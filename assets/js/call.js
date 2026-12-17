@@ -23,8 +23,8 @@
   var KEY = app.getAttribute('data-key');
   var PRICE = app.getAttribute('data-price') || '19';
   // Prep Pass prices come from the build (config.py); the server charges its own amounts (mada-ai interview/prep.ts).
-  var PRICES = { pass30: app.getAttribute('data-pass30') || '100', pass90: app.getAttribute('data-pass90') || '199', coach90: app.getAttribute('data-coach') || '449' };
-  var COUNTS = { pass30: app.getAttribute('data-interviews30') || '10', pass90: app.getAttribute('data-interviews90') || '25' };
+  var PRICES = { pass30: app.getAttribute('data-pass30') || '100', pass90: app.getAttribute('data-pass90') || '200', coach90: app.getAttribute('data-coach') || '450' };
+  var COUNTS = { pass30: app.getAttribute('data-interviews30') || '20', pass90: app.getAttribute('data-interviews90') || '50' };
   var COACH_LIVE = app.getAttribute('data-coach-live') === '1';
   var CAP_MIN = 25, CAP_SECS = CAP_MIN * 60; // matches the Max conversation duration on every ElevenLabs interviewer
   // A buy button on the site links here with ?plan=. It survives sign-in and is used once. ?subscribe=1 is an old link.

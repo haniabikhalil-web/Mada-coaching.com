@@ -4,7 +4,7 @@ import json
 import html as _html
 from build import (Ctx, page, icon, faq, cta_band, intro_btn, book_href, waitlist_href, mailto, C)
 import seo as SEO
-from data import (CASES_MIDDLE_EAST, STAGES, FULL_JOURNEY, AI_TOOLS, HANI, COACHES, TESTIMONIALS, SEGMENTS, PRINCIPLES, faq_full)
+from data import (CASES_ADVERTISED, STAGES, FULL_JOURNEY, AI_TOOLS, HANI, COACHES, TESTIMONIALS, SEGMENTS, PRINCIPLES, faq_full)
 
 
 # ---------------------------------------------------------------- shared blocks
@@ -514,9 +514,10 @@ def _plan_features(p):
     reports = f'{n} interview reports'
     if p['coach']:
         return [f'{p["coach"]} mock interviews with a coach', 'Personal feedback from your coach', reports, study,
+                f'{C.PREP90_NOUR_HOURS} hours of live voice with Nour',
                 'Story coaching, maths drills and analytics' if stories_listed() else 'Maths drills and analytics']
     return ([reports, study] + (['Story coaching with Nour'] if stories_listed() else [])
-            + ['Case maths drills', 'Performance analytics and benchmarking'])
+            + ['Case maths drills', f'{C.PREP30_NOUR_HOURS if p["key"] == "pass30" else C.PREP90_NOUR_HOURS} hours of live voice with Nour', 'Performance analytics and benchmarking'])
 
 
 def plan_cards(ctx):
@@ -563,13 +564,15 @@ def plan_table():
         row('Academy modules', lambda p: p['modules'] or 'Part of 1'),
         row('Academy videos', lambda p: p['videos']),
         row('Marked exercises', lambda p: p['exercises'] or 'In the 2 lessons'),
-        row('Cases in the interview bank', lambda p: D.CASES_TOTAL),
+        row('Middle East cases in the interview bank', lambda p: f'{D.CASES_ADVERTISED}+'),
         row('Case maths drills', lambda p: p['maths']),
         row('Performance analytics, with benchmarking on case reports', lambda p: p['analytics']),
         row('Readiness check', lambda p: True),
     ]
+    nour = {'free': '1 call', 'pass30': f'{C.PREP30_NOUR_HOURS} hours', 'pass90': f'{C.PREP90_NOUR_HOURS} hours', 'coach90': f'{C.PREP90_NOUR_HOURS} hours'}
+    rows.insert(8, row('Live voice with Nour, in total', lambda p: nour[p['key']]))
     if stories_listed():
-        rows.insert(9, row('Behavioural stories with Nour', lambda p: p['stories'] if p['key'] == 'free' else True))
+        rows.insert(10, row('Behavioural stories with Nour', lambda p: p['stories'] if p['key'] == 'free' else True))
     head = ['Feature'] + [p['name'].replace(' Prep Pass', ' pass').replace('Prep Pass + Coach', 'With coach') for p in ps]
     return _cmp_table(head, rows, 'Feature', [p['key'] for p in ps].index('pass90') + 1)
 
@@ -682,7 +685,7 @@ def ai():
                     soon=not stories)
 
     people = ''.join(f'<li>{face(p, 48)}<b>{p["name"]}</b></li>' for p in INTERVIEWER_PROFILES)
-    practise_vis = (f'<p class="mai-stat"><b>{CASES_MIDDLE_EAST}</b><span>Middle East consulting cases</span></p><ul class="mai-people">{people}</ul>')
+    practise_vis = (f'<p class="mai-stat"><b>{CASES_ADVERTISED}+</b><span>Middle East consulting cases</span></p><ul class="mai-people">{people}</ul>')
     practise = stage('practise', 'mic', 'Practise', 'AI Mock Interviews', practise_vis,
                      'Practise realistic consulting interviews set to your level and preparation needs, and to your target firm for fit.' if fit else
                      'Practise realistic consulting case interviews set to your level and preparation needs.',
@@ -711,7 +714,7 @@ def ai():
     why_rows = [['Interviews you out loud', 'You set it up', 'No', 'Yes'],
                 ['Holds back data until you ask', 'Depends on your prompt', 'Answers are printed', 'Yes'],
                 ['Scores against a fixed rubric', 'You write one', 'You mark yourself', 'Yes'],
-                ['Middle East cases ready to use', 'You write the brief', 'Some', f'{CASES_MIDDLE_EAST} cases'],
+                ['Middle East cases ready to use', 'You write the brief', 'Some', f'{CASES_ADVERTISED}+ cases'],
                 ['A consultant when you need one', 'No', 'Depends on the course', '1:1 coaching']]
     why = f'''<section id="compare"><div class="wrap mai-split">
   <div><h2>More than a chat window.</h2><p class="lede">The cases, interviewers and scoring are built for consulting interviews.</p></div>

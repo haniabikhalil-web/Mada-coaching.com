@@ -73,6 +73,9 @@ FULL_JOURNEY = {
 # interview/library) on 17 Dec 2026: 136 live cases, 130 of them in the region. Update when the library changes.
 CASES_TOTAL = 136
 CASES_MIDDLE_EAST = 130
+# What the site advertises, by the owner's decision on 17 Dec 2026: 150+ Middle East cases, with the library growing to meet it.
+# The live library held 136 (130 Middle East) that day. Publish the rest before launch; until then the claim runs ahead of the product.
+CASES_ADVERTISED = 150
 
 AI_TOOLS = [
     {'name': 'AI CV Review', 'icon': 'doc', 'stage': 'later',
