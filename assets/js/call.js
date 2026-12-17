@@ -192,7 +192,7 @@
     card('single', 'Single AI interview', 'Pay once, practise once.', PRICE, ' / interview',
       ['One spoken case interview, about 25 minutes.', 'A structured report, also emailed to you.', 'Move up to a pass within 7 days and we take it off the price.'], 'Pay $' + PRICE);
     card('pass30', '30-day Prep Pass', 'One payment. No renewal.', PRICES.pass30, ' for 30 days',
-      ['All case interviews and reports.', 'Mada Academy and case maths drills.', '4 hours of live voice.'], 'Get 30 days');
+      ['Case and fit interviews, with reports.', 'Mada Academy and case maths drills.', '4 hours of live voice.'], 'Get 30 days');
     card('pass90', '90-day Prep Pass', 'One payment. No renewal.', PRICES.pass90, ' for 90 days',
       ['Everything in the 30-day pass.', '10 hours of live voice.', 'Time to improve across a recruiting cycle.'], 'Get 90 days');
     if (COACH_LIVE) card('coach90', 'Prep Pass + Coach', 'The 90-day pass with a consultant.', PRICES.coach90, ' once',

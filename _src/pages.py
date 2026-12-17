@@ -521,7 +521,7 @@ def plan_cards(ctx):
         card('Free start', 0, 'See where you stand', ['Readiness check', free_voice, 'The first two Academy lessons'],
              'Start free', start, 'plan_free'),
         card('30-day Prep Pass', C.PREP30_PRICE_USD, 'One payment &middot; for an interview coming up',
-             ['All case interviews and reports', 'Mada Academy, all 20 modules', 'Case maths drills', '4 hours of live voice'],
+             ['Case and fit interviews, with reports' if fit_listed() else 'All case interviews and reports'] + (['Story coaching with Nour'] if stories_listed() else []) + ['Mada Academy, all 20 modules', 'Case maths drills', '4 hours of live voice'],
              'Get 30 days', start + '?plan=pass30', 'plan_30'),
         card('90-day Prep Pass', C.PREP90_PRICE_USD, f'One payment &middot; about ${month} a month',
              ['Everything in the 30-day pass', '10 hours of live voice', 'Time to improve across a full recruiting cycle'],
@@ -689,7 +689,7 @@ def ai():
     prep_vis = f'<p class="mai-q">Tell me about a time you led through a setback.</p><div class="mai-tabs" aria-hidden="true">{lengths}</div><dl class="mai-star">{star}</dl>'
     prepare = stage('prepare', 'Prepare', 'Craft Your Stories with Nour', 'Turn what you have done into fit interview answers that hold up to follow-ups.', prep_vis,
                     ['Guided questions until your own part is clear', 'A full story and shorter versions of it', 'Saved stories you can edit and return to'],
-                    'First story free, more with the Academy' if stories else 'Not open yet. Our guide is free to read today.',
+                    'First story free, more with any Prep Pass' if stories else 'Not open yet. Our guide is free to read today.',
                     (btn('Build a story', u('ai/stories'), 'fit_card') + more('STAR story guide', u('resources') + '#guide-how-to-build-a-star-story-bank', 'story_guide'))
                     if stories else btn('Read the story guide', u('resources') + '#guide-how-to-build-a-star-story-bank', 'story_guide'),
                     soon=not stories)
@@ -699,7 +699,7 @@ def ai():
     practise = stage('practise', 'Practise', 'AI mock interviews', 'Solve a case out loud with an interviewer who pushes back and gives data only when you ask.', practise_vis,
                      [f'{len(INTERVIEWER_PROFILES)} case interviewers and three difficulty levels', 'Timed case maths drills with worked solutions',
                       'Fit interviews with follow-up questions' if fit else 'Fit and behavioural interviews are coming soon'],
-                     'First case interview free, then a single interview or a Prep Pass' if free_first else 'A single interview or a Prep Pass',
+                     ('First interview free' if fit else 'First case interview free') + ', then a single interview or a Prep Pass' if free_first else 'A single interview or a Prep Pass',
                      btn('Run a case', start, 'start_case_card', True)
                      + (more('Try a fit interview', u('ai/fit-interview'), 'fit_interview_card') if fit else '')
                      + more('Case maths drills', u('ai/maths'), 'maths_card'))
@@ -707,7 +707,7 @@ def ai():
     skills = (('Quantitative skills', 4), ('Problem solving', 3), ('Business sense', 4), ('Impact-driven execution', 3), ('Communication', 4))
     rows = ''.join(f'<li><span>{n}</span><span class="mai-dots" role="img" aria-label="{s} out of 5">{"<i class=on></i>" * s}{"<i></i>" * (5 - s)}</span><b aria-hidden="true">{s}/5</b></li>' for n, s in skills)
     improve_vis = f'<ul class="mai-score">{rows}</ul><p class="mai-line"><b>Next</b> State the recommendation first, then the two reasons behind it.</p>'
-    improve = stage('improve', 'Improve', 'Performance reports', 'See how you did against five consulting skills, and what to fix in the next one.', improve_vis,
+    improve = stage('improve', 'Improve', 'Performance reports', ('Case reports rate five consulting skills and fit reports score each answer. Both show what to fix next.' if fit else 'See how you did against five consulting skills, and what to fix in the next one.'), improve_vis,
                     ['Each skill rated from 1 to 5', 'What you solved alone and where you needed help', 'Past reports kept in your account'],
                     'A report after each completed, scored interview',
                     btn('Open my reports', u('ai/reports'), 'reports_card') + more('Go to My Mada', u('ai/account'), 'account_card'))
@@ -743,7 +743,7 @@ def ai():
 </div></section>'''
 
     price = f'''<section class="bg-mist" id="pricing"><div class="wrap">
-  <div class="section-head mai-head"><h2>Start free. Pay once when you want more.</h2><p class="lede">A Prep Pass opens the Academy, case interviews and maths drills for 30 or 90 days. Nothing renews.</p></div>
+  <div class="section-head mai-head"><h2>Start free. Pay once when you want more.</h2><p class="lede">A Prep Pass opens {"the Academy, case and fit interviews, story coaching and maths drills" if stories and fit else "the Academy, case interviews and maths drills"} for 30 or 90 days. Nothing renews.</p></div>
   {plan_cards(ctx)}
   {_pass_note()}
   <p class="plan-side"><a href="{u('pricing')}" data-lp="compare_all">Compare everything</a></p>
@@ -757,7 +757,7 @@ def ai():
 
     data_faq = [('What happens to my recordings and reports?', f'The <a href="{u("privacy")}">privacy policy</a> explains what we store and why.')]
     page('ai', 'Mada AI: consulting interview preparation',
-         'Prepare for consulting interviews with a structured course, spoken mock case interviews and scored feedback. '
+         f'Prepare for consulting interviews with a structured course, spoken mock {"case and fit" if fit else "case"} interviews and scored feedback. '
          f'Start free; one-time passes from ${C.PREP30_PRICE_USD}.',
          hero + stages + why + expert + price + _pass_faq(ctx, data_faq) + closing, ctx,
          extra_js=('js/ai-session.js', 'js/ai-landing.js'),
@@ -841,7 +841,7 @@ def stories_band(u, arrow):
     <p class="lede">Turn your experiences into compelling interview answers. Work with Nour to uncover your achievements, structure your stories and build confidence in what you want to say.</p></div>
   <div class="journey three">{cards}</div>
   <div class="btn-row reveal" style="margin-top:28px"><a class="btn btn-primary" href="{u("ai/stories")}" data-lp="stories_start">Craft your first story {arrow}</a>{practise}</div>
-  <p class="muted small reveal" style="margin-top:14px">Your first story and two question guides are free. Mada Academy opens the rest.</p>
+  <p class="muted small reveal" style="margin-top:14px">Your first story and two question guides are free. A Prep Pass opens the rest.</p>
 </div></section>'''
 
 
@@ -867,7 +867,7 @@ def ai_stories():
     if C.FIT_PREP_LIVE and C.SUPABASE_PUBLISHABLE_KEY:
         fit = u('ai/fit-interview') if fit_listed() else ''
         app = (f'<div id="stories-app" class="fit" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}" data-fit="{fit}"'
-               f' data-academy="{u("ai/learn")}" data-expert="{u("expert")}"'
+               f' data-academy="{u("ai/learn")}" data-pricing="{u("pricing")}" data-expert="{u("expert")}"'
                f' data-voice-src="{Ctx("ai/stories").asset("js/vendor/elevenlabs-client.js")}?v={C.VERSION}"><noscript><p>This page needs JavaScript.</p></noscript><p class="muted">Loading&hellip;</p></div>')
     else:
         app = '<p class="muted">Story coaching opens soon.</p>'
@@ -1646,9 +1646,9 @@ def legal_pages():
         ('What we provide', '<p>We provide 1:1 career and interview coaching for consulting: advice, structured preparation, feedback on your materials, mock interviews and guidance through the stages of a job search and the early years of a consulting career. Sessions are delivered remotely by video call unless we agree otherwise. Sessions may be delivered by the founder or by a coach from the Mada bench, matched to you by Mada.</p>'),
         ('Mada AI tools', '<p>Mada AI tools are self-serve products that run on Mada&rsquo;s own tools rather than in a live session. AI-generated feedback can be wrong or incomplete; use it as one input to your own judgement. Specific terms for each tool will be shown before you buy or use it.</p>'),
         ('AI-generated reviews', '<p>AI-generated CV scores and feedback are guidance, not a guarantee of any hiring outcome. Mada coaches review a sample of them for quality.</p>'),
-        ('Deleting your account', f'<p>You can delete your account at any time. When you do:</p><ul><li>any active subscription is cancelled immediately, and a running Prep Pass ends;</li><li>we do not refund amounts you have already paid, including the unused part of a billing period;</li><li>you cannot delete your account while an AI interview call is in progress (up to 20 minutes). Finish or end the call, then try again.</li></ul><p>If you make a one-off purchase and your account is deleted before the credit is applied, contact <a href="mailto:{E}">{E}</a>.</p>'),
+        ('Deleting your account', f'<p>You can delete your account at any time. When you do:</p><ul><li>any active subscription is cancelled immediately, and a running Prep Pass ends;</li><li>we do not refund amounts you have already paid, including the unused part of a billing period;</li><li>you cannot delete your account while an AI interview call is in progress (up to ' + ('40' if fit_listed() else '20') + ' minutes). Finish or end the call, then try again.</li></ul><p>If you make a one-off purchase and your account is deleted before the credit is applied, contact <a href="mailto:{E}">{E}</a>.</p>'),
         ('What we do not provide', '<p>We are not a recruitment agency and we do not place candidates into jobs. We have no role in any employer&rsquo;s hiring decision, and we cannot and do not guarantee an interview, an offer, a salary level, a promotion or any other outcome. Nothing on this website or in a session should be read as a promise of employment. We do not provide legal, immigration, tax or financial advice, and any commentary on an offer is general information for your own decision-making, not professional advice in those fields.</p>'),
-        ('Mada AI Prep Pass', '<p>A Prep Pass is a single payment for 30 or 90 days of access to Mada AI case interviews, Mada Academy and case maths drills. It does not renew. Each pass includes a set amount of live voice time, shown before you buy; extra hours can be added and end with the pass. Up to 3 interviews can be started in a day, and text chat has daily fair-use limits. If you buy another pass before yours ends, your remaining days and voice time are added to it. If you bought a single interview in the previous 7 days and have no running pass, its price is taken off your pass; an interview you had not used yet becomes part of the pass. A pass is personal and cannot be shared.</p><p>Prep Pass + Coach is the 90-day pass with two 60-minute 1:1 mock interviews with a Mada coach. You book them by email, they must be scheduled within 6 months of purchase, and the rescheduling and no-show rules for sessions apply.</p>'),
+        ('Mada AI Prep Pass', '<p>A Prep Pass is a single payment for 30 or 90 days of access to Mada AI ' + ('case and fit interviews, story coaching with Nour' if fit_listed() and stories_listed() else 'case interviews') + ', Mada Academy and case maths drills. It does not renew. Each pass includes a set amount of live voice time, shown before you buy; extra hours can be added and end with the pass. Up to 3 interviews can be started in a day, and text chat has daily fair-use limits. If you buy another pass before yours ends, your remaining days and voice time are added to it. If you bought a single interview in the previous 7 days and have no running pass, its price is taken off your pass; an interview you had not used yet becomes part of the pass. A pass is personal and cannot be shared.</p><p>Prep Pass + Coach is the 90-day pass with two 60-minute 1:1 mock interviews with a Mada coach. You book them by email, they must be scheduled within 6 months of purchase, and the rescheduling and no-show rules for sessions apply.</p>'),
         ('Booking and payment', '<p>Sessions are paid in advance unless agreed otherwise. Prices are shown in US dollars on the Mada Experts page. Where a multi-session package is purchased, sessions must be scheduled within 6 months of purchase. Memberships, and Mada AI subscriptions bought before the Prep Pass, are billed monthly and renew automatically; they can be cancelled before the next billing date. We may change our prices at any time, but never for a session you have already paid for.</p>'),
         ('Rescheduling, cancellation and refunds', '<p>Our <a href="{{refunds}}">Cancellation &amp; Refund Policy</a> forms part of these terms.</p>'),
         ('Your responsibilities', '<p>Coaching works when you take part. You agree to provide accurate information about your experience and situation, to arrive for sessions on time and prepared, and to do the agreed work between sessions. You are responsible for every decision you make about your career, your applications and any offer you accept or decline.</p>'),
