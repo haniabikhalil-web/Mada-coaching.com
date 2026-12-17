@@ -2581,3 +2581,159 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 .call-pay-plans .call-pay-best .badge.rise{position:static;align-self:flex-start;margin:0 0 12px}
 .call-pay-plans .call-pay-best>h3{padding-right:0}
 @media (min-width:761px){.call-pay-grid.call-pay-plans.is-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- Mada AI page: one preparation, four stages (mai-) ---------- */
+.mai-hero{padding:72px 0 0}
+.mai-hero a:focus-visible,#trust a:focus-visible{outline-color:#fff}
+.mai-hero::before{display:none}
+.mai-hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,5vw,72px);align-items:center;padding-bottom:56px}
+.subhero.mai-hero h1{font-size:clamp(33px,3.7vw,52px);line-height:1.06;margin:0;max-width:none}
+.mai-hero h1 span{display:block;text-wrap:balance}
+.mai-hero .lede{max-width:46ch}
+.mai-fine{margin:16px 0 0;font-size:14px;color:var(--on-navy)}
+.mai-return{margin-top:22px;border-top:1px solid var(--navy-line);padding-top:16px;font-size:15px;color:var(--on-navy)}
+.mai-return[hidden]{display:none}
+.mai-return p{margin:0}
+.mai-pass{color:#fff;font-weight:600}
+.mai-return .mai-links{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:6px}
+.mai-links a{color:#fff;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.mai-room{margin:0;background:#fff;color:var(--ink);border-radius:var(--radius);padding:20px;min-width:0}
+.mai-room-top{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.mai-room-top img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.mai-room-top div{line-height:1.3;min-width:0}
+.mai-room-top b,.mai-room-top div span{display:block}
+.mai-room-top div span{font-size:13.5px;color:var(--stone)}
+.mai-time{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.mai-time i{width:8px;height:8px;border-radius:50%;background:var(--dawn)}
+.mai-talk{display:flex;flex-direction:column;gap:10px;padding-top:16px;font-size:14.5px;line-height:1.5}
+.mai-talk p{margin:0;padding:10px 14px;border-radius:var(--radius-sm);max-width:88%}
+.mai-ai{background:var(--mist);align-self:flex-start}
+.mai-you{background:var(--cobalt-tint);align-self:flex-end}
+.mai-exhibit{border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px 6px}
+.mai-exhibit table{width:100%;border-collapse:collapse;font-size:14px}
+.mai-exhibit caption{text-align:left;font-weight:700;padding-bottom:6px}
+.mai-exhibit th{text-align:left;font-weight:400;padding:5px 0;border-top:1px solid var(--line)}
+.mai-exhibit td{text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--line)}
+.mai-room figcaption{margin-top:12px;font-size:12.5px;color:var(--stone)}
+@media (prefers-reduced-motion:no-preference){
+  .mai-talk>*{animation:mai-in .45s ease both}
+  .mai-talk>:nth-child(2){animation-delay:.6s}.mai-talk>:nth-child(3){animation-delay:1.3s}.mai-talk>:nth-child(4){animation-delay:1.7s}
+}
+@keyframes mai-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mai-path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--navy-line)}
+.mai-path a{display:block;padding:20px 0 24px;color:#fff;text-decoration:none}
+.mai-path b{display:block;font-family:var(--display);font-size:22px;line-height:1.2}
+.mai-path span{display:block;font-size:14px;color:var(--on-navy)}
+.mai-path a:hover b{text-decoration:underline;text-underline-offset:4px}
+
+.mai-head{max-width:720px;margin-bottom:40px}
+.mai-head .lede a{color:var(--cobalt);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.mai-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.mai-stage{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;scroll-margin-top:96px}
+.mai-stage>header{position:relative;margin-bottom:18px;min-height:58px}
+.mai-stage h3{font-size:32px;line-height:1.1;margin:0}
+.mai-stage>header p{margin:4px 0 0;color:var(--stone);font-weight:600}
+.mai-soon{position:absolute;right:0;top:4px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--dawn-tint);color:#8A3412}
+.mai-vis{height:264px;background:var(--mist);border-radius:var(--radius-sm);padding:18px;display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:14px;line-height:1.45;overflow:hidden}
+.mai-vis p,.mai-vis dl,.mai-vis ul{margin:0}
+.mai-text{margin:20px 0 0;font-size:17px;color:var(--ink)}
+.mai-stage .checks{margin:12px 0 22px;font-size:15px;color:var(--stone)}
+.mai-stage .checks li{margin:8px 0}
+.mai-stage>footer{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.mai-access{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--ink)}
+.mai-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;min-height:48px}
+.mai-more{font-weight:600;font-size:15px;color:var(--cobalt);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+
+.mai-thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mai-thumbs figure{margin:0;background:#fff;border-radius:10px;overflow:hidden}
+.mai-thumbs img{display:block;width:100%;height:auto}
+.mai-thumbs figcaption{padding:8px 10px;font-size:13px;font-weight:600;line-height:1.35}
+.mai-line{background:#fff;border-radius:10px;padding:10px 12px}
+.mai-line b{color:var(--cobalt);margin-right:6px}
+.mai-q{font-weight:700;font-size:15px}
+.mai-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.mai-tabs span{padding:4px 11px;border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:var(--stone)}
+.mai-tabs span.on{background:var(--navy);color:#fff}
+.mai-star{background:#fff;border-radius:10px;padding:4px 14px}
+.mai-star div{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mai-star div:last-child{border-bottom:0}
+.mai-star dt{font-weight:700}
+.mai-star dd{margin:0;color:var(--stone)}
+.mai-people{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.mai-people img{width:52px;height:52px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px}
+.mai-people b,.mai-people span{display:block;line-height:1.25}
+.mai-people span{font-size:12.5px;color:var(--stone)}
+.mai-levels{justify-content:center}
+.mai-score{list-style:none;padding:4px 14px!important;background:#fff;border-radius:10px}
+.mai-score li{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;align-items:center;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.mai-score li:last-child{border-bottom:0}
+.mai-score b{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.mai-dots{display:flex;gap:4px}
+.mai-dots i{width:16px;height:8px;border-radius:4px;background:var(--line)}
+.mai-dots i.on{background:var(--cobalt)}
+
+.mai-split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:center}
+.mai-split .lede{margin-top:16px}
+.mai-split .lp-cmp-wrap{margin:0}
+.mai-expert .lede{color:var(--on-navy)}
+.mai-expert h2{color:#fff}
+.mai-expert .btn-row{margin-top:28px}
+.mai-expert blockquote{margin:32px 0 0;padding-top:20px;border-top:1px solid var(--navy-line);color:#fff}
+.mai-expert blockquote p{margin:0;font-size:16px}
+.mai-expert blockquote footer{margin-top:8px;font-size:13.5px;color:var(--on-navy)}
+.mai-coaches{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mai-coaches li{background:var(--navy-2);border-radius:var(--radius-sm);padding:20px 12px;text-align:center;min-width:0}
+.mai-coaches img{width:84px;height:84px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 12px}
+.mai-coaches b,.mai-coaches span{display:block;line-height:1.35}
+.mai-coaches b{color:#fff;font-size:15px}
+.mai-coaches span{color:var(--on-navy);font-size:13px;margin-top:4px}
+.mai-close{text-align:center}
+.mai-close .btn-row{justify-content:center;margin-top:24px}
+.mai-honest{margin:20px auto 0;font-size:14px;color:var(--stone)}
+.mai-hero a:focus-visible,.mai-expert a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mai-stages a:focus-visible,.mai-close a:focus-visible,.mai-head a:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+
+#pricing .cmp-note{max-width:760px;margin-left:auto;margin-right:auto;text-align:center}
+@media (max-width:640px){
+  #compare .lp-cmp tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 12px}
+  #compare .lp-cmp tbody th{grid-column:1/-1;font-size:16px;padding:0 0 2px}
+  #compare .lp-cmp td{margin:0;padding:8px;font-size:13.5px;line-height:1.35}
+  #compare .lp-cmp td::before{font-size:10.5px;letter-spacing:.02em;text-transform:none;line-height:1.3;min-height:2.6em}
+}
+@media (min-width:1024px){
+  #tools,#compare,#trust,#pricing,#tools~#faq{padding:72px 0}
+  #tools~#faq .wrap{max-width:1180px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
+  #tools~#faq .faq summary{padding-top:17px;padding-bottom:17px;font-size:17px}
+  #compare .lp-cmp tbody th{width:32%}
+}
+@media (max-width:1023px){
+  .mai-hero-grid,.mai-split{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:681px) and (max-width:1023px){
+  .mai-people{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mai-stage{padding:18px}
+  .mai-stage h3{font-size:28px}
+  .mai-vis{height:auto;min-height:330px;padding:12px}
+  .mai-thumbs figcaption{font-size:12px}
+  .mai-star div{grid-template-columns:minmax(0,1fr);gap:0}
+  .mai-score li{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .mai-score b{display:none}
+  .mai-dots i{width:11px}
+}
+@media (max-width:719px){.mai-stages{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:680px){
+  .mai-hero{padding-top:44px}
+  .mai-hero-grid{gap:32px;padding-bottom:32px}
+  .mai-hero .btn-row .btn,.mai-close .btn{width:100%;justify-content:center}
+  .mai-room{padding:16px}
+  .mai-talk p{max-width:94%}
+  .mai-path{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .mai-path a{padding:14px 0}
+  .mai-stage{padding:20px}
+  .mai-vis{height:auto;min-height:232px;padding:14px}
+  .mai-stage h3{font-size:28px}
+  .mai-coaches{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .mai-coaches li{padding:14px 6px}
+  .mai-coaches img{width:60px;height:60px;margin-bottom:8px}
+  .mai-coaches b{font-size:13px}.mai-coaches span{font-size:11.5px}
+}

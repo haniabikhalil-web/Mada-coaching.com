@@ -2,7 +2,7 @@
 
 DOMAIN = 'mada-coaching.com'
 EMAIL = 'hello@mada-coaching.com'
-VERSION = '180'   # bump to force browsers to reload CSS/JS after changes
+VERSION = '182'   # bump to force browsers to reload CSS/JS after changes
 
 GA_ID = 'G-0JW66CX0T1'   # Google Analytics 4 measurement ID
 
@@ -57,8 +57,8 @@ LEARN_VOICE_PUBLIC = True  # True: Talk with Nour shows to every signed-in learn
 # ELEVENLABS_FIT_AGENT_ID secret (mada-ai docs/fit-interviewer-agent.md). Set a LISTED flag to True to show that one to
 # candidates: links, My Mada tiles, page copy and the matching privacy wording.
 FIT_PREP_LIVE = True
-STORIES_LISTED = False    # Craft Your Stories with Nour, shown on the Academy page and in My Mada
-FIT_LISTED = False        # the Fit Interview, shown on the Mada AI page and in My Mada
+STORIES_LISTED = True     # Craft Your Stories with Nour, shown on the Academy page and in My Mada
+FIT_LISTED = True         # the Fit Interview, shown on the Mada AI page and in My Mada
 
 # Mada AI interview reports (ai/report/). Both values are public by design (the publishable key is
 # meant for browsers). Leave the key as None until the Phase A functions are deployed: the report

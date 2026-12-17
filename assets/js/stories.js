@@ -6,6 +6,7 @@
   var F = window.MadaFit, el = F.el, add = F.add, btn = F.btn, link = F.link;
   var FIT = app.getAttribute('data-fit') || '';          // empty while the fit interview is not listed
   var ACADEMY = app.getAttribute('data-academy') || '../learn/';
+  var PRICING = app.getAttribute('data-pricing') || '../../pricing/';
   var EXPERT = app.getAttribute('data-expert') || '../../expert/';
   var VOICE_SRC = app.getAttribute('data-voice-src') || '';
   var mode = 'type', call = null;                        // how the candidate is answering Nour, and the talk in progress
@@ -29,7 +30,7 @@
   }
   function locked(text) {
     var box = el('div', 'fit-note');
-    add(box, el('p', null, text), link('Open Mada Academy', ACADEMY, 'btn btn-primary btn-sm'));
+    add(box, el('p', null, text), link('See Prep Passes', PRICING, 'btn btn-primary btn-sm'));
     return box;
   }
   function oops(r, into) {
@@ -70,8 +71,8 @@
     root.appendChild(intro);
     if (!data.access.full) {
       root.appendChild(locked(data.access.free_stories_left > 0
-        ? 'Your first story with Nour is free, with two question guides. Mada Academy opens every guide and more stories.'
-        : 'You have used your free story. Mada Academy opens every question guide and more stories. Your story stays here either way.'));
+        ? 'Your first story with Nour is free, with two question guides. A Prep Pass opens every guide and more stories.'
+        : 'You have used your free story. A Prep Pass opens every question guide and more stories. Your story stays here either way.'));
     }
     var tabs = el('div', 'lib-tabs fit-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Sections');
     [['stories', 'My stories'], ['guides', 'Questions and guides'], ['progress', 'My progress']].forEach(function (t) {
@@ -165,7 +166,7 @@
         var text = el('div');
         add(text, el('strong', null, q.label), el('p', 'muted small', q.ask));
         var acts = el('div', 'fit-actions');
-        add(acts, btn(q.open ? 'Read the guide' : 'Guide (Academy)', 'btn btn-ghost btn-sm', function () { guide(q.id); }),
+        add(acts, btn(q.open ? 'Read the guide' : 'Guide (Prep Pass)', 'btn btn-ghost btn-sm', function () { guide(q.id); }),
           btn('Craft with Nour', 'btn btn-primary btn-sm', function (b) { start(q.id, null, b); }));
         add(row, text, acts);
         list.appendChild(row);
