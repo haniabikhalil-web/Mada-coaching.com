@@ -596,29 +596,6 @@ def ai():
   </div>
 </section>'''
 
-    # ---- 5. All Access: a proposed membership. No checkout and no entitlement until it is built; interest goes to the waitlist.
-    now = ['Mada Academy, in full', 'AI case interviews', 'Case Math Mastery', 'Readiness Assessment']
-    later = ['AI fit interviews', 'AI CV Review', 'Combined progress tracking and recommendations across tools']
-    if fit_listed():
-        now.insert(2, later.pop(0))
-    li = lambda xs, cls='': ''.join(f'<li class="{cls}">{_tick()}<span>{x}</span></li>' for x in xs)
-    allaccess = f'''<section class="bg-navy" id="all-access">
-  <div class="wrap lp-aa">
-    <div>
-      <p class="eyebrow">Mada AI All Access</p>
-      <h2 class="lp-aa-h"><span>Everything you need.</span><span>One membership.</span></h2>
-      <p class="lede">Learn, practise and improve with full access to the Mada AI preparation experience.</p>
-      <p class="lp-aa-price"><b>$400</b> / month <span>&middot; opening soon</span></p>
-      <div class="btn-row"><a class="btn btn-primary" data-waitlist="All Access" data-lp="all_access" href="{waitlist_href('All Access')}">Explore All Access {arrow}</a></div>
-    </div>
-    <div class="lp-aa-list">
-      <h3>Included at launch</h3><ul>{li(now)}</ul>
-      <h3>Joining as they open</h3><ul class="later">{li(later)}</ul>
-      <p class="small">Usage allowances apply, as with the Practice Pass.</p>
-    </div>
-  </div>
-</section>'''
-
     # ---- 6. Comparison with general-purpose AI: fair to both. Every Mada claim matches what is live.
     rows = [('Purpose', 'General-purpose assistance', 'Consulting interview preparation'),
             ('Interview experience', 'Depends on your prompts', 'Structured interview simulations'),
@@ -674,7 +651,6 @@ def ai():
 {journey}
 {catalog}
 {previews}
-{allaccess}
 {compare}
 {people}
 {closing}
