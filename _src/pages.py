@@ -528,7 +528,8 @@ def plan_cards(ctx):
              'Get 90 days', start + '?plan=pass90', 'plan_90', True),
     ]
     if C.PREP_COACH_LIVE:
-        band_text = f'Prep Pass + Coach, <b>${C.PREP_COACH_PRICE_USD}</b>: the 90-day pass and two 1:1 mock interviews with a coach.'
+        band_text = (f'Prep Pass + Coach, <b>${C.PREP_COACH_PRICE_USD}</b>: the 90-day pass and two 1:1 mock interviews with a coach. '
+                     'One payment; you book the two sessions with us by email.')
         band_cta, band_href = 'Add a coach', start + '?plan=coach90'
     else:
         band_text = (f'Add a 1:1 mock interview with a consultant who has sat on the other side of the table, '
@@ -557,6 +558,8 @@ def _pass_faq(ctx):
         ('What language are interviews in?', 'English.'),
         ('Do I need a coach?', 'No. You can start with the AI and add a coach before real interviews.'),
     ]
+    if C.PREP_COACH_LIVE:
+        qs.append(('How do I book the sessions in Prep Pass + Coach?', f'After paying, email <a href="mailto:{C.EMAIL}">{C.EMAIL}</a> and we match you with a coach and agree the times.'))
     items = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in qs)
     return f'''<section id="faq"><div class="wrap narrow"><div class="section-head reveal"><p class="eyebrow">FAQ</p><h2>Before you start</h2></div>
 <div class="faq">{items}</div></div></section>'''
@@ -575,6 +578,11 @@ def pricing():
             ['Access', 'Open', '30 days', '90 days']]
     if fit_listed():
         rows.insert(3, ['Fit interview and story coach', '1 story', 'Yes', 'Yes'])
+    head = ['Feature', 'Free', '30 days', '90 days']
+    if C.PREP_COACH_LIVE:
+        head.append('With coach')
+        for r in rows:
+            r.append('2 included' if r[0].startswith('1:1 coach') else r[3])
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Pricing</p>
@@ -582,9 +590,9 @@ def pricing():
   <p class="lede">Pay once, choose how long. No auto-renewal.</p>
 </div></header>
 <section class="tight" id="plans"><div class="wrap"><p class="rp-notice plan-cancel" hidden>Checkout was cancelled. You have not been charged.</p>{plan_cards(ctx)}</div></section>
-<section class="bg-mist" id="compare"><div class="wrap narrow">
+<section class="bg-mist" id="compare"><div class="wrap{'' if C.PREP_COACH_LIVE else ' narrow'}">
   <div class="section-head reveal"><p class="eyebrow">Compare</p><h2>Compare everything</h2></div>
-  {_cmp_table(['Feature', 'Free', '30 days', '90 days'], rows, 'Feature', 3)}
+  {_cmp_table(head, rows, 'Feature', 3)}
   {_pass_note()}
 </div></section>
 <section><div class="wrap narrow" style="text-align:center">
@@ -1603,7 +1611,7 @@ def legal_pages():
         ('AI-generated reviews', '<p>AI-generated CV scores and feedback are guidance, not a guarantee of any hiring outcome. Mada coaches review a sample of them for quality.</p>'),
         ('Deleting your account', f'<p>You can delete your account at any time. When you do:</p><ul><li>any active subscription is cancelled immediately, and a running Prep Pass ends;</li><li>we do not refund amounts you have already paid, including the unused part of a billing period;</li><li>you cannot delete your account while an AI interview call is in progress (up to 20 minutes). Finish or end the call, then try again.</li></ul><p>If you make a one-off purchase and your account is deleted before the credit is applied, contact <a href="mailto:{E}">{E}</a>.</p>'),
         ('What we do not provide', '<p>We are not a recruitment agency and we do not place candidates into jobs. We have no role in any employer&rsquo;s hiring decision, and we cannot and do not guarantee an interview, an offer, a salary level, a promotion or any other outcome. Nothing on this website or in a session should be read as a promise of employment. We do not provide legal, immigration, tax or financial advice, and any commentary on an offer is general information for your own decision-making, not professional advice in those fields.</p>'),
-        ('Mada AI Prep Pass', '<p>A Prep Pass is a single payment for 30 or 90 days of access to Mada AI case interviews, Mada Academy and case maths drills. It does not renew. Each pass includes a set amount of live voice time, shown before you buy; extra hours can be added and end with the pass. Up to 3 interviews can be started in a day, and text chat has daily fair-use limits. If you buy another pass before yours ends, your remaining days and voice time are added to it. If you bought a single interview in the previous 7 days and have no running pass, its price is taken off your pass; an interview you had not used yet becomes part of the pass. A pass is personal and cannot be shared.</p>'),
+        ('Mada AI Prep Pass', '<p>A Prep Pass is a single payment for 30 or 90 days of access to Mada AI case interviews, Mada Academy and case maths drills. It does not renew. Each pass includes a set amount of live voice time, shown before you buy; extra hours can be added and end with the pass. Up to 3 interviews can be started in a day, and text chat has daily fair-use limits. If you buy another pass before yours ends, your remaining days and voice time are added to it. If you bought a single interview in the previous 7 days and have no running pass, its price is taken off your pass; an interview you had not used yet becomes part of the pass. A pass is personal and cannot be shared.</p><p>Prep Pass + Coach is the 90-day pass with two 60-minute 1:1 mock interviews with a Mada coach. You book them by email, they must be scheduled within 6 months of purchase, and the rescheduling and no-show rules for sessions apply.</p>'),
         ('Booking and payment', '<p>Sessions are paid in advance unless agreed otherwise. Prices are shown in US dollars on the Mada Experts page. Where a multi-session package is purchased, sessions must be scheduled within 6 months of purchase. Memberships, and Mada AI subscriptions bought before the Prep Pass, are billed monthly and renew automatically; they can be cancelled before the next billing date. We may change our prices at any time, but never for a session you have already paid for.</p>'),
         ('Rescheduling, cancellation and refunds', '<p>Our <a href="{{refunds}}">Cancellation &amp; Refund Policy</a> forms part of these terms.</p>'),
         ('Your responsibilities', '<p>Coaching works when you take part. You agree to provide accurate information about your experience and situation, to arrive for sessions on time and prepared, and to do the agreed work between sessions. You are responsible for every decision you make about your career, your applications and any offer you accept or decline.</p>'),
@@ -1624,7 +1632,7 @@ def legal_pages():
         ('Packages and the Full Journey', '<p>Multi-session packages, including the 4-mock package and the Full Journey, can be refunded pro rata at any time: we refund the sessions you have not yet taken, charging the sessions you have taken at the standard single-session rate. Package sessions should be used within 6 months of purchase.</p>'),
         ('Mentorship Membership', '<p>You can cancel your membership at any time before your next billing date, and you will not be charged again. Months already started are not refunded.</p>'),
         ('Case Math Mastery Subscription', '<p>You can cancel your subscription at any time before your next billing date, and you will not be charged again. Cancel from the billing page linked on the Math Drills page. Months already started are not refunded.</p>'),
-        ('Mada AI Prep Pass', '<p>You can have a full refund within <strong>7 days</strong> of buying a Prep Pass if you have used no more than one AI interview on it. After that a pass is not refundable. A refunded pass ends straight away.</p>'),
+        ('Mada AI Prep Pass', '<p>You can have a full refund within <strong>7 days</strong> of buying a Prep Pass if you have used no more than one AI interview on it. After that a pass is not refundable. A refunded pass ends straight away. For Prep Pass + Coach, the same rule applies as long as no coach session has been taken.</p>'),
         ('CV Review', '<p>Once your recorded review has been delivered, CV Review is not refundable, but if it did not deliver what we said it would, see below.</p>'),
         ('The free intro call', '<p>The introductory call is free and carries no obligation. Cancel or reschedule it whenever you need to.</p>'),
         ('If you are not satisfied', '<p>If a session did not deliver what we said it would, tell us within 7 days and we will either redo it at no cost or refund it. We would rather fix it than keep money we did not earn.</p>'),

@@ -196,8 +196,9 @@
     card('pass90', '90-day Prep Pass', 'One payment. No renewal.', PRICES.pass90, ' for 90 days',
       ['Everything in the 30-day pass.', '10 hours of live voice.', 'Time to improve across a recruiting cycle.'], 'Get 90 days');
     if (COACH_LIVE) card('coach90', 'Prep Pass + Coach', 'The 90-day pass with a consultant.', PRICES.coach90, ' once',
-      ['The 90-day Prep Pass.', 'Two 1:1 mock interviews with a Mada coach.'], 'Add a coach');
+      ['The 90-day Prep Pass.', 'Two 1:1 mock interviews with a Mada coach.', 'After paying, email hello@mada-coaching.com to book them.'], 'Add a coach');
 
+    if (grid.children.length === 4) grid.className += ' is-four';
     wrapEl.appendChild(grid);
     var fine = el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details. Nothing renews. Up to 3 interviews a day. ');
     var a1 = el('a', null, 'Terms'); a1.href = app.getAttribute('data-terms') || '../../terms/'; a1.target = '_blank'; a1.rel = 'noopener';

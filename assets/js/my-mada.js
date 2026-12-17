@@ -249,6 +249,14 @@
     else if (prepOn) {
       var d = prep.data, days = Math.max(1, Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000)) || 1;
       var out0 = !(d.minutesLeft > 0);
+      if (d.plan === 'coach90') {
+        var bk = el('p', 'rp-notice');
+        bk.style.marginBottom = '24px';
+        bk.appendChild(document.createTextNode('Your pass includes two 1:1 mock interviews with a coach. To book them, email '));
+        bk.appendChild(link(app.getAttribute('data-email') || 'hello@mada-coaching.com', 'mailto:' + (app.getAttribute('data-email') || 'hello@mada-coaching.com') + '?subject=Book%20my%20two%20coach%20sessions', 'mm-manage'));
+        bk.appendChild(document.createTextNode('.'));
+        app.appendChild(bk);
+      }
       practice.push(tile({ id: 'pass', name: 'Prep Pass', icon: 'unlimited', status: 'live' }, { owned: true, pill: days + (days === 1 ? ' day left' : ' days left'), pillCls: 'good',
         text: out0 ? 'You have used your voice time. Add an hour to keep speaking; lessons, videos and written practice stay open.'
           : d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left. Up to 3 interviews a day.',

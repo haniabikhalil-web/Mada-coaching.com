@@ -33,7 +33,7 @@ PREP30_PRICE_USD = 49
 PREP90_PRICE_USD = 119
 EXTRA_HOUR_PRICE_USD = 15
 PREP_COACH_PRICE_USD = 449
-PREP_COACH_LIVE = False    # The coach bundle. Set True only with COACH_BUNDLE_ON_SALE in mada-ai, once coaches agree the rate.
+PREP_COACH_LIVE = True     # The coach bundle: coaches agreed the rate (17 Dec). Turn off together with COACH_BUNDLE_ON_SALE in mada-ai.
 
 # Mada AI maths drills (ai/maths/). While MATHS_PAID_LIVE is False the page is the open, free practice page (unlinked,
 # hidden from search). Flip to True only after the backend is deployed and the Stripe price, webhook events and
