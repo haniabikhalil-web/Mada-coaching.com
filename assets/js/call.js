@@ -23,12 +23,13 @@
   var KEY = app.getAttribute('data-key');
   var PRICE = app.getAttribute('data-price') || '19';
   // Prep Pass prices come from the build (config.py); the server charges its own amounts (mada-ai interview/prep.ts).
-  var PRICES = { pass30: app.getAttribute('data-pass30') || '100', pass90: app.getAttribute('data-pass90') || '200', coach90: app.getAttribute('data-coach') || '450' };
-  var COUNTS = { pass30: app.getAttribute('data-interviews30') || '20', pass90: app.getAttribute('data-interviews90') || '50' };
+  var PRICES = { pass30: app.getAttribute('data-pass30') || '100', pass90: app.getAttribute('data-pass90') || '200', coach90: app.getAttribute('data-coach') || '450', unlimited90: app.getAttribute('data-unlimited') || '350' };
+  var COUNTS = { pass30: app.getAttribute('data-interviews30') || '20', pass90: app.getAttribute('data-interviews90') || '40', coach90: app.getAttribute('data-interviews-coach') || '30' };
+  var UNLIMITED_LIVE = app.getAttribute('data-unlimited-live') === '1';
   var COACH_LIVE = app.getAttribute('data-coach-live') === '1';
   var CAP_MIN = 25, CAP_SECS = CAP_MIN * 60; // matches the Max conversation duration on every ElevenLabs interviewer
   // A buy button on the site links here with ?plan=. It survives sign-in and is used once. ?subscribe=1 is an old link.
-  var wantsPlan = (/[?&]plan=(single|pass30|pass90|coach90)\b/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? 'pass90' : '');
+  var wantsPlan = (/[?&]plan=(single|pass30|pass90|unlimited90|coach90)\b/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? 'pass90' : '');
   var paidReturn = /[?&]paid=1/.test(location.search);
   var freeNow = false;   // this candidate's next interview is the free short one
   var CONSENT_VERSION = '2026-10-v1';
@@ -194,10 +195,12 @@
       [COUNTS.pass30 + ' AI mock interviews, case or fit, with reports.', 'Mada Academy and case maths drills.', 'Story coaching with Nour.'], 'Get 30 days');
     card('pass90', '90-day Prep Pass', 'One payment. No renewal.', PRICES.pass90, ' for 90 days',
       [COUNTS.pass90 + ' AI mock interviews, case or fit, with reports.', 'Mada Academy and case maths drills.', 'Story coaching with Nour.'], 'Get 90 days');
-    if (COACH_LIVE) card('coach90', 'Prep Pass + Coach', 'The 90-day pass with a consultant.', PRICES.coach90, ' once',
-      [COUNTS.pass90 + ' AI mock interviews and everything in the 90-day pass.', 'Two 1:1 mock interviews with a Mada coach.', 'After paying, email hello@mada-coaching.com to book them.'], 'Add a coach');
+    if (UNLIMITED_LIVE) card('unlimited90', 'Unlimited Prep Pass', 'One payment. No renewal.', PRICES.unlimited90, ' for 90 days',
+      ['Unlimited AI mock interviews, case or fit, with reports.', 'Mada Academy and case maths drills.', 'Story coaching with Nour.'], 'Get unlimited');
+    if (COACH_LIVE) card('coach90', 'Prep Pass + Coach', 'A 90-day pass with a consultant.', PRICES.coach90, ' once',
+      [COUNTS.coach90 + ' AI mock interviews and everything in the 90-day pass.', 'Two 1:1 mock interviews with a Mada coach.', 'After paying, email hello@mada-coaching.com to book them.'], 'Add a coach');
 
-    if (grid.children.length === 4) grid.className += ' is-four';
+    if (grid.children.length >= 4) grid.className += ' is-many';
     wrapEl.appendChild(grid);
     var fine = el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details. Nothing renews. Up to 3 interviews a day. ');
     var a1 = el('a', null, 'Terms'); a1.href = app.getAttribute('data-terms') || '../../terms/'; a1.target = '_blank'; a1.rel = 'noopener';

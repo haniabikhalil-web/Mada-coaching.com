@@ -499,8 +499,11 @@ def plans():
         dict(paid, key='pass90', name='90-day Prep Pass', price=C.PREP90_PRICE_USD, days=90, interviews=C.PREP90_INTERVIEWS, coach=0,
              cta='Get 90 days', query='?plan=pass90'),
     ]
+    if C.PREP_UNLIMITED_LIVE:
+        out.append(dict(paid, key='unlimited90', name='Unlimited Prep Pass', price=C.PREP_UNLIMITED_PRICE_USD, days=90, interviews=None, coach=0,
+                        cta='Get unlimited', query='?plan=unlimited90'))
     if C.PREP_COACH_LIVE:
-        out.append(dict(paid, key='coach90', name='Prep Pass + Coach', price=C.PREP_COACH_PRICE_USD, days=90, interviews=C.PREP90_INTERVIEWS,
+        out.append(dict(paid, key='coach90', name='Prep Pass + Coach', price=C.PREP_COACH_PRICE_USD, days=90, interviews=C.PREP_COACH_INTERVIEWS,
                         coach=2, cta='Get coached', query='?plan=coach90'))
     return out
 
@@ -511,7 +514,7 @@ def _plan_features(p):
         return (([f'{n} interview report'] if n else []) + (['1 behavioural story with Nour'] if p['stories'] else [])
                 + [f'First {p["lessons"]} Academy lessons', 'Readiness check'])
     study = f'Full Academy: {p["modules"]} modules'
-    reports = f'{n} interview reports'
+    reports = 'A report after every interview' if n is None else f'{n} interview reports'
     if p['coach']:
         return [f'{p["coach"]} mock interviews with a coach', 'Personal feedback from your coach', reports, study,
                 f'{C.PREP90_NOUR_HOURS} hours of live voice with Nour',
@@ -532,11 +535,12 @@ def plan_cards(ctx):
             when, what = 'No payment needed', 'short AI mock interview'
         else:
             when, what = f'One payment for {p["days"]} days', f'AI mock interviews, {kind}'
+        count = 'Unlimited' if p['interviews'] is None else p['interviews']
         cards += (f'<article class="card plan{" plan-best" if best else ""}">{badge}<h3>{p["name"]}</h3>'
                   f'<div class="plan-cost"><p class="plan-price">${p["price"]}</p><p class="plan-note">{when}</p></div>'
-                  f'<p class="plan-count"><b>{p["interviews"]}</b><span>{what}</span></p>{_checks(_plan_features(p))}'
+                  f'<p class="plan-count{" plan-count-all" if p["interviews"] is None else ""}"><b>{count}</b><span>{what}</span></p>{_checks(_plan_features(p))}'
                   f'<a class="btn {"btn-primary" if best else "btn-ghost"}" href="{start}{p["query"]}" data-lp="plan_{p["key"].replace("pass", "")}">{p["cta"]}</a></article>')
-    return f'<div class="plans">{cards}</div>'
+    return f'<div class="plans" style="--n:{len(plans())}">{cards}</div>'
 
 
 def plan_table():
@@ -557,8 +561,8 @@ def plan_table():
     rows = [
         [('Price')] + [f'${p["price"]}' for p in ps],
         row('Access', lambda p: f'{p["days"]} days' if p['days'] else 'No end date'),
-        row('AI mock interviews', lambda p: p['interviews']),
-        row('Interview reports', lambda p: p['interviews']),
+        row('AI mock interviews', lambda p: 'Unlimited' if p['interviews'] is None else p['interviews']),
+        row('Interview reports', lambda p: 'Unlimited' if p['interviews'] is None else p['interviews']),
         row('Mock interviews with a coach', lambda p: p['coach']),
         row('Academy lessons', lambda p: p['lessons']),
         row('Academy modules', lambda p: p['modules'] or 'Part of 1'),
@@ -569,11 +573,12 @@ def plan_table():
         row('Performance analytics, with benchmarking on case reports', lambda p: p['analytics']),
         row('Readiness check', lambda p: True),
     ]
-    nour = {'free': '1 call', 'pass30': f'{C.PREP30_NOUR_HOURS} hours', 'pass90': f'{C.PREP90_NOUR_HOURS} hours', 'coach90': f'{C.PREP90_NOUR_HOURS} hours'}
+    nour = {'free': '1 call', 'pass30': f'{C.PREP30_NOUR_HOURS} hours'}
+    nour.update({k: f'{C.PREP90_NOUR_HOURS} hours' for k in ('pass90', 'unlimited90', 'coach90')})
     rows.insert(8, row('Live voice with Nour, in total', lambda p: nour[p['key']]))
     if stories_listed():
         rows.insert(10, row('Behavioural stories with Nour', lambda p: p['stories'] if p['key'] == 'free' else True))
-    head = ['Feature'] + [p['name'].replace(' Prep Pass', ' pass').replace('Prep Pass + Coach', 'With coach') for p in ps]
+    head = ['Feature'] + [p['name'].replace('Unlimited Prep Pass', 'Unlimited').replace(' Prep Pass', ' pass').replace('Prep Pass + Coach', 'With coach') for p in ps]
     return _cmp_table(head, rows, 'Feature', [p['key'] for p in ps].index('pass90') + 1)
 
 
@@ -583,6 +588,7 @@ def _pass_faq(ctx, extra=()):
         ('Does the pass renew?', 'No. You pay once and it ends on the date shown in My Mada.'),
         ('When does an interview count?', 'Once you have started it and spoken, including if you leave early. If the call does not connect, or something fails on our side, you get the interview back. You can start up to 3 in 24 hours.'),
         ('Does talking to Nour use up my interviews?', f'No. They are counted separately. {voice} Written chat is not counted, within daily fair-use limits.'),
+        *([('What does unlimited mean?', f'You can practise as much as you like, with a fair-use limit: up to 3 interviews in 24 hours and {C.PREP_UNLIMITED_MONTHLY_MINUTES} minutes of interviews in any 30 days, about 30 full case interviews. It runs for 90 days and does not renew.')] if C.PREP_UNLIMITED_LIVE else []),
         ('What if I use all my interviews?', 'You can buy another pass at any time. The rest of your pass stays open until it ends.'),
         ('What if I buy again before my pass ends?', 'You keep your unused days, interviews and Nour time: they are added to the new pass.'),
         ('How reliable are the scores?', 'They show patterns to work on. They are not official scoring by any firm, and they can be wrong.'),
@@ -1306,7 +1312,7 @@ def ai_start():
 </div></header>
 <section>
   <div class="wrap">
-    <div id="call-app" data-api="{cfg_url}" data-key="{cfg_key}" data-price="{C.AI_PRACTICE_PRICE_USD}" data-pass30="{C.PREP30_PRICE_USD}" data-pass90="{C.PREP90_PRICE_USD}" data-interviews30="{C.PREP30_INTERVIEWS}" data-interviews90="{C.PREP90_INTERVIEWS}" data-coach="{C.PREP_COACH_PRICE_USD}" data-coach-live="{1 if C.PREP_COACH_LIVE else 0}" data-terms="{u('terms')}" aria-live="polite">
+    <div id="call-app" data-api="{cfg_url}" data-key="{cfg_key}" data-price="{C.AI_PRACTICE_PRICE_USD}" data-pass30="{C.PREP30_PRICE_USD}" data-pass90="{C.PREP90_PRICE_USD}" data-interviews30="{C.PREP30_INTERVIEWS}" data-interviews90="{C.PREP90_INTERVIEWS}" data-interviews-coach="{C.PREP_COACH_INTERVIEWS}" data-unlimited="{C.PREP_UNLIMITED_PRICE_USD}" data-unlimited-live="{1 if C.PREP_UNLIMITED_LIVE else 0}" data-coach="{C.PREP_COACH_PRICE_USD}" data-coach-live="{1 if C.PREP_COACH_LIVE else 0}" data-terms="{u('terms')}" aria-live="polite">
       <noscript><p>This page needs JavaScript and a microphone.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>
@@ -1640,7 +1646,7 @@ def legal_pages():
         ('AI-generated reviews', '<p>AI-generated CV scores and feedback are guidance, not a guarantee of any hiring outcome. Mada coaches review a sample of them for quality.</p>'),
         ('Deleting your account', f'<p>You can delete your account at any time. When you do:</p><ul><li>any active subscription is cancelled immediately, and a running Prep Pass ends;</li><li>we do not refund amounts you have already paid, including the unused part of a billing period;</li><li>you cannot delete your account while an AI interview call is in progress (up to ' + ('40' if fit_listed() else '20') + ' minutes). Finish or end the call, then try again.</li></ul><p>If you make a one-off purchase and your account is deleted before the credit is applied, contact <a href="mailto:{E}">{E}</a>.</p>'),
         ('What we do not provide', '<p>We are not a recruitment agency and we do not place candidates into jobs. We have no role in any employer&rsquo;s hiring decision, and we cannot and do not guarantee an interview, an offer, a salary level, a promotion or any other outcome. Nothing on this website or in a session should be read as a promise of employment. We do not provide legal, immigration, tax or financial advice, and any commentary on an offer is general information for your own decision-making, not professional advice in those fields.</p>'),
-        ('Mada AI Prep Pass', '<p>A Prep Pass is a single payment for 30 or 90 days of access to Mada AI ' + ('case and fit interviews, story coaching with Nour' if fit_listed() and stories_listed() else 'case interviews') + ', Mada Academy and case maths drills. It does not renew. Each pass includes a set number of AI mock interviews and a separate amount of live voice time with Nour, both shown before you buy. An interview counts once you have started it and spoken, including if you leave early; if it does not connect or fails on our side, you get it back. Unused interviews and voice time end with the pass. Up to 3 interviews can be started in 24 hours, and text chat has daily fair-use limits. If you buy another pass before yours ends, your remaining days, interviews and voice time are added to it. If you bought a single interview in the previous 7 days and have no running pass, its price is taken off your pass; an interview you had not used yet becomes part of the pass. A pass is personal and cannot be shared.</p><p>Prep Pass + Coach is the 90-day pass with two 60-minute 1:1 mock interviews with a Mada coach. You book them by email, they must be scheduled within 6 months of purchase, and the rescheduling and no-show rules for sessions apply.</p>'),
+        ('Mada AI Prep Pass', '<p>A Prep Pass is a single payment for 30 or 90 days of access to Mada AI ' + ('case and fit interviews, story coaching with Nour' if fit_listed() and stories_listed() else 'case interviews') + ', Mada Academy and case maths drills. It does not renew. Each pass includes a set number of AI mock interviews (the unlimited pass has none to count, within the fair-use limits of up to 3 interviews in 24 hours and 750 minutes of interviews in any 30 days) and a separate amount of live voice time with Nour, all shown before you buy. An interview counts once you have started it and spoken, including if you leave early; if it does not connect or fails on our side, you get it back. Unused interviews and voice time end with the pass. Up to 3 interviews can be started in 24 hours, and text chat has daily fair-use limits. If you buy another pass before yours ends, your remaining days, interviews and voice time are added to it. If you bought a single interview in the previous 7 days and have no running pass, its price is taken off your pass; an interview you had not used yet becomes part of the pass. A pass is personal and cannot be shared.</p><p>Prep Pass + Coach is the 90-day pass with two 60-minute 1:1 mock interviews with a Mada coach. You book them by email, they must be scheduled within 6 months of purchase, and the rescheduling and no-show rules for sessions apply.</p>'),
         ('Booking and payment', '<p>Sessions are paid in advance unless agreed otherwise. Prices are shown in US dollars on the Mada Experts page. Where a multi-session package is purchased, sessions must be scheduled within 6 months of purchase. Memberships, and Mada AI subscriptions bought before the Prep Pass, are billed monthly and renew automatically; they can be cancelled before the next billing date. We may change our prices at any time, but never for a session you have already paid for.</p>'),
         ('Rescheduling, cancellation and refunds', '<p>Our <a href="{{refunds}}">Cancellation &amp; Refund Policy</a> forms part of these terms.</p>'),
         ('Your responsibilities', '<p>Coaching works when you take part. You agree to provide accurate information about your experience and situation, to arrive for sessions on time and prepared, and to do the agreed work between sessions. You are responsible for every decision you make about your career, your applications and any offer you accept or decline.</p>'),

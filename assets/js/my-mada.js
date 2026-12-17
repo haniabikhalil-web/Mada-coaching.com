@@ -250,7 +250,8 @@
       var d = prep.data, days = Math.max(1, Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000)) || 1;
       // A pass counts interviews and Nour time separately. One sold earlier (interviewsLeft is null) has one pool of voice minutes.
       var counted = typeof d.interviewsLeft === 'number';
-      var none = counted ? d.interviewsLeft <= 0 : !(d.minutesLeft > 0);
+      var unlimited = !!d.unlimited;
+      var none = unlimited ? false : counted ? d.interviewsLeft <= 0 : !(d.minutesLeft > 0);
       if (d.plan === 'coach90') {
         var bk = el('p', 'rp-notice');
         bk.style.marginBottom = '24px';
@@ -260,7 +261,9 @@
         app.appendChild(bk);
       }
       practice.push(tile({ id: 'pass', name: 'Prep Pass', icon: 'unlimited', status: 'live' }, { owned: true, pill: days + (days === 1 ? ' day left' : ' days left'), pillCls: 'good',
-        text: counted
+        text: unlimited
+          ? 'Unlimited AI practice, up to 3 interviews a day. Nour: ' + d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left.'
+          : counted
           ? d.interviewsLeft + ' of your pass interviews left (up to 3 a day). Nour: ' + d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left.'
           : none ? 'You have used your voice time. Lessons, videos and written practice stay open.'
             : d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left. Up to 3 interviews a day.',
