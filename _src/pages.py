@@ -481,210 +481,250 @@ def waitlist_btn(tool, label='Join the waitlist'):
     return (f'<a class="ai-link" data-waitlist="{tool}" href="{waitlist_href(tool)}">{label} <span aria-hidden="true">&rarr;</span></a>')
 
 
-# ---- Mada AI landing page (/ai/), round 2. Prices come from config. Anything not built yet is labelled as coming soon.
-def _tick():
-    return '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.4l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+# ---- Mada AI (/ai/) and Pricing (/pricing/). Prices come from config. Only what is live is sold as live.
+def _cmp_table(head, rows, label, highlight):
+    """Comparison table (the site's .lp-cmp styles). head[0] labels the first column; `highlight` is the column to tint."""
+    def cls(i):
+        return ' class="cmp-mada"' if i == highlight else ''
+    ths = ''.join(f'<th scope="col"{cls(i)}>{h}</th>' for i, h in enumerate(head) if i)
+    body = ''
+    for r in rows:
+        cells = ''.join(f'<td{cls(i)} data-label="{head[i]}">{c}</td>' for i, c in enumerate(r) if i)
+        body += f'<tr><th scope="row">{r[0]}</th>{cells}</tr>'
+    return (f'<div class="lp-cmp-wrap reveal"><table class="lp-cmp"><thead><tr><th scope="col"><span class="sr-only">{label}</span></th>'
+            f'{ths}</tr></thead><tbody>{body}</tbody></table></div>')
+
+
+def _coach_mock_price():
+    return next(s['expert'] for st in STAGES for s in st['services'] if s['key'] == 'mock')
+
+
+def _checks(items):
+    return '<ul class="checks">' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
+
+
+def plan_cards(ctx):
+    """The three consumer plans, the coach add-on and the two side doors. Used on /ai/ and /pricing/."""
+    u = ctx.url
+    start = u('ai/case-practice/start')
+    free_voice = 'One short interview with a report' if C.FREE_FIRST_LIVE else 'One call with Nour, the Academy voice coach'
+
+    def card(name, price, note, items, cta, href, track, best=False):
+        badge = '<span class="badge rise">Best for recruiting season</span>' if best else ''
+        cls = ' plan-best' if best else ''
+        btn = 'btn-primary' if best else 'btn-ghost'
+        return (f'<article class="card plan{cls}">{badge}<h3>{name}</h3>'
+                f'<p class="plan-price">${price}</p><p class="plan-note">{note}</p>{_checks(items)}'
+                f'<a class="btn {btn}" href="{href}" data-lp="{track}">{cta}</a></article>')
+    month = round(C.PREP90_PRICE_USD / 3 / 5) * 5
+    cards = [
+        card('Free start', 0, 'See where you stand', ['Readiness check', free_voice, 'Academy modules 1 and 2'],
+             'Start free', start, 'plan_free'),
+        card('30-day Prep Pass', C.PREP30_PRICE_USD, 'One payment &middot; for an interview coming up',
+             ['All case interviews and reports', 'Mada Academy, all 20 modules', 'Case maths drills', '4 hours of live voice'],
+             'Get 30 days', start + '?plan=pass30', 'plan_30'),
+        card('90-day Prep Pass', C.PREP90_PRICE_USD, f'One payment &middot; about ${month} a month',
+             ['Everything in the 30-day pass', '10 hours of live voice', 'Time to improve across a full recruiting cycle'],
+             'Get 90 days', start + '?plan=pass90', 'plan_90', True),
+    ]
+    if C.PREP_COACH_LIVE:
+        band_text = (f'Prep Pass + Coach, <b>${C.PREP_COACH_PRICE_USD}</b>: the 90-day pass and two 1:1 mock interviews with a coach. '
+                     'One payment; you book the two sessions with us by email.')
+        band_cta, band_href = 'Add a coach', start + '?plan=coach90'
+    else:
+        band_text = (f'Add a 1:1 mock interview with a consultant who has sat on the other side of the table, '
+                     f'<b>{_coach_mock_price()}</b> a session.')
+        band_cta, band_href = 'See coaching', u('expert')
+    return f'''<div class="plans">{''.join(cards)}</div>
+<div class="plan-band"><div><h3>Want a consultant in your corner?</h3><p>{band_text}</p></div><a class="btn btn-primary" href="{band_href}" data-lp="plan_coach">{band_cta}</a></div>
+<p class="plan-side">Only need one interview? <b>${C.AI_PRACTICE_PRICE_USD}</b>. <a href="{start}?plan=single" data-lp="plan_single">Buy one interview</a>. Move up to a pass within 7 days and we take it off the price.</p>
+<p class="plan-side">Universities and student clubs: <a href="mailto:{C.EMAIL}?subject=Mada%20AI%20for%20our%20university">talk to us</a>.</p>'''
+
+
+def _pass_note():
+    return (f'<p class="cmp-note"><b>A voice hour</b> is time spent speaking with an AI interviewer or with Nour. Reading, typing, videos and reports do not count. '
+            f'<b>Run out?</b> Add an hour for ${C.EXTRA_HOUR_PRICE_USD}; everything else stays open until your pass ends. '
+            f'<b>Limits:</b> up to 3 interviews a day; text chat has daily fair-use limits. Prices are in US dollars.</p>')
+
+
+def _pass_faq(ctx):
+    qs = [
+        ('Does the pass renew?', 'No. You pay once and it ends on the date shown in My Mada.'),
+        ('What counts as a voice hour?', 'Time speaking live with an AI interviewer or with Nour. Not reading, typing or videos.'),
+        ('What if I run out?', f'Add an hour for ${C.EXTRA_HOUR_PRICE_USD}. Everything else stays open until your pass ends.'),
+        ('What if I buy again before my pass ends?', 'You keep your unused days and voice time: they are added to the new pass.'),
+        ('How reliable are the scores?', 'They show patterns to work on. They are not official scoring by any firm, and they can be wrong.'),
+        ('Can I get a refund?', f'Yes, in full within 7 days of buying a pass if you have used at most one interview. See the <a href="{ctx.url("refunds")}">refund policy</a>.'),
+        ('What language are interviews in?', 'English.'),
+        ('Do I need a coach?', 'No. You can start with the AI and add a coach before real interviews.'),
+    ]
+    if C.PREP_COACH_LIVE:
+        qs.append(('How do I book the sessions in Prep Pass + Coach?', f'After paying, email <a href="mailto:{C.EMAIL}">{C.EMAIL}</a> and we match you with a coach and agree the times.'))
+    items = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in qs)
+    return f'''<section id="faq"><div class="wrap narrow"><div class="section-head reveal"><p class="eyebrow">FAQ</p><h2>Before you start</h2></div>
+<div class="faq">{items}</div></div></section>'''
+
+
+def pricing():
+    ctx = Ctx('pricing')
+    u = ctx.url
+    free = '1 short' if C.FREE_FIRST_LIVE else 'No'
+    rows = [['Readiness check', 'Yes', 'Yes', 'Yes'],
+            ['Mada Academy', 'Modules 1&ndash;2', 'All 20 modules', 'All 20 modules'],
+            ['Case interviews with reports', free, 'Within voice hours', 'Within voice hours'],
+            ['Case maths drills', 'No', 'Yes', 'Yes'],
+            ['Live voice', 'About 20 minutes', '4 hours', '10 hours'],
+            ['1:1 coach mock interviews', 'Book any time', 'Book any time', 'Book any time'],
+            ['Access', 'Open', '30 days', '90 days']]
+    if fit_listed():
+        rows.insert(3, ['Fit interview and story coach', '1 story', 'Yes', 'Yes'])
+    head = ['Feature', 'Free', '30 days', '90 days']
+    if C.PREP_COACH_LIVE:
+        head.append('With coach')
+        for r in rows:
+            r.append('2 included' if r[0].startswith('1:1 coach') else r[3])
+    body = f'''
+<header class="subhero"><div class="wrap">
+  <p class="eyebrow">Pricing</p>
+  <h1>One pass. Everything you need to practise.</h1>
+  <p class="lede">Pay once, choose how long. No auto-renewal.</p>
+</div></header>
+<section class="tight" id="plans"><div class="wrap"><p class="rp-notice plan-cancel" hidden>Checkout was cancelled. You have not been charged.</p>{plan_cards(ctx)}</div></section>
+<section class="bg-mist" id="compare"><div class="wrap{'' if C.PREP_COACH_LIVE else ' narrow'}">
+  <div class="section-head reveal"><p class="eyebrow">Compare</p><h2>Compare everything</h2></div>
+  {_cmp_table(head, rows, 'Feature', 3)}
+  {_pass_note()}
+</div></section>
+<section><div class="wrap narrow" style="text-align:center">
+  <h2>Looking for a coach?</h2>
+  <p class="lede" style="margin:14px auto 0">1:1 sessions on your applications, cases and offers are priced by session.</p>
+  <div class="btn-row" style="justify-content:center;margin-top:22px"><a class="btn btn-ghost" href="{u('expert')}" data-lp="pricing_coaching">Coaching services and prices</a></div>
+</div></section>
+{_pass_faq(ctx)}
+'''
+    page('pricing', 'Pricing: Mada AI Prep Pass',
+         f'One-time passes for consulting interview practice: ${C.PREP30_PRICE_USD} for 30 days or ${C.PREP90_PRICE_USD} for 90 days. No auto-renewal. Start free.',
+         body, ctx, extra_js=('js/ai-landing.js',))
 
 
 def ai():
     ctx = Ctx('ai')
     u = ctx.url
-    drills_live = bool(C.MATHS_PAID_LIVE)
-    ready_live = bool(C.READINESS_LIVE and C.READINESS_LISTED)
-    learn_live = bool(C.LEARN_LISTED)
-    case_live = bool(C.AI_PRACTICE_LIVE)
-    free_first = bool(C.FREE_FIRST_LIVE and case_live)
     arrow = '<span class="arrow" aria-hidden="true">&rarr;</span>'
-    case_cta = 'Try a free AI interview' if free_first else 'Start a case interview'
-
-    # ---- 1. Hero: three lines, two CTAs, one reassurance line. No illustration.
-    hero_primary = (f'<a class="btn btn-primary" href="{u("ai/readiness")}" data-lp="assess_hero">Assess my readiness {arrow}</a>' if ready_live
-                    else '<a class="btn btn-primary" href="#tools">See the tools ' + arrow + '</a>')
-    hero_secondary = (f'<a class="btn btn-ghost" href="{u("ai/case-practice/start")}" data-lp="free_interview">{case_cta} {arrow}</a>' if case_live else '')
-    # Names no entitlement: what is free is said on each product card below.
-    free_note = 'Explore Mada for free and discover the tools that can help you prepare with confidence.' if (ready_live or free_first) else ''
-
-    # ---- 2. Journey: the same card style as "Four steps, one journey" on the Expert page.
-    steps = [
-        ('01', 'search', 'Assess', 'Understand your strengths and identify gaps.'),
-        ('02', 'compass', 'Learn', 'Build the knowledge first, in Mada Academy.'),
-        ('03', 'mic', 'Practise', 'Simulate realistic interviews with Mada AI.'),
-        ('04', 'bolt', 'Improve', 'Get personalised feedback and focus on your weaknesses.'),
-    ]
-    j_html = ''.join(f'''<div class="step reveal"><div class="step-top">{icon(ic)}<span class="num">{n}</span></div><h3>{t}</h3><p>{d}</p></div>'''
-                     for n, ic, t, d in steps)
-    journey = f'''<section class="tight" id="how-it-works">
-  <div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">How it works</p><h2>Four steps, one journey</h2>
-      <p class="lede">A recommended path, not a fixed sequence. Start wherever you are.</p></div>
-    <div class="journey">{j_html}</div>
-  </div>
-</section>'''
-
-    # ---- 3. Six ways to prepare: name, one benefit, then either one button or "Try for free" plus "Subscribe".
-    def card(ic, title, benefit, foot_html, note='', soon=False):
-        pill = '<span class="ai-pill soon">Coming soon</span>' if soon else ''
-        return f'''<article class="lp-card reveal">
-<div class="lp-card-top"><span class="lp-card-ic">{icon(ic, wrap=False)}</span>{pill}</div>
-<h3>{title}</h3>
-<p class="lp-benefit">{benefit}</p>
-<p class="lp-note">{note}</p>
-<div class="lp-card-foot">{foot_html}</div></article>'''
-    def btn(label, page, track, primary=True, qs=''):
-        return f'<a class="btn {"btn-primary" if primary else "btn-ghost"} btn-sm" href="{u(page)}{qs}" data-lp="{track}">{label}</a>'
-    def off(label):
-        return f'<span class="btn btn-ghost btn-sm is-disabled" aria-disabled="true">{label}</span>'
-    def notify(tool, label='Get notified'):
-        return waitlist_btn(tool, label)
-    pass_p, acad_p, maths_p = C.AI_PASS_PRICE_USD, C.ACADEMY_PRICE_USD, C.MATHS_PRICE_USD
-    tools = [
-        card('search', 'Readiness Assessment', 'Find out where you stand and what to work on next.',
-             btn('Assess my readiness', 'ai/readiness', 'assess_card') if ready_live else notify('Readiness Assessment'),
-             '<b>Free</b>', not ready_live),
-        card('doc', 'AI CV Review', 'Improve your CV and resubmit it, with structured feedback each time.',
-             notify('AI CV Review'), '<b>$20</b> for 3 CV reviews', True),
-        (card('mic', 'Fit Interview', 'Put your preparation to the test. Practise with a realistic AI interviewer, tackle challenging follow-up questions and receive detailed, personalised performance feedback.',
-              btn('Start a fit interview', 'ai/fit-interview', 'fit_card'),
-              f'One interview credit, or included with the <b>${pass_p}</b>/mo Practice Pass')
-         if fit_listed() else
-         card('mic', 'Fit Interviews', 'Practise your stories, motivation and leadership answers.',
-              notify('Fit Interviews', 'Get notified'),
-              f'Included with the <b>${pass_p}</b>/mo Practice Pass', True)),
-        card('chat', 'Case Interviews', 'Solve a live, spoken case with an interviewer you choose.',
-             ((btn(f'Subscribe &middot; ${pass_p}/mo', 'ai/case-practice/start', 'pass_subscribe', True, '?subscribe=1') +
-               (btn('Try for free', 'ai/case-practice/start', 'free_interview_card', False) if free_first else btn('Start a case', 'ai/case-practice/start', 'start_case_card', False)))
-              if C.AI_PASS_LIVE else
-              (btn('Try for free', 'ai/case-practice/start', 'free_interview_card') if free_first else btn('Start a case', 'ai/case-practice/start', 'start_case_card')))
-             if case_live else notify('Case Interviews'),
-             '', not case_live),
-        card('bolt', 'Case Math Mastery', 'Build the speed and accuracy that cases demand.',
-             btn(f'Subscribe &middot; ${maths_p}/mo', 'ai/maths', 'maths_subscribe') if drills_live else notify('Case Math Mastery'),
-             'Included with Practice Pass', not drills_live),
-    ]
-    catalog = f'''<section class="bg-mist" id="tools">
-  <div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">Preparation tools</p><h2>Five ways to prepare. One goal: better performance.</h2></div>
-    <div class="lp-cards">{"".join(tools)}</div>
-    <p class="lp-foot reveal">The Practice Pass covers the AI interviews and Case Math, with up to 3 interviews in 24 hours. Learning lives next door in <a href="{u('academy')}">Mada Academy</a>, which is its own subscription.</p>
-  </div>
-</section>'''
-
-    # ---- 4. See what you will use: the case interview process (restored visuals) and the Academy in three formats.
+    free_first = bool(C.FREE_FIRST_LIVE and C.AI_PRACTICE_LIVE)
+    start = u('ai/case-practice/start')
+    ready = u('ai/readiness')
     faces = [p for p in INTERVIEWER_PROFILES if p['name'] in ('Tatiana', 'Arthur', 'Layal', 'Joe')]
-    faces_html = ''.join(f'<img src="{ctx.asset("img/interviewers/" + p["img"] + ".jpg")}" alt="{p["name"]}, {p["title"]}" width="44" height="44">' for p in faces)
-    bars = ''.join(f'<i style="--d:{i * 0.12:.2f}s;--h:{h}%"></i>' for i, h in enumerate((30, 62, 44, 85, 55, 96, 48, 72, 36, 64, 28, 52)))
-    vis1 = (f'<div class="ai-vis"><div class="ai-faces">{faces_html}<span class="ai-more">+{len(INTERVIEWER_PROFILES) - len(faces)}</span></div>'
-            '<div class="ai-pick"><b>Tatiana</b><span>Partner &middot; senior, demanding, strategic</span></div></div>')
-    vis2 = ('<div class="ai-vis"><div class="ai-chips"><span class="on">Profitability</span><span>Market entry</span><span>Pricing</span><span>Market sizing</span></div>'
-            '<div class="ai-seg"><span>Easier</span><span class="on">Standard</span><span>Harder</span></div></div>')
-    vis3 = (f'<div class="ai-vis ai-live"><span class="ai-rec"><b></b>Live</span><div class="ai-wave" aria-hidden="true">{bars}</div>'
-            '<p class="ai-line"><em>Interviewer</em> Costs rose. Which would you look at first, and why?</p></div>')
-    vis4 = ('<div class="ai-vis ai-report"><span class="ai-eg">Example report</span>'
-            '<div><em>Structure</em><u style="--w:82%"></u></div><div><em>Quantitative</em><u style="--w:64%"></u></div>'
-            '<div><em>Communication</em><u style="--w:90%"></u></div></div>')
+
+    def face(p, n=44):
+        return f'<img src="{ctx.asset("img/interviewers/" + p["img"] + ".jpg")}" alt="{p["name"]}, {p["title"]}" width="{n}" height="{n}">'
+    faces_html = ''.join(face(p) for p in faces)
+    more = len(INTERVIEWER_PROFILES) - len(faces)
+    layal = next(p for p in INTERVIEWER_PROFILES if p['name'] == 'Layal')
+    skills = [('Quantitative', 82), ('Problem solving', 62), ('Business sense', 78), ('Communication', 66)]
+    bars = ''.join(f'<div><em>{n}</em><u style="--w:{v}%"></u></div>' for n, v in skills)
+    cta = 'Try a free interview' if free_first else 'Start an interview'
+
+    hero = f'''
+<header class="subhero ai-hero lp-hero"><div class="wrap pv-hero">
+  <div>
+    <p class="eyebrow">Mada AI</p>
+    <h1 class="pv-h1">Practise the interview before it counts.</h1>
+    <p class="lede">Live voice interviews, scored feedback and short lessons for consulting candidates, with Middle East cases at the core. Add a real coach when it matters.</p>
+    <div class="btn-row"><a class="btn btn-primary" href="{start}" data-lp="free_interview">{cta} {arrow}</a><a class="btn btn-ghost" href="{ready}" data-lp="assess_hero">Check your readiness</a></div>
+    <p class="lp-free">{'No card needed for the free interview. ' if free_first else ''}One-time passes from ${C.PREP30_PRICE_USD}.</p>
+  </div>
+  <div class="pv-stack" aria-label="Illustrative interview and report">
+    <div class="card pv-card"><div class="pv-who">{face(layal)}<div><b>Layal</b><span>AI interviewer &middot; case interview</span></div></div>
+      <p class="pv-say">Your client is a Gulf airline weighing a new route. How would you decide whether it should launch?</p>
+      <p class="pv-say me">I&rsquo;d look at demand, the economics per flight, and what competitors would do.</p>
+      <p class="pv-say">Start with demand. What would you need to know?</p></div>
+    <div class="card pv-card ai-report"><span class="ai-eg">Illustrative report</span>{bars}</div>
+  </div>
+</div></header>'''
+
+    def get(title, desc, items, label, href, track, vis):
+        return (f'<article class="card plan reveal"><div class="pv-vis">{vis}</div><h3>{title}</h3><p>{desc}</p>{_checks(items)}'
+                f'<p class="plan-note">Included in every Prep Pass</p><a class="btn btn-ghost" href="{href}" data-lp="{track}">{label}</a></article>')
+    gets = [get('Case interviews', 'Solve a case out loud with an interviewer who gives data only when you ask.',
+                ['Six interviewers', 'Three difficulty levels', 'A report after each case'], 'Run a case', start, 'start_case_card',
+                f'<div class="ai-faces">{faces_html}<span class="ai-more">+{more}</span></div>'),
+            get('Case maths drills', 'Build the speed and accuracy that cases demand.',
+                ['Timed questions with worked solutions', 'Three difficulty levels', 'A progress report'], 'Open the drills', u('ai/maths'), 'maths_card',
+                '<b>Breakeven, margins, growth, market sizing</b><span>Answer against the clock, then see the working.</span>'),
+            get('Mada Academy', 'Learn the method, then use it in a case the same day.',
+                ['20 modules', '45 videos', 'Nour, your voice coach'], 'Start learning', u('academy'), 'academy_card',
+                '<b>Module 1: Understanding case interviews</b><span>Short videos, exercises and a voice coach.</span>')]
+    if fit_listed():
+        gets.insert(1, get('Fit interviews', 'Build your stories with Nour, then defend them to Alex.',
+                           ['Stories stay true to your facts', 'Real follow-up questions', 'Clear rewrites'], 'Build a story', u('ai/stories'), 'fit_card',
+                           '<b>Leading through a setback</b><span>Situation, your role, action, result.</span>'))
+    four = ' four' if fit_listed() else ''
+    what = f'''<section class="bg-mist" id="tools"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">What you get</p><h2>{'Four' if fit_listed() else 'Three'} ways to get ready. One pass.</h2></div>
+  <div class="plans{four}">{''.join(gets)}</div>
+</div></section>'''
+
+    steps = [('01', 'search', 'Check', 'Find out where you stand.'), ('02', 'compass', 'Learn', 'Study only what you are missing.'),
+             ('03', 'mic', 'Practise', 'Speak it out loud under time pressure.'), ('04', 'bolt', 'Improve', 'Fix the one thing your report flags, then run it again.')]
+    j_html = ''.join(f'<div class="step reveal"><div class="step-top">{icon(ic)}<span class="num">{n}</span></div><h3>{t}</h3><p>{d}</p></div>' for n, ic, t, d in steps)
+    how = f'''<section class="tight" id="how-it-works"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">How it works</p><h2>Four steps, then repeat.</h2></div>
+  <div class="journey">{j_html}</div>
+</div></section>'''
+
+    wave = ''.join(f'<i style="--d:{i * 0.12:.2f}s;--h:{h}%"></i>' for i, h in enumerate((30, 62, 44, 85, 55, 96, 48, 72, 36, 64, 28, 52)))
+    vis1 = f'<div class="ai-vis"><div class="ai-faces">{faces_html}<span class="ai-more">+{more}</span></div><div class="ai-pick"><b>Tatiana</b><span>Partner &middot; senior, demanding, strategic</span></div></div>'
+    vis2 = '<div class="ai-vis"><div class="ai-chips"><span class="on">Profitability</span><span>Market entry</span><span>Pricing</span><span>Market sizing</span></div><div class="ai-seg"><span>Easier</span><span class="on">Standard</span><span>Harder</span></div></div>'
+    vis3 = f'<div class="ai-vis ai-live"><span class="ai-rec"><b></b>Live</span><div class="ai-wave" aria-hidden="true">{wave}</div><p class="ai-line"><em>Interviewer</em> Costs rose. Which would you look at first, and why?</p></div>'
+    vis4 = '<div class="ai-vis ai-report"><span class="ai-eg">Example report</span><div><em>Structure</em><u style="--w:82%"></u></div><div><em>Quantitative</em><u style="--w:64%"></u></div><div><em>Communication</em><u style="--w:90%"></u></div></div>'
     case_steps = [('01', 'chat', 'Choose your interviewer', 'Pick the style you want to practise with.', vis1),
                   ('02', 'compass', 'Customise your case', 'Choose a case type and difficulty.', vis2),
                   ('03', 'mic', 'Complete your interview', 'Speak the case through, as in the real thing.', vis3),
                   ('04', 'doc', 'Get your feedback', 'A scored report with strengths and what to improve.', vis4)]
-    case_html = ''.join(f'<li class="ai-step reveal"><div class="ai-step-top">{icon(ic)}<span class="ai-num">{n}</span></div><h3>{t}</h3><p>{d}</p><div class="ai-step-vis">{v}</div></li>'
-                        for n, ic, t, d, v in case_steps)
-    previews = f'''<section id="inside">
-  <div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">Inside Mada AI</p><h2>See what you will use</h2></div>
-    <h3 class="lp-sub reveal">Practise a case interview</h3>
-    <ol class="ai-steps">{case_html}</ol>
-  </div>
-</section>'''
+    case_html = ''.join(f'<li class="ai-step reveal"><div class="ai-step-top">{icon(ic)}<span class="ai-num">{n}</span></div><h3>{t}</h3><p>{d}</p><div class="ai-step-vis">{v}</div></li>' for n, ic, t, d, v in case_steps)
+    see = f'''<section class="bg-mist" id="inside"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">See it</p><h2>See what you will actually do.</h2><p class="lede">Illustrative examples of a case interview.</p></div>
+  <ol class="ai-steps">{case_html}</ol>
+</div></section>'''
 
-    # ---- 5. All Access: a proposed membership. No checkout and no entitlement until it is built; interest goes to the waitlist.
-    now = ['Mada Academy, in full', 'AI case interviews', 'Case Math Mastery', 'Readiness Assessment']
-    later = ['AI fit interviews', 'AI CV Review', 'Combined progress tracking and recommendations across tools']
-    if fit_listed():
-        now.insert(2, later.pop(0))
-    li = lambda xs, cls='': ''.join(f'<li class="{cls}">{_tick()}<span>{x}</span></li>' for x in xs)
-    allaccess = f'''<section class="bg-navy" id="all-access">
-  <div class="wrap lp-aa">
-    <div>
-      <p class="eyebrow">Mada AI All Access</p>
-      <h2 class="lp-aa-h"><span>Everything you need.</span><span>One membership.</span></h2>
-      <p class="lede">Learn, practise and improve with full access to the Mada AI preparation experience.</p>
-      <p class="lp-aa-price"><b>$400</b> / month <span>&middot; opening soon</span></p>
-      <div class="btn-row"><a class="btn btn-primary" data-waitlist="All Access" data-lp="all_access" href="{waitlist_href('All Access')}">Explore All Access {arrow}</a></div>
-    </div>
-    <div class="lp-aa-list">
-      <h3>Included at launch</h3><ul>{li(now)}</ul>
-      <h3>Joining as they open</h3><ul class="later">{li(later)}</ul>
-      <p class="small">Usage allowances apply, as with the Practice Pass.</p>
-    </div>
-  </div>
-</section>'''
+    why_rows = [['Interviews you out loud', 'You set it up', 'No', 'Yes'],
+                ['Holds back data until you ask', 'Depends on your prompt', 'You see the answers', 'Yes'],
+                ['Scores against a fixed rubric', 'You write one', 'Self-marked', 'Yes'],
+                ['Middle East cases built in', 'No', 'Rarely', 'Yes'],
+                ['A consultant when you need one', 'No', 'Sometimes', 'Yes']]
+    why = f'''<section id="compare"><div class="wrap narrow">
+  <div class="section-head reveal"><p class="eyebrow">Why Mada</p><h2>More than a chat window.</h2></div>
+  {_cmp_table(['What you need', 'General chatbot', 'Case book or course', 'Mada AI'], why_rows, 'What you need', 3)}
+</div></section>'''
 
-    # ---- 6. Comparison with general-purpose AI: fair to both. Every Mada claim matches what is live.
-    rows = [('Purpose', 'General-purpose assistance', 'Consulting interview preparation'),
-            ('Interview experience', 'Depends on your prompts', 'Structured interview simulations'),
-            ('Case structure', 'You configure it', 'Case-specific workflows'),
-            ('Feedback', 'Depends on your prompt', 'Dedicated consulting scorecards'),
-            ('Learning', 'Open-ended conversation', 'A structured Academy curriculum'),
-            ('Progress', 'Depends on how you set it up', 'Assessment and interview reports'),
-            ('Interviewers', 'Personas you define', 'Dedicated AI interviewer profiles')]
-    body_rows = ''.join(f'<tr><th scope="row">{d}</th><td data-label="Generic AI">{g}</td><td class="cmp-mada" data-label="Mada AI">{m}</td></tr>' for d, g, m in rows)
-    compare = f'''<section class="bg-mist" id="compare">
-  <div class="wrap narrow">
-    <div class="section-head reveal"><p class="eyebrow">Why Mada AI</p><h2>Why Mada AI over generic AI?</h2>
-      <p class="lede">General AI can help you prepare. Mada AI is built specifically for consulting interviews.</p></div>
-    <div class="lp-cmp-wrap reveal">
-    <table class="lp-cmp"><thead><tr><th scope="col"><span class="sr-only">Dimension</span></th><th scope="col">Generic AI</th><th scope="col" class="cmp-mada">Mada AI</th></tr></thead>
-    <tbody>{body_rows}</tbody></table></div>
-    <p class="cmp-note">General AI tools are capable and flexible. This compares a ready-made, purpose-built experience with one you set up yourself.</p>
-  </div>
-</section>'''
+    price = f'''<section class="bg-mist" id="pricing"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">Pricing</p><h2>One pass. Everything you need to practise.</h2><p class="lede">Pay once, choose how long. No auto-renewal.</p></div>
+  {plan_cards(ctx)}
+  <p class="plan-side"><a href="{u('pricing')}" data-lp="compare_all">Compare everything</a></p>
+</div></section>'''
 
-    # ---- 7. Candidate journeys: illustrative personas, clearly not customer quotes.
-    personas = [
-        ('Mohammad', 'Early-career candidate', 'Preparing for his first consulting interviews. He starts with the foundations and builds confidence in case structures before practising aloud.', ['Readiness Assessment', 'Mada Academy', 'Case Math Mastery']),
-        ('Eddy', 'Experienced professional', 'Moving into consulting from industry. He turns his business experience into structured case solving and sharpens how he performs in interviews.', ['Mada Academy', 'Case Interviews', 'Readiness Assessment']),
-        ('Neha', 'Targeting competitive firms', 'Already well prepared. She uses realistic practice to find subtle weaknesses and refine her communication.', ['Case Interviews', 'Case Math Mastery', 'Expert coaching']),
-    ]
-    p_html = ''.join(f'''<article class="lp-person reveal"><div class="lp-person-top"><span class="lp-av" aria-hidden="true">{n[0]}</span><div><h3>{n}</h3><span class="tag">{r}</span></div></div>
-<p>{t}</p><ul class="lp-chips">{''.join(f'<li>{x}</li>' for x in prods)}</ul></article>''' for n, r, t, prods in personas)
-    people = f'''<section id="journeys">
-  <div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">Candidate experiences</p><h2>One platform, different starting points</h2>
-      <p class="lede">Illustrative candidate journeys, not customer testimonials.</p></div>
-    <div class="lp-persons">{p_html}</div>
+    quote = TESTIMONIALS[1]
+    trust = f'''<section id="trust"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">Trust</p><h2>Built by consultants. Honest about AI.</h2></div>
+  <div class="pv-two">
+    <div class="card"><h3>Coaches</h3><p>Our coaches have worked at firms including McKinsey, BCG, Bain, Kearney, Oliver Wyman and Strategy&amp;.</p><a class="btn btn-ghost btn-sm" href="{u('coaches')}">Meet the coaches</a></div>
+    <div class="card"><h3>What coaching clients say</h3><p>&ldquo;{quote[0]}&rdquo;</p><p class="small muted">{quote[1]}, {quote[2]}. About coaching, not the AI tools.</p></div>
+    <div class="card"><h3>AI honesty</h3><p>AI scores are practice feedback. They can be wrong. They are not a hiring decision or a promise of an offer.</p></div>
+    <div class="card"><h3>Your data</h3><p>See how we store your interviews, recordings and reports.</p><a class="btn btn-ghost btn-sm" href="{u('privacy')}">Read the privacy policy</a></div>
   </div>
-</section>'''
+</div></section>'''
 
-    closing = f'''<section class="bg-navy">
-  <div class="wrap narrow center" style="text-align:center">
-    <h2 class="lp-close-h"><span>Practise with AI.</span><span>Refine with an expert.</span></h2>
-    <p class="lede center" style="margin-top:16px">Build confidence through consistent AI practice, then work with experienced consultants to sharpen your performance.</p>
-    <div class="btn-row" style="justify-content:center;margin-top:28px"><a class="btn btn-primary" href="{u('ai/case-practice/start') if case_live else '#tools'}" data-lp="practise_final">Practise with Mada AI {arrow}</a><a class="btn btn-ghost" href="{u('expert')}" data-lp="expert">Explore Expert Coaching {arrow}</a></div>
-  </div>
-</section>'''
+    closing = f'''<section class="bg-navy"><div class="wrap narrow" style="text-align:center">
+  <h2>{'Your first interview is free.' if free_first else 'Start practising.'}</h2>
+  <div class="btn-row" style="justify-content:center;margin-top:28px"><a class="btn btn-primary" href="{start}" data-lp="practise_final">Start now {arrow}</a><a class="btn btn-ghost" href="{u('expert')}" data-lp="expert">Talk to a coach</a></div>
+</div></section>'''
 
-    body = f'''
-<header class="subhero ai-hero lp-hero"><div class="wrap">
-  <p class="eyebrow">Mada AI</p>
-  <h1 class="lp-h1"><span>Learn smarter.</span><span>Practise better.</span><span>Interview confidently.</span></h1>
-  <p class="lede">Everything you need to prepare for consulting interviews, in one place. Build your skills, practise realistic interviews and get personalised feedback to improve.</p>
-  <div class="btn-row">{hero_primary}{hero_secondary}</div>
-  {f'<p class="lp-free">{free_note}</p>' if free_note else ''}
-</div></header>
-{journey}
-{catalog}
-{previews}
-{allaccess}
-{compare}
-{people}
-{closing}
-<div id="waitlist-cfg" hidden data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}"></div>
-'''
     page('ai', 'Practise case interviews with AI',
-         'Assess your readiness, practise realistic case interviews with an AI interviewer that reports back, '
-         f'and drill case maths against the clock. From ${C.AI_PRACTICE_PRICE_USD}.',
-         body, ctx, extra_js=('js/ai-landing.js', 'js/waitlist.js'),
-         ld=SEO.mada_ai(C.AI_PRACTICE_PRICE_USD, C.AI_PASS_PRICE_USD, C.MATHS_PRICE_USD))
+         'Practise the interview before it counts: live voice case interviews with scored reports, maths drills and lessons. '
+         f'Start free; one-time passes from ${C.PREP30_PRICE_USD}.',
+         hero + what + how + see + why + price + trust + _pass_faq(ctx) + closing, ctx, extra_js=('js/ai-landing.js',),
+         ld=SEO.mada_ai(C.AI_PRACTICE_PRICE_USD, C.PREP30_PRICE_USD, C.PREP90_PRICE_USD))
 
 
 # ---------------------------------------------------------------- AI case practice: choose your interviewer
@@ -804,7 +844,7 @@ def ai_fit_interview():
     u = Ctx('ai/fit-interview').url
     if C.FIT_PREP_LIVE and C.SUPABASE_PUBLISHABLE_KEY:
         app = (f'<div id="fit-app" class="fit" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}" data-stories="{u("ai/stories")}"'
-               f' data-price="{C.AI_PRACTICE_PRICE_USD}" data-pass-price="{C.AI_PASS_PRICE_USD}" data-pass-live="{1 if C.AI_PASS_LIVE else 0}" data-terms="{u("terms")}">'
+               f' data-price="{C.AI_PRACTICE_PRICE_USD}" data-pass-from="{C.PREP30_PRICE_USD}" data-start="{u("ai/case-practice/start")}" data-terms="{u("terms")}">'
                '<noscript><p>This page needs JavaScript and a microphone.</p></noscript><p class="muted">Loading&hellip;</p></div>')
     else:
         app = '<p class="muted">Fit interviews open soon.</p>'
@@ -820,7 +860,7 @@ def ai_maths():
     gated = bool(C.MATHS_PAID_LIVE and C.SUPABASE_PUBLISHABLE_KEY)
     if gated:
         attrs = (f' data-gated="1" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}"'
-                 f' data-terms="{u("terms")}" data-refunds="{u("refunds")}" data-price="{C.MATHS_PRICE_USD}"')
+                 f' data-terms="{u("terms")}" data-refunds="{u("refunds")}" data-pass-from="{C.PREP30_PRICE_USD}" data-pricing="{u("pricing")}"')
         lede_extra = ''
         js = ('js/ai-session.js', 'js/maths-engine.js', 'js/maths.js', 'js/maths-gate.js')
     else:
@@ -853,7 +893,7 @@ def academy():
     ctx = Ctx('academy')
     u = ctx.url
     arrow = '<span class="arrow" aria-hidden="true">&rarr;</span>'
-    price = C.ACADEMY_PRICE_USD
+    price = C.PREP30_PRICE_USD
 
     # ---- 1. Hero
     hero = f'''<header class="subhero lp-hero"><div class="wrap">
@@ -861,7 +901,7 @@ def academy():
   <h1 class="lp-h1"><span>Master consulting.</span><span>One lesson at a time.</span></h1>
   <p class="lede">Written lessons, animated videos, interactive exercises and a tutor you can talk to. Build the knowledge first, so the practice has something to stand on.</p>
   <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="start">Start learning {arrow}</a><a class="btn btn-ghost" href="#curriculum">Explore the curriculum {arrow}</a></div>
-  <p class="lp-free">The first two lessons are free. After that the Academy is ${price} a month.</p>
+  <p class="lp-free">The first two lessons are free. The rest is in the Mada AI Prep Pass, from ${price}.</p>
 </div></header>'''
 
     # ---- 2. What is actually in it. Verified counts only.
@@ -970,13 +1010,13 @@ def academy():
             'Nour, the AI tutor: by voice or in writing',
             'The Mini Case Challenge and your progress across the curriculum']
     pricing = f'''<section class="bg-navy" id="pricing"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">Access</p><h2 class="h2-lines"><span>One subscription.</span><span>The whole Academy.</span></h2></div>
+  <div class="section-head reveal"><p class="eyebrow">Access</p><h2 class="h2-lines"><span>One pass.</span><span>The whole Academy.</span></h2></div>
   <div class="ac-price reveal">
-    <div class="ac-price-main"><b>${price}</b><span>a month</span><p>Cancel any time from My Mada.</p>
-      <a class="btn btn-light" href="{u('ai/learn')}" data-lp="subscribe_page">Start learning {arrow}</a></div>
+    <div class="ac-price-main"><b>${price}</b><span>for 30 days</span><p>Or ${C.PREP90_PRICE_USD} for 90 days. One payment, nothing renews.</p>
+      <a class="btn btn-light" href="{u('pricing')}" data-lp="subscribe_page">See Prep Pass plans {arrow}</a></div>
     <ul class="ac-price-list">{''.join(f'<li>{i}</li>' for i in incl)}</ul>
   </div>
-  <p class="ac-price-note reveal">The first two lessons are free with an account, so you can see how the Academy teaches before paying for it. Mada AI practice and Case Math are separate subscriptions.</p>
+  <p class="ac-price-note reveal">The first two lessons are free with an account, so you can see how the Academy teaches before paying for it. The Prep Pass also includes case interviews with reports and case maths drills.</p>
 </div></section>'''
 
     # ---- 8. Where it sits next to the other two pillars
@@ -993,8 +1033,8 @@ def academy():
              'They answer different questions. Practice tells you how you performed; the Academy is where you learn the thing you got wrong. Most people move between the two.'),
             ('How long does it take?',
              f'About {round(A.LESSON_MINUTES / 60)} hours of written lessons and {round(A.VIDEO_MINUTES / 60, 1)} hours of video, plus the exercises. Nobody does it in one run: the curriculum is built to be used a module at a time.'),
-            ('Is it included with the Practice Pass?',
-             f'No. The Academy is its own subscription at ${price} a month, and the Practice Pass covers the AI interviews. They are bought separately.'),
+            ('Is it included with the Prep Pass?',
+             f'Yes. Every Prep Pass includes the whole Academy, along with AI case interviews and case maths drills. Passes start at ${price} for 30 days.'),
             ('What can I see before paying?',
              'The first two lessons of Introduction to Case Solving, with an account. You can also see the whole curriculum, which is on this page.')]
     faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faqs)
@@ -1010,7 +1050,7 @@ def academy():
 
     page('academy', 'Mada Academy: learn consulting case solving',
          f'A structured case-solving curriculum: {A.MODULES} modules, {A.LESSONS} lessons, {A.VIDEOS} animated '
-         f'walkthroughs, {A.EXERCISES} marked exercises and an AI tutor. ${price} a month.',
+         f'walkthroughs, {A.EXERCISES} marked exercises and an AI tutor. Included in the Prep Pass from ${price}.',
          hero + strip + ways_sec + (stories_band(u, arrow) if stories_listed() else '') + curriculum + doing + journey + pricing + cross + tail, ctx,
          ld=SEO.academy(A.MODULES, A.LESSONS, A.VIDEOS, A.EXERCISES, price))
 
@@ -1022,7 +1062,7 @@ def ai_learn():
         app = '<p class="muted">The course opens soon.</p>'
     else:
         app = (f'<div id="learn-app" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY}" data-start="{u("ai/case-practice/start")}"'
-               f' data-maths="{u("ai/maths")}" data-terms="{u("terms")}" data-refunds="{u("refunds")}" data-academy-price="{C.ACADEMY_PRICE_USD}"'
+               f' data-maths="{u("ai/maths")}" data-terms="{u("terms")}" data-refunds="{u("refunds")}" data-pass-from="{C.PREP30_PRICE_USD}" data-pricing="{u("pricing")}"'
                f' data-art="{ctx.asset("img/academy/")}" data-expert="{u("expert")}"'
                + (f' data-voice-src="{ctx.asset("js/vendor/elevenlabs-client.js")}?v={C.VERSION}"' + ('' if C.LEARN_VOICE_PUBLIC else ' data-voice-private="1"') if C.LEARN_VOICE_LIVE else '') + '>'
                '<noscript><p>This page needs JavaScript.</p></noscript></div>')
@@ -1032,7 +1072,7 @@ def ai_learn():
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada Academy</p>
   <h1>Learn to solve consulting cases, step by step.</h1>
-  <p class="lede">A structured course that combines three ways of learning. Take a free look at the introduction, then subscribe for ${C.ACADEMY_PRICE_USD} a month to continue.</p>
+  <p class="lede">A structured course that combines three ways of learning. Take a free look at the introduction, then continue with a Mada AI Prep Pass from ${C.PREP30_PRICE_USD}.</p>
 </div></header>
 <section id="ln-pitch">
   <div class="wrap">
@@ -1099,19 +1139,19 @@ def product_catalog(u):
     start = u('ai/case-practice/start')
     maths_live = bool(C.MATHS_PAID_LIVE and C.SUPABASE_PUBLISHABLE_KEY)
     return [
-        dict(id='pass', kind='plan', name='Practice Pass', icon='unlimited', status=status(C.AI_PASS_LIVE), href=start,
-             cta='See the options', price=f'${C.AI_PASS_PRICE_USD}/month',
-             text='One monthly subscription for your AI interviews, with Case Math Mastery included.'),
+        dict(id='pass', kind='plan', name='Prep Pass', icon='unlimited', status='live', href=u('pricing'),
+             cta='See the plans', price=f'From ${C.PREP30_PRICE_USD}, one payment',
+             text='Case interviews, Mada Academy and case maths drills for 30 or 90 days. Nothing renews.'),
         dict(id='readiness', kind='product', name='Readiness Assessment', icon='gauge', status=status(C.READINESS_LIVE), href=u('ai/readiness'),
              cta='Take the assessment', price='Free',
              text='A free ten-minute assessment of where you stand, with a personal plan for what to work on next.'),
         dict(id='cv', kind='product', name='AI CV Review', icon='cv', status='soon', href='', cta='', price='',
              text='Upload your CV and get structured feedback on what consulting recruiters look for.'),
         dict(id='academy', kind='product', name='Mada Academy', icon='cap', status=status(C.LEARN_LIVE), href=u('ai/learn'),
-             cta='Open Mada Academy', price=f'${C.ACADEMY_PRICE_USD}/month for full access',
+             cta='Open Mada Academy', price='Included in the Prep Pass',
              text='Structured lessons and exercises to learn case solving step by step, with Talk with Nour, your AI coach, in every lesson.'),
         (dict(id='fit', kind='product', name='Fit Interview', icon='fit', status='live', href=u('ai/fit-interview'), cta='Start a fit interview',
-              price=f'From ${C.AI_PRACTICE_PRICE_USD}, or included with Practice Pass',
+              price=f'From ${C.AI_PRACTICE_PRICE_USD}, or included with the Prep Pass',
               text='Put your preparation to the test with a realistic AI interviewer and a detailed report.')
          if fit_listed() else
          dict(id='fit', kind='product', name='Fit Interviews', icon='fit', status='soon', href='', cta='', price='',
@@ -1120,7 +1160,7 @@ def product_catalog(u):
              cta='Practise a case', price=f'From ${C.AI_PRACTICE_PRICE_USD} per interview',
              text='Practise a real case with an AI interviewer and get a scored report.'),
         dict(id='maths', kind='product', name='Case Math Mastery', icon='maths', status=status(maths_live), href=u('ai/maths'),
-             cta='See Case Math Mastery', price=f'${C.MATHS_PRICE_USD}/month, included with Practice Pass',
+             cta='See Case Math Mastery', price='Included in the Prep Pass',
              text='Timed case-math questions with worked solutions and a progress report.'),
         dict(id='coach', kind='service', name='Coaching with a Mada coach', icon='coach', status='live', href=u('expert'),
              cta='See coaching options', price='',
@@ -1237,7 +1277,7 @@ def ai_start():
 </div></header>
 <section>
   <div class="wrap">
-    <div id="call-app" data-api="{cfg_url}" data-key="{cfg_key}" data-price="{C.AI_PRACTICE_PRICE_USD}" data-pass-live="{1 if C.AI_PASS_LIVE else 0}" data-pass-price="{C.AI_PASS_PRICE_USD}" data-terms="{u('terms')}" aria-live="polite">
+    <div id="call-app" data-api="{cfg_url}" data-key="{cfg_key}" data-price="{C.AI_PRACTICE_PRICE_USD}" data-pass30="{C.PREP30_PRICE_USD}" data-pass90="{C.PREP90_PRICE_USD}" data-hour="{C.EXTRA_HOUR_PRICE_USD}" data-coach="{C.PREP_COACH_PRICE_USD}" data-coach-live="{1 if C.PREP_COACH_LIVE else 0}" data-terms="{u('terms')}" aria-live="polite">
       <noscript><p>This page needs JavaScript and a microphone.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>
@@ -1523,7 +1563,7 @@ ENTITY = ('Mada Coaching is operated by Mada Coaching FZE, registered at the Sha
 
 
 def legal(path, title, sections, desc):
-    updated = 'November 2026' if path in ('privacy', 'terms', 'cookies') else 'October 2026'
+    updated = 'December 2026' if path in ('terms', 'refunds') else 'November 2026' if path in ('privacy', 'cookies') else 'October 2026'
     ctx = Ctx(path)
     u = ctx.url
     parts = []
@@ -1569,9 +1609,10 @@ def legal_pages():
         ('What we provide', '<p>We provide 1:1 career and interview coaching for consulting: advice, structured preparation, feedback on your materials, mock interviews and guidance through the stages of a job search and the early years of a consulting career. Sessions are delivered remotely by video call unless we agree otherwise. Sessions may be delivered by the founder or by a coach from the Mada bench, matched to you by Mada.</p>'),
         ('Mada AI tools', '<p>Mada AI tools are self-serve products that run on Mada&rsquo;s own tools rather than in a live session. AI-generated feedback can be wrong or incomplete; use it as one input to your own judgement. Specific terms for each tool will be shown before you buy or use it.</p>'),
         ('AI-generated reviews', '<p>AI-generated CV scores and feedback are guidance, not a guarantee of any hiring outcome. Mada coaches review a sample of them for quality.</p>'),
-        ('Deleting your account', f'<p>You can delete your account at any time. When you do:</p><ul><li>any active subscription (Practice Pass or Case Math Mastery) is cancelled immediately;</li><li>we do not refund amounts you have already paid, including the unused part of a billing period;</li><li>you cannot delete your account while an AI interview call is in progress (up to 20 minutes). Finish or end the call, then try again.</li></ul><p>If you make a one-off purchase and your account is deleted before the credit is applied, contact <a href="mailto:{E}">{E}</a>.</p>'),
+        ('Deleting your account', f'<p>You can delete your account at any time. When you do:</p><ul><li>any active subscription is cancelled immediately, and a running Prep Pass ends;</li><li>we do not refund amounts you have already paid, including the unused part of a billing period;</li><li>you cannot delete your account while an AI interview call is in progress (up to 20 minutes). Finish or end the call, then try again.</li></ul><p>If you make a one-off purchase and your account is deleted before the credit is applied, contact <a href="mailto:{E}">{E}</a>.</p>'),
         ('What we do not provide', '<p>We are not a recruitment agency and we do not place candidates into jobs. We have no role in any employer&rsquo;s hiring decision, and we cannot and do not guarantee an interview, an offer, a salary level, a promotion or any other outcome. Nothing on this website or in a session should be read as a promise of employment. We do not provide legal, immigration, tax or financial advice, and any commentary on an offer is general information for your own decision-making, not professional advice in those fields.</p>'),
-        ('Booking and payment', '<p>Sessions are paid in advance unless agreed otherwise. Prices are shown in US dollars on the Mada Experts page. Where a multi-session package is purchased, sessions must be scheduled within 6 months of purchase. Memberships and the Math Drills subscription are billed monthly and renew automatically; they can be cancelled before the next billing date. We may change our prices at any time, but never for a session you have already paid for.</p>'),
+        ('Mada AI Prep Pass', '<p>A Prep Pass is a single payment for 30 or 90 days of access to Mada AI case interviews, Mada Academy and case maths drills. It does not renew. Each pass includes a set amount of live voice time, shown before you buy; extra hours can be added and end with the pass. Up to 3 interviews can be started in a day, and text chat has daily fair-use limits. If you buy another pass before yours ends, your remaining days and voice time are added to it. If you bought a single interview in the previous 7 days and have no running pass, its price is taken off your pass; an interview you had not used yet becomes part of the pass. A pass is personal and cannot be shared.</p><p>Prep Pass + Coach is the 90-day pass with two 60-minute 1:1 mock interviews with a Mada coach. You book them by email, they must be scheduled within 6 months of purchase, and the rescheduling and no-show rules for sessions apply.</p>'),
+        ('Booking and payment', '<p>Sessions are paid in advance unless agreed otherwise. Prices are shown in US dollars on the Mada Experts page. Where a multi-session package is purchased, sessions must be scheduled within 6 months of purchase. Memberships, and Mada AI subscriptions bought before the Prep Pass, are billed monthly and renew automatically; they can be cancelled before the next billing date. We may change our prices at any time, but never for a session you have already paid for.</p>'),
         ('Rescheduling, cancellation and refunds', '<p>Our <a href="{{refunds}}">Cancellation &amp; Refund Policy</a> forms part of these terms.</p>'),
         ('Your responsibilities', '<p>Coaching works when you take part. You agree to provide accurate information about your experience and situation, to arrive for sessions on time and prepared, and to do the agreed work between sessions. You are responsible for every decision you make about your career, your applications and any offer you accept or decline.</p>'),
         ('Honesty in applications', '<p>We help you present your genuine experience as clearly and compellingly as possible. We will not help you fabricate experience, qualifications, employment dates or results, and we may end an engagement without refund if asked to.</p>'),
@@ -1591,10 +1632,11 @@ def legal_pages():
         ('Packages and the Full Journey', '<p>Multi-session packages, including the 4-mock package and the Full Journey, can be refunded pro rata at any time: we refund the sessions you have not yet taken, charging the sessions you have taken at the standard single-session rate. Package sessions should be used within 6 months of purchase.</p>'),
         ('Mentorship Membership', '<p>You can cancel your membership at any time before your next billing date, and you will not be charged again. Months already started are not refunded.</p>'),
         ('Case Math Mastery Subscription', '<p>You can cancel your subscription at any time before your next billing date, and you will not be charged again. Cancel from the billing page linked on the Math Drills page. Months already started are not refunded.</p>'),
+        ('Mada AI Prep Pass', '<p>You can have a full refund within <strong>7 days</strong> of buying a Prep Pass if you have used no more than one AI interview on it. After that a pass is not refundable. A refunded pass ends straight away. For Prep Pass + Coach, the same rule applies as long as no coach session has been taken.</p>'),
         ('CV Review', '<p>Once your recorded review has been delivered, CV Review is not refundable, but if it did not deliver what we said it would, see below.</p>'),
         ('The free intro call', '<p>The introductory call is free and carries no obligation. Cancel or reschedule it whenever you need to.</p>'),
         ('If you are not satisfied', '<p>If a session did not deliver what we said it would, tell us within 7 days and we will either redo it at no cost or refund it. We would rather fix it than keep money we did not earn.</p>'),
-        ('How to request a refund', f'<p>Email <a href="mailto:{E}">{E}</a> with your name and session date. We will respond within 5 working days, and refunds are returned to the original payment method within 10 working days of approval.</p>'),
+        ('How to request a refund', f'<p>Email <a href="mailto:{E}">{E}</a> with your name and your session or purchase date. We will respond within 5 working days, and refunds are returned to the original payment method within 10 working days of approval.</p>'),
         ('Statutory rights', '<p>This policy sits alongside, and does not limit, any rights you have under the consumer law of your country.</p>'),
     ], 'Rescheduling, cancellation and refund terms for Mada Coaching sessions, packages and memberships.')
 
@@ -1642,9 +1684,9 @@ def not_found():
 
 def build_all():
     not_found()
-    home(); how_it_works(); services(); academy(); ai(); ai_case_practice(); ai_start(); ai_stories(); ai_fit_interview(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); book(); legal_pages(); thank_you()
+    home(); how_it_works(); services(); academy(); ai(); pricing(); ai_case_practice(); ai_start(); ai_stories(); ai_fit_interview(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); book(); legal_pages(); thank_you()
     root_files()
-    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'ai/case-practice', 'ai/case-practice/start', 'ai/stories', 'ai/fit-interview', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', 'book',
+    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'pricing', 'ai/case-practice', 'ai/case-practice/start', 'ai/stories', 'ai/fit-interview', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', 'book',
             'privacy', 'terms', 'refunds', 'cookies', 'thank-you', '404']
 
 
@@ -1654,9 +1696,9 @@ def root_files():
     # Every public page, with the date its content last actually changed. Keep these honest: a sitemap that claims
     # everything changed today is ignored. Update a page's date when you change what it says.
     pages_ = [('', '2026-12-05'), ('how-it-works/', '2026-12-05'), ('expert/', '2026-12-05'),
-              ('academy/', '2026-12-05'), ('ai/', '2026-12-05'), ('coaches/', '2026-12-05'),
+              ('academy/', '2026-12-17'), ('ai/', '2026-12-17'), ('pricing/', '2026-12-17'), ('coaches/', '2026-12-05'),
               ('about/', '2026-12-05'), ('resources/', '2026-11-25'), ('book/', '2026-12-05'),
-              ('privacy/', '2026-11-25'), ('terms/', '2026-11-25'), ('refunds/', '2026-11-25'),
+              ('privacy/', '2026-11-25'), ('terms/', '2026-12-17'), ('refunds/', '2026-12-17'),
               ('cookies/', '2026-11-25')]
     urls = ''.join(f'  <url><loc>https://{C.DOMAIN}/{p}</loc><lastmod>{d}</lastmod></url>\n' for p, d in pages_)
     files = {

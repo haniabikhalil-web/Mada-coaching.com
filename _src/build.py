@@ -145,8 +145,8 @@ def cta_band(ctx, title='Tell us where you are. We&rsquo;ll help you find the ne
 
 # ---------------------------------------------------------------- layout
 # The three pillars first, in the order a candidate meets them: learn, practise, refine.
-NAV = [('', 'Home'), ('academy', 'Mada Academy'), ('ai', 'Mada AI'), ('expert', 'Mada Experts'),
-       ('coaches', 'Coaches'), ('resources', 'Resources'), ('about', 'About')]
+NAV = [('', 'Home'), ('ai', 'Mada AI'), ('expert', 'Coaching'), ('pricing', 'Pricing'),
+       ('resources', 'Resources'), ('about', 'About')]
 
 def header(ctx):
     cur = ctx.path.split('/')[0]
@@ -211,6 +211,7 @@ def footer(ctx):
         <ul>
           <li><a href="{u('how-it-works')}">How it works</a></li>
           <li><a href="{u('ai')}">Mada AI</a></li>
+          <li><a href="{u('pricing')}">Pricing</a></li>
           <li><a href="{u('ai/account')}">My Mada</a></li>
           <li><a href="{u('coaches')}">Coaches</a></li>
           <li><a href="{u('about')}">About</a></li>

@@ -14,6 +14,8 @@
   var S = window.MadaSession;
   var UI = window.MadaUI;
   var token = null, email = '';
+  // Stripe sends a pass buyer back with ?pass=1; the pass appears a few seconds later, when the payment webhook has run.
+  var paidPass = /[?&]pass=1\b/.test(location.search), passTries = 0;
 
   // The product catalog (names, text, icons, status, links, CTA labels, prices) is written once, in the build, from the site config.
   // Every tile on this page, owned or in Explore more, reads from it; nothing about a product is typed again below.
@@ -110,10 +112,14 @@
       call('/functions/v1/interview-report', {}),
       MATHS_ON ? call('/functions/v1/maths-progress', { action: 'get' }) : Promise.resolve({ off: true }),
       call('/functions/v1/pass-access', { action: 'status' }),
-      call('/functions/v1/academy-access', { action: 'status' })
+      call('/functions/v1/academy-access', { action: 'status' }),
+      call('/functions/v1/prep-access', { action: 'status' })
     ]).then(function (res) {
       if (res[3] && res[3].ok && res[3].data && Array.isArray(res[3].data.attempts)) serverAttempts = res[3].data.attempts;
-      var passRes = res[4], acadRes = res[5];
+      var passRes = res[4], acadRes = res[5], prepRes = res[6];
+      if (paidPass && !(prepRes && prepRes.ok && prepRes.data.active) && !(prepRes && prepRes.unauthorised) && passTries < 8) {
+        passTries++; spin('Confirming your payment…'); return setTimeout(load, 2500);
+      }
       res = res.slice(0, 3);
       if (res.some(function (x) { return x.unauthorised; })) {
         return S.recover(API, KEY).then(function (ok) {
@@ -121,7 +127,7 @@
           S.clear(); token = null; signInForm('Your session expired. Sign in again.');
         });
       }
-      try { show(res[0], res[1], res[2], passRes, acadRes); } catch (e) { if (window.console) console.error('My Mada could not render:', e); loadFailed(); }
+      try { show(res[0], res[1], res[2], passRes, acadRes, prepRes); } catch (e) { if (window.console) console.error('My Mada could not render:', e); loadFailed(); }
     }, loadFailed);
   }
 
@@ -155,6 +161,7 @@
       if (owned) {
         // Same row, same size, in every owned tile; an empty row where there is no subscription keeps the buttons level
         var mrow = el('div', 'mm-mrow');
+        if (o.extra) mrow.appendChild(link(o.extra.text, o.extra.href, 'mm-manage'));
         if (o.manage) {
           var m = el('button', 'mm-manage', 'Manage subscription'); m.type = 'button';
           m.addEventListener('click', function () { o.manage(m); });
@@ -213,7 +220,7 @@
       if (h) h.classList.add('mm-compact');
     } else {
       t.textContent = 'Everything you have with Mada, in one place.';
-      l.textContent = 'Sign in once to see your Case Math Mastery, your Case Interviews and your reports, and to manage your subscription.';
+      l.textContent = 'Sign in once to see your Case Math Mastery, your Case Interviews and your reports, and to see how long your pass has left.';
       if (h) h.classList.remove('mm-compact');
     }
     l.hidden = false;
@@ -221,7 +228,7 @@
     var sec = app.closest ? app.closest('section') : null; if (sec) sec.classList[signedIn ? 'add' : 'remove']('mm-sec');
   }
 
-  function show(maths, bal, rep, pass, acad) {
+  function show(maths, bal, rep, pass, acad, prep) {
     clear(); hero(true);
     var top = el('div', 'acct-top mm-top');
     top.appendChild(el('span', 'muted', 'Signed in as ' + email));
@@ -236,14 +243,39 @@
 
     var ex = {};   // Explore more tiles by catalog id; the order they appear in is set once, below
 
-    // Practice Pass
-    var passOn = !!(pass && pass.ok && pass.data && pass.data.active);
+    // Prep Pass: one payment, 30 or 90 days, with a pool of live voice minutes
+    var prepOn = !!(prep && prep.ok && prep.data && prep.data.active);
+    if (prep && prep.error) failed('your Prep Pass');
+    else if (prepOn) {
+      var d = prep.data, days = Math.max(1, Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000)) || 1;
+      var out0 = !(d.minutesLeft > 0);
+      if (d.plan === 'coach90') {
+        var bk = el('p', 'rp-notice');
+        bk.style.marginBottom = '24px';
+        bk.appendChild(document.createTextNode('Your pass includes two 1:1 mock interviews with a coach. To book them, email '));
+        bk.appendChild(link(app.getAttribute('data-email') || 'hello@mada-coaching.com', 'mailto:' + (app.getAttribute('data-email') || 'hello@mada-coaching.com') + '?subject=Book%20my%20two%20coach%20sessions', 'mm-manage'));
+        bk.appendChild(document.createTextNode('.'));
+        app.appendChild(bk);
+      }
+      practice.push(tile({ id: 'pass', name: 'Prep Pass', icon: 'unlimited', status: 'live' }, { owned: true, pill: days + (days === 1 ? ' day left' : ' days left'), pillCls: 'good',
+        text: out0 ? 'You have used your voice time. Add an hour to keep speaking; lessons, videos and written practice stay open.'
+          : d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left. Up to 3 interviews a day.',
+        note: 'Ends on ' + fmtDate(d.expiresAt) + '. It does not renew.',
+        cta: out0 ? { text: 'Add an hour', href: START + '?plan=hour' } : { text: 'Start an interview', href: START },
+        extra: out0 ? null : { text: 'Add an hour', href: START + '?plan=hour' } }));
+    } else if (paidPass) {
+      notes.push('Your payment is still being confirmed. Refresh in a minute. If you were charged and your pass is not here, email hello@mada-coaching.com.');
+    }
+
+    // Practice Pass: a monthly subscription no longer sold; people who have it keep it
+    var subOn = !!(pass && pass.ok && pass.data && pass.data.active);
+    var passOn = subOn || prepOn;   // either covers interviews
     if (pass && pass.error) failed('your Practice Pass');
-    else if (passOn) {
-      practice.push(tile(P('pass'), { owned: true, pill: 'Active', pillCls: 'good',
+    else if (subOn) {
+      practice.push(tile({ id: 'pass', name: 'Practice Pass', icon: 'unlimited', status: 'live' }, { owned: true, pill: 'Active', pillCls: 'good',
         text: 'Up to ' + pass.data.dailyLimit + ' interviews a day. Quality beats quantity, so space your sessions out and reflect on each report.', note: renewal(pass.data) + (typeof pass.data.minutesUsed === 'number' && pass.data.monthlyMinutes ? (renewal(pass.data) ? ' \u00b7 ' : '') + pass.data.minutesUsed + ' of ' + pass.data.monthlyMinutes + ' interview minutes used in the last ' + pass.data.monthlyWindowDays + ' days' : ''),
         cta: { text: 'Start an interview', href: START }, manage: portal('/functions/v1/pass-access') }));
-    } else {
+    } else if (!prepOn) {
       ex.pass = true;
     }
 
@@ -257,7 +289,7 @@
         cta: { text: 'Start a practice interview', href: START } }));
     } else if (!passOn && credits !== null && bal.data && bal.data.free_first) {
       practice.push(tile(P('case'), { owned: true, pill: 'First one free', pillCls: 'good',
-        text: 'Your first AI case interview is free. Choose an interviewer and a case, speak for about 25 minutes and get a scored report.',
+        text: 'Your first AI case interview is free. Choose an interviewer and a case, speak for about 12 minutes and get a scored report.',
         cta: { text: 'Start your free interview', href: START } }));
     } else if (!passOn && credits !== null) {
       ex.case = true;
@@ -271,7 +303,7 @@
         var pr = mathsProgress();
         practice.push(tile(P('maths'), { owned: true, pill: 'Active', pillCls: 'good',
           text: pr ? pr.n + ' questions answered, ' + pr.pct + '% correct.' : undefined, note: renewal(maths.data),
-          cta: { text: 'Open Case Math Mastery', href: MATHS_URL }, manage: portal('/functions/v1/maths-access') }));
+          cta: { text: 'Open Case Math Mastery', href: MATHS_URL }, manage: maths.data.renewsOn ? portal('/functions/v1/maths-access') : null }));
       } else {
         ex.maths = true;
       }
@@ -283,7 +315,7 @@
     else if (acadOn) {
       learning.push(tile(P('academy'), { owned: true, pill: 'Active', pillCls: 'good',
         text: 'All 20 modules, 93 lessons, 45 videos and Nour, your tutor.', note: renewal(acad.data),
-        cta: { text: 'Continue learning', href: ACADEMY }, manage: portal('/functions/v1/academy-access') }));
+        cta: { text: 'Continue learning', href: ACADEMY }, manage: acad.data.renewsOn ? portal('/functions/v1/academy-access') : null }));
     } else {
       ex.academy = true;
     }

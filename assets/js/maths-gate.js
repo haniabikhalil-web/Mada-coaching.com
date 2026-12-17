@@ -11,7 +11,8 @@
   var KEY = app.getAttribute('data-key');
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
   var REFUNDS = app.getAttribute('data-refunds') || '../../refunds/';
-  var PRICE = app.getAttribute('data-price') || '20';
+  var PASS_FROM = app.getAttribute('data-pass-from') || '49';
+  var PRICING = app.getAttribute('data-pricing') || '../../pricing/';
   var S = window.MadaSession;
   var token = null;
   var email = '';
@@ -125,10 +126,9 @@
     if (bar) clear(bar);
     var card = el('div', 'card mx-card');
     var lapsed = st.status === 'past_due' || st.status === 'unpaid';
-    var price = PRICE;
-    card.appendChild(el('span', 'tag', lapsed ? 'Payment needed' : 'Subscription'));
-    card.appendChild(el('h3', null, lapsed ? 'Your last payment did not go through' : 'Case Math Mastery, $' + price + ' a month'));
-    if (!lapsed) card.appendChild(el('p', 'muted', 'Included at no extra cost with a Practice Pass subscription.'));
+    card.appendChild(el('span', 'tag', lapsed ? 'Payment needed' : 'Prep Pass'));
+    card.appendChild(el('h3', null, lapsed ? 'Your last payment did not go through' : 'Case Math Mastery is part of the Prep Pass'));
+    if (!lapsed) card.appendChild(el('p', 'muted', 'One Mada AI Prep Pass, from $' + PASS_FROM + ', includes the drills, case interviews and Mada Academy.'));
     if (lapsed) {
       card.appendChild(el('p', null, 'Update your payment details to get your access back. Nothing else changes.'));
       var fix = el('button', 'btn btn-primary', 'Update billing'); fix.type = 'button';
@@ -136,31 +136,16 @@
       card.appendChild(fix);
     } else {
       if (q.get('canceled') === '1') card.appendChild(el('p', 'rp-disclaimer', 'Checkout was cancelled. You have not been charged.'));
-      if (st.status === 'canceled' || st.status === 'incomplete_expired') card.appendChild(el('p', null, 'Your earlier subscription has ended. Subscribe again to pick up where you left off.'));
+      if (st.status === 'canceled' || st.status === 'incomplete_expired') card.appendChild(el('p', null, 'Your earlier subscription has ended. A Prep Pass gets you back to where you left off.'));
       var ul = el('ul');
       ['Timed questions on growth, margins, breakeven, payback, compound growth, market sizing, mix and unit economics.',
        'Three difficulty levels plus a random mix, with a worked solution after every question.',
        'Practise as often as you like, whenever you like.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
       card.appendChild(ul);
-      var btn = el('button', 'btn btn-primary', 'Subscribe for $' + price + '/month'); btn.type = 'button';
-      var note = el('p', 'muted small');
-      btn.addEventListener('click', function () {
-        btn.disabled = true;
-        access('checkout').then(function (r) {
-          if (r.status === 401) return expired();
-          if (r.status === 409) return check(0);
-          return r.json().then(function (j) {
-            var u = r.ok && stripeUrl(j.url);
-            if (u) { location.href = u; return; }
-            btn.disabled = false;
-            note.textContent = r.status === 503 ? 'Payments are not available right now. Please try again later.' : 'Could not open the payment page. You have not been charged. Try again shortly.';
-          });
-        }, function () { btn.disabled = false; note.textContent = 'Could not reach the payment service. You have not been charged. Try again shortly.'; });
-      });
-      card.appendChild(btn);
-      card.appendChild(note);
+      var go = el('a', 'btn btn-primary', 'See Prep Pass plans'); go.href = PRICING;
+      card.appendChild(go);
       var terms = el('p', 'muted small');
-      terms.appendChild(document.createTextNode('Billed monthly and renews automatically. Cancel any time before your next billing date and you will not be charged again; months already started are not refunded. See the '));
+      terms.appendChild(document.createTextNode('One payment, nothing renews. See the '));
       var a1 = el('a', null, 'terms'); a1.href = TERMS; terms.appendChild(a1);
       terms.appendChild(document.createTextNode(' and '));
       var a2 = el('a', null, 'refund policy'); a2.href = REFUNDS; terms.appendChild(a2);

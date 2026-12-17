@@ -21,13 +21,15 @@
   if (location.hostname === 'www.mada-coaching.com') { location.replace('https://mada-coaching.com' + location.pathname + location.search); return; }
   var API = app.getAttribute('data-api');
   var KEY = app.getAttribute('data-key');
-  var PRICE = app.getAttribute('data-price') || '50';
-  var PASS_PRICE = app.getAttribute('data-pass-price') || '100';
+  var PRICE = app.getAttribute('data-price') || '19';
+  // Prep Pass prices come from the build (config.py); the server charges its own amounts (mada-ai interview/prep.ts).
+  var PRICES = { pass30: app.getAttribute('data-pass30') || '49', pass90: app.getAttribute('data-pass90') || '119', coach90: app.getAttribute('data-coach') || '449', hour: app.getAttribute('data-hour') || '15' };
+  var COACH_LIVE = app.getAttribute('data-coach-live') === '1';
   var CAP_MIN = 25, CAP_SECS = CAP_MIN * 60; // matches the Max conversation duration on every ElevenLabs interviewer
-  var PASS_LIVE = app.getAttribute('data-pass-live') === '1';
-  var passReturn = /[?&]pass=1/.test(location.search);
-  var wantsPass = /[?&]subscribe=1/.test(location.search);
-  var paidReturn = /[?&]paid=1/.test(location.search) || passReturn;
+  // A buy button on the site links here with ?plan=. It survives sign-in and is used once. ?subscribe=1 is an old link.
+  var wantsPlan = (/[?&]plan=(single|pass30|pass90|coach90|hour)\b/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? 'pass90' : '');
+  var paidReturn = /[?&]paid=1/.test(location.search);
+  var freeNow = false;   // this candidate's next interview is the free short one
   var CONSENT_VERSION = '2026-10-v1';
   // A link to one library case (?case=id) survives sign-in and the trip to Stripe.
   var wantsCase = (function () {
@@ -128,77 +130,80 @@
     if (!tries) loader('Checking your account\u2026'); // the shared ring stays until the next screen replaces it
     balance().then(function (b) {
       if (!b) return signInForm('Your session expired. Sign in again.');
-      if (wantsPass && PASS_LIVE && !b.pass && !paidReturn) { wantsPass = false; return payScreen(); }
-      if (b.free && !b.pass && b.credits === 0 && !paidReturn) return setup('Your first AI interview is free. Choose your interviewer and case below. No payment needed.');
+      freeNow = !!(b.free && !b.pass && b.credits === 0);
+      if (wantsPlan && !paidReturn) { var chosen = wantsPlan; wantsPlan = ''; return chosen === 'hour' ? payScreen(undefined, '', true) : payScreen(undefined, chosen); }
+      if (freeNow && !paidReturn) return setup('Your first AI interview is free: a short case of about 12 minutes. No payment needed.');
       // Paid from the fit interview page: go back there.
       if (paidReturn && (b.pass || b.credits > 0)) {
         var back = null;
         try { back = sessionStorage.getItem('mada_after_pay'); sessionStorage.removeItem('mada_after_pay'); } catch (e) {}
         if (back === 'fit') return location.replace('../../fit-interview/?paid=1');
       }
-      if (b.pass || b.credits > 0) return setup(paidReturn ? (passReturn ? 'Subscription active. You are ready to start.' : 'Payment received. You are ready to start.') : undefined);
+      if (b.pass || b.credits > 0) return setup(paidReturn ? 'Payment received. You are ready to start.' : undefined);
       if (paidReturn && tries < 10) { loader('Confirming your payment\u2026'); return setTimeout(function () { gate(tries + 1); }, 3000); }
       payScreen(paidReturn ? 'We have not received your payment yet. If you were charged, email us and we will sort it out.' : undefined);
     }, function () { payScreen('Could not reach the service. Please try again.'); });
   }
 
-  // Opens a Stripe-hosted page for one of the two ways to pay.
-  function pay(path, btn, msgEl) {
+  // Opens a Stripe-hosted page: one interview (interview-checkout) or a Prep Pass or extra voice hour (prep-access).
+  function pay(plan, btn, msgEl) {
     btn.disabled = true;
-    post(path, { action: 'checkout' }, token).then(function (r) {
+    var path = plan === 'single' ? '/functions/v1/interview-checkout' : '/functions/v1/prep-access';
+    var body = plan === 'single' ? { action: 'checkout' } : { action: 'checkout', plan: plan };
+    post(path, body, token).then(function (r) {
       if (r.status === 401) return expire('Your session expired. Sign in again.');
       return r.json().then(function (j) {
         if (r.ok && j.url && j.url.indexOf('https://') === 0) { location.href = j.url; return; }
         var code = j && j.error && j.error.code;
-        if (code === 'already_has_credit' || code === 'already_subscribed') return gate();
+        if (code === 'already_has_credit') return gate();
         btn.disabled = false;
-        msgEl.textContent = 'We could not open the payment page. You have not been charged. Please try again shortly.';
+        msgEl.textContent = code === 'no_pass' ? 'An extra hour adds to a running Prep Pass. Choose a pass instead.'
+          : 'We could not open the payment page. You have not been charged. Please try again shortly.';
       });
     }, function () { btn.disabled = false; msgEl.textContent = 'Could not reach the service. Please try again.'; });
   }
 
-  // The purchase page: the same two-card layout as the homepage pricing (white single card, navy Practice Pass card).
-  function payScreen(msg) {
+  // The purchase page. `chosen` is the plan the person clicked on the site; `withHour` adds the extra-hour card for a pass holder.
+  function payScreen(msg, chosen, withHour) {
     clear();
     var wrapEl = el('div', 'call-pay');
     if (msg) wrapEl.appendChild(el('p', 'rp-notice', msg));
-    var grid = el('div', 'call-pay-grid');
+    var grid = el('div', 'call-pay-grid call-pay-plans');
     var note = el('p', 'call-note');
     note.setAttribute('role', 'status');
+    var best = chosen || (withHour ? 'hour' : 'pass90');
 
-    function priceLine(amount, per) {
-      var p = el('p', 'pp-price', '$' + amount);
-      p.appendChild(el('small', null, per));
-      return p;
-    }
-    function list(items) {
+    function card(plan, title, sub, amount, per, items, label) {
+      var c = el('div', 'card' + (plan === best ? ' call-pay-best' : ''));
+      if (plan === best) c.appendChild(el('span', 'badge rise', chosen ? 'Your choice' : withHour ? 'Keep practising' : 'Best for recruiting season'));
+      c.appendChild(el('h3', null, title));
+      c.appendChild(el('p', 'pp-sub', sub));
+      var p = el('p', 'pp-price', '$' + amount); p.appendChild(el('small', null, per)); c.appendChild(p);
       var ul = el('ul', 'checks');
       items.forEach(function (t) { ul.appendChild(el('li', null, t)); });
-      return ul;
+      c.appendChild(ul);
+      var b = el('button', 'btn ' + (plan === best ? 'btn-primary' : 'btn-outline'), label); b.type = 'button';
+      b.addEventListener('click', function () { pay(plan, b, note); });
+      c.appendChild(b);
+      grid.appendChild(c);
     }
 
-    var single = el('div', 'card');
-    single.appendChild(el('h3', null, 'Single AI Interview'));
-    single.appendChild(el('p', 'pp-sub', 'Pay once, practise once.'));
-    single.appendChild(priceLine(PRICE, '/ interview'));
-    single.appendChild(list(['One spoken case interview, about 25 minutes.', 'You choose the interviewer and case after paying.', 'A structured report at the end, also emailed to you.']));
-    var b1 = el('button', 'btn btn-outline', 'Pay $' + PRICE + ' and continue'); b1.type = 'button';
-    b1.addEventListener('click', function () { pay('/functions/v1/interview-checkout', b1, note); });
-    single.appendChild(b1);
+    if (withHour) card('hour', 'One more voice hour', 'Adds to your running pass.', PRICES.hour, ' once', ['60 minutes of live voice.', 'Ends when your pass ends.'], 'Add an hour');
+    card('single', 'Single AI interview', 'Pay once, practise once.', PRICE, ' / interview',
+      ['One spoken case interview, about 25 minutes.', 'A structured report, also emailed to you.', 'Move up to a pass within 7 days and we take it off the price.'], 'Pay $' + PRICE);
+    card('pass30', '30-day Prep Pass', 'One payment. No renewal.', PRICES.pass30, ' for 30 days',
+      ['All case interviews and reports.', 'Mada Academy and case maths drills.', '4 hours of live voice.'], 'Get 30 days');
+    card('pass90', '90-day Prep Pass', 'One payment. No renewal.', PRICES.pass90, ' for 90 days',
+      ['Everything in the 30-day pass.', '10 hours of live voice.', 'Time to improve across a recruiting cycle.'], 'Get 90 days');
+    if (COACH_LIVE) card('coach90', 'Prep Pass + Coach', 'The 90-day pass with a consultant.', PRICES.coach90, ' once',
+      ['The 90-day Prep Pass.', 'Two 1:1 mock interviews with a Mada coach.', 'After paying, email hello@mada-coaching.com to book them.'], 'Add a coach');
 
-    var pass = el('div', 'card call-pay-best');
-    pass.appendChild(el('span', 'badge rise', 'Best Value'));
-    pass.appendChild(el('h3', null, 'Practice Pass'));
-    pass.appendChild(el('p', 'pp-sub', 'Practise at a pace that helps you improve.'));
-    pass.appendChild(priceLine(PASS_PRICE, '/ month'));
-    pass.appendChild(list(['Up to 3 interviews a day. Quality beats quantity, so space your sessions out and reflect on each report.', 'Every interviewer and case type.', 'A report after every interview. Cancel any time.']));
-    var b2 = el('button', 'btn btn-primary', 'Subscribe for $' + PASS_PRICE + '/month'); b2.type = 'button';
-    b2.addEventListener('click', function () { pay('/functions/v1/pass-access', b2, note); });
-    pass.appendChild(b2);
-
-    grid.appendChild(single); if (PASS_LIVE) grid.appendChild(pass);
+    if (grid.children.length === 4) grid.className += ' is-four';
     wrapEl.appendChild(grid);
-    wrapEl.appendChild(el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details.' + (PASS_LIVE ? ' The subscription renews monthly until you cancel it from My Mada.' : '')));
+    var fine = el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details. Nothing renews. Up to 3 interviews a day. ');
+    var a1 = el('a', null, 'Terms'); a1.href = app.getAttribute('data-terms') || '../../terms/'; a1.target = '_blank'; a1.rel = 'noopener';
+    fine.appendChild(a1);
+    wrapEl.appendChild(fine);
     wrapEl.appendChild(note);
     app.appendChild(wrapEl);
   }
@@ -359,7 +364,7 @@
         });
         slotC.appendChild(tabs);
       }
-      note.textContent = (chosenMode === 'library' ? 'Choose a case above, then start.' : 'You will get a case of this type at random.') + ' You need a quiet place, a microphone and about 25 minutes. The interview ends automatically at 25 minutes.';
+      note.textContent = (chosenMode === 'library' ? 'Choose a case above, then start.' : 'You will get a case of this type at random.') + ' You need a quiet place and a microphone. ' + (freeNow ? 'The free interview takes about 12 minutes and ends at 15.' : 'Allow about 25 minutes; the interview ends automatically at 25.');
       if (chosenMode !== 'library' || !L) {
         slotC.appendChild(picker('2. Choose a case type', CASE_TYPES, chosenC, function (id) { chosenC = id; drawCases(); }, false));
         return;
@@ -487,7 +492,8 @@
       return r.json().then(function (j) {
         if (!r.ok) {
           var code = j && j.error && j.error.code;
-          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'You need to buy a call first.');
+          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'Buy one interview or a Prep Pass to start.');
+          if (code === 'pass_minutes_used') return payScreen('You have used the voice time in your pass. Add an hour to keep practising.', '', true);
           if (code === 'fair_use_monthly') return setup(j.error.message);
           if (code === 'fair_use') return setup('You have reached the limit of interviews for now. We do not believe that more practice beats better practice: improvement comes from spacing your sessions out and reflecting on each report. Review your reports, then come back and practice again.');
           if (code === 'call_in_progress') return setup('You already have a call in progress. Finish it, or wait a few minutes and try again.');
@@ -512,7 +518,7 @@
     var name = el('p', 'call-name', who());
     var stat = el('p', 'call-status', 'Connecting… allow the microphone when your browser asks.');
     var clock = el('p', 'call-clock', '0:00');
-    var left = el('p', 'call-left', 'Ends automatically at 25:00');
+    var left = el('p', 'call-left', '');
     var warn = el('p', 'call-warn'); warn.setAttribute('role', 'alert'); warn.hidden = true;
     var tr = el('div', 'call-transcript');
     tr.setAttribute('aria-live', 'off');
@@ -534,6 +540,9 @@
     app.appendChild(stage);
 
     var done = false, mode = 'listening', raf = null, muted = false, t0 = 0;
+    var LIMIT = Math.min(CAP_SECS, s.max_seconds > 0 ? s.max_seconds : CAP_SECS), END = mmss(LIMIT);
+    left.textContent = 'Ends automatically at ' + END;
+    function mmss(n) { n = Math.max(0, n); return Math.floor(n / 60) + ':' + ('0' + (n % 60)).slice(-2); }
     var connected = false, aborted = false, stall = null;
     // The call never connected (start failed, an error or a drop before the first connect, or nothing happened for a long time).
     // The server checks with ElevenLabs and, only if the call really never opened, gives the credit back.
@@ -587,7 +596,7 @@
       done = true;
       if (timer) { clearInterval(timer); timer = null; }
       if (raf) cancelAnimationFrame(raf);
-      waitForReport(s.session_id, t0 && (Date.now() - t0) / 1000 >= CAP_SECS - 5 ? 'cap' : '', t0 ? Math.round((Date.now() - t0) / 1000) : 0);
+      waitForReport(s.session_id, t0 && (Date.now() - t0) / 1000 >= LIMIT - 5 ? 'cap' : '', t0 ? Math.round((Date.now() - t0) / 1000) : 0, Math.round(LIMIT / 60));
     }
     function setMode(m) {
       mode = m;
@@ -638,22 +647,23 @@
         setMode('listening');
         end.disabled = false; mute.disabled = false;
         t0 = Date.now();
-        // The call ends by itself at 25 minutes (the cap set on every interviewer in ElevenLabs). Warn the candidate on screen and tell the interviewer, so they say it out loud too.
-        var LIMIT = CAP_SECS, fired = {};
+        // The call ends at LIMIT: 25 minutes (the cap on every interviewer in ElevenLabs), or sooner when the server says so, in
+        // which case this page ends it. Warn the candidate on screen and tell the interviewer, so they say it out loud too.
+        var fired = {};
         var CHECKS = [
           { at: 300, text: 'About 5 minutes left. Start moving toward your recommendation.',
-            tell: 'TIME CHECK: about five minutes remain; the call ends automatically at 25 minutes. At your next natural pause, tell the candidate in one short sentence that you are close to time, then carry on with the case (pose the extension if you have not yet, or go to the standard closing). Do not ask for a recommendation now: the standard closing asks for it once, and if the candidate has already given a complete recommendation you do not ask again.' },
+            tell: 'TIME CHECK: about five minutes remain; the call ends automatically at ' + END + '. At your next natural pause, tell the candidate in one short sentence that you are close to time, then carry on with the case (pose the extension if you have not yet, or go to the standard closing). Do not ask for a recommendation now: the standard closing asks for it once, and if the candidate has already given a complete recommendation you do not ask again.' },
           { at: 120, text: '2 minutes left. Wrap up with your recommendation.',
             tell: 'TIME CHECK: two minutes remain. Go to the standard closing now. If the candidate has already given a recommendation with its rationale, key risks and next steps, do not ask for it again: say "Thank you, that covers it." and close. If one element is missing, ask only for that element, once.' },
-          { at: 60, text: '1 minute left. The interview ends automatically at 25:00.',
+          { at: 60, text: '1 minute left. The interview ends automatically at ' + END + '.',
             tell: 'TIME CHECK: one minute remains. Thank the candidate and close the interview now; the call will end automatically.' }
         ];
-        function mmss(n) { n = Math.max(0, n); return Math.floor(n / 60) + ':' + ('0' + (n % 60)).slice(-2); }
         timer = setInterval(function () {
           var sec = Math.floor((Date.now() - t0) / 1000), remain = LIMIT - sec;
           clock.textContent = mmss(sec);
           left.textContent = remain > 0 ? mmss(remain) + ' left' : 'Time is up';
           left.classList.toggle('is-low', remain <= 300);
+          if (remain <= 0 && LIMIT < CAP_SECS && conv && conv.endSession) { clearInterval(timer); timer = null; end.disabled = true; conv.endSession().then(finish, finish); return; }
           CHECKS.forEach(function (c) {
             if (remain <= c.at && !fired[c.at]) {
               fired[c.at] = true;
@@ -688,14 +698,14 @@
   }
 
   // ---------------------------------------------------------------- 5. the report
-  function waitForReport(sessionId, reason, secs) {
+  function waitForReport(sessionId, reason, secs, capMin) {
     clear();
     var card = el('div', 'call-stage call-wait');
     var ring = el('div', 'mada-loader-ring'); ring.setAttribute('aria-hidden', 'true');
     ring.style.margin = '0 auto 20px';
     card.appendChild(ring);
     card.appendChild(el('h3', 'call-name', reason === 'cap' ? 'Your interview has ended' : 'Preparing your report'));
-    if (reason === 'cap') card.appendChild(el('p', 'call-status', 'The interview reached its ' + CAP_MIN + '-minute limit, so the call ended automatically. Your report is on its way.'));
+    if (reason === 'cap') card.appendChild(el('p', 'call-status', 'The interview reached its ' + (capMin || CAP_MIN) + '-minute limit, so the call ended automatically. Your report is on its way.'));
     var stat = el('p', 'call-status', who() + '’s notes are being scored. This usually takes about a minute. Keep this page open.');
     card.appendChild(stat);
     app.appendChild(card);

@@ -10,7 +10,9 @@
   var MATHS = app.getAttribute('data-maths') || '../maths/';
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
   var REFUNDS = app.getAttribute('data-refunds') || '../../refunds/';
-  var ACADEMY_PRICE = app.getAttribute('data-academy-price') || '150';
+  // Mada Academy is part of the Mada AI Prep Pass: one payment, sold on the pricing page.
+  var PASS_FROM = app.getAttribute('data-pass-from') || '49';
+  var PRICING = app.getAttribute('data-pricing') || '../../pricing/';
   var ART = app.getAttribute('data-art') || '../../assets/img/academy/';
   var EXPERT = app.getAttribute('data-expert') || '../../expert/';
   var S = window.MadaSession;
@@ -1100,28 +1102,17 @@
   function upgradeCard() {
     var card = el('div', 'card mx-card ln-upgrade'); card.id = 'ln-upgrade';
     add(card, el('span', 'tag', 'Full course'), el('h3', null, 'Lessons 3 to 6 and the Foundations Assessment'),
-      el('p', 'muted', 'The introduction is free. The rest of the course, with AI feedback on every exercise and your Foundations Score, is included with Mada Academy at $' + ACADEMY_PRICE + ' a month.'));
+      el('p', 'muted', 'The introduction is free. The rest of the course, with AI feedback on every exercise and your Foundations Score, is included in the Mada AI Prep Pass, from $' + PASS_FROM + '.'));
     var ul = el('ul');
-    ['Structuring, numbers, business judgment and your final recommendation, taught step by step.', 'Specific AI feedback on every exercise, with hints and model answers.', 'A guided path from foundations to full cases, with new modules added as they are reviewed.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
-    var note = el('p', 'muted small');
-    var go = btn('Get Mada Academy, $' + ACADEMY_PRICE + '/month', 'btn btn-primary', function () {
-      go.disabled = true;
-      fn('academy-access', { action: 'checkout' }).then(function (r) {
-        if (r.status === 401) return expired();
-        if (r.status === 409) return load();
-        var u = r.ok && stripeUrl(r.json.url);
-        if (u) { location.href = u; return; }
-        go.disabled = false;
-        note.textContent = r.status === 503 ? 'Payments are not available right now. Please try again later.' : 'Could not open the payment page. You have not been charged. Try again shortly.';
-      });
-    });
+    ['All 20 modules, the videos and Nour, your voice coach.', 'Case interviews with reports and case maths drills in the same pass.', 'One payment for 30 or 90 days. Nothing renews.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
+    var go = el('a', 'btn btn-primary', 'See Prep Pass plans'); go.href = PRICING;
     var terms = el('p', 'muted small');
-    terms.appendChild(document.createTextNode('Billed monthly and renews automatically. Cancel any time before your next billing date. See the '));
+    terms.appendChild(document.createTextNode('See the '));
     var a1 = el('a', null, 'terms'); a1.href = TERMS; terms.appendChild(a1);
     terms.appendChild(document.createTextNode(' and '));
     var a2 = el('a', null, 'refund policy'); a2.href = REFUNDS; terms.appendChild(a2);
     terms.appendChild(document.createTextNode('.'));
-    add(card, ul, go, note, terms);
+    add(card, ul, go, terms);
     return card;
   }
   function rubricBox() {
@@ -1406,11 +1397,15 @@
   function monthlyCapScreen(key, text) {
     coachScreen(key, 'Monthly call limit reached', text + ' You can keep learning with the lesson text and practise with ' + COACH + ' in writing until then.');
   }
+  function passMinutesUsed(key) {
+    coachScreen(key, 'You have used the voice time in your pass', 'Add an hour from the pricing page. Lessons, videos and written practice stay open until your pass ends.',
+      { label: 'Add an hour', go: function () { location.href = app.getAttribute('data-start') ? app.getAttribute('data-start') + '?plan=hour' : PRICING; } });
+  }
 
   function trialUsed(key) {
     coachScreen(key, 'You have used your free call with ' + COACH,
-      'The free trial is one call. With Mada Academy ($' + ACADEMY_PRICE + ' a month) you can talk to ' + COACH + ' as often as you like, on every lesson, and get the rest of the course too.',
-      { label: 'See Mada Academy', go: function () { load(); } });
+      'The free trial is one call. A Prep Pass, from $' + PASS_FROM + ', includes live voice time with ' + COACH + ' on every lesson, the full course and case interviews.',
+      { label: 'See Prep Pass plans', go: function () { location.href = PRICING; } });
   }
 
   // Ask first, so a candidate whose free call is gone never sees the recording notice or the microphone prompt. If the check fails, carry on:
@@ -1424,7 +1419,7 @@
       var j = r.ok && r.json ? r.json : null;
       if (j && j.free_call_used) return trialUsed(key);
       var mo = j && j.monthly;
-      if (mo && mo.used_minutes >= mo.cap_minutes) return monthlyCapScreen(key, 'You have used your ' + mo.cap_minutes + ' coach minutes for this month. Your minutes reset on ' + fmtDay(mo.resets_on) + '.');
+      if (mo && mo.used_minutes >= mo.cap_minutes) return mo.pass ? passMinutesUsed(key) : monthlyCapScreen(key, 'You have used your ' + mo.cap_minutes + ' coach minutes for this month. Your minutes reset on ' + fmtDay(mo.resets_on) + '.');
       if (j && j.available === false) return coachScreen(key, COACH + ' is not available right now', 'Please try again later. You can still read the lesson and practise with Nour in writing.');
       coachIntroScreen(key, j && j.full === false, mo);
     });
@@ -1433,7 +1428,7 @@
   function coachIntroScreen(key, oneFree, monthly) {
     var m = moduleCache[key];
     coachScreen(key, 'Talk through "' + m.title + '" with ' + COACH,
-      COACH + ' teaches this module one idea at a time and asks you to answer the exercises out loud. Ask anything you like. Sessions run up to 30 minutes.' + (oneFree ? ' This is your one free call: it counts once it has run for a minute.' : ''),
+      COACH + ' teaches this module one idea at a time and asks you to answer the exercises out loud. Ask anything you like. ' + (oneFree ? 'This is your one free call, up to 10 minutes: it counts once it has run for a minute.' : 'Sessions run up to 30 minutes.'),
       { label: 'Agree and start the call', go: function () { coachMic(function () { coachBegin(key); }); } });
     var notice = el('p', 'muted small'); notice.textContent = COACH_NOTICE;
     var box = app.querySelector('.ln-coach-screen');
@@ -1441,10 +1436,11 @@
     if (monthly && monthly.cap_minutes) {
       var used = Math.min(monthly.used_minutes || 0, monthly.cap_minutes);
       var meter = el('div', 'ln-meter');
-      var track = el('div', 'ln-track small'); track.setAttribute('role', 'progressbar'); track.setAttribute('aria-label', 'Coach minutes used this month');
+      var track = el('div', 'ln-track small'); track.setAttribute('role', 'progressbar'); track.setAttribute('aria-label', monthly.pass ? 'Voice minutes used in your pass' : 'Coach minutes used this month');
       track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', String(monthly.cap_minutes)); track.setAttribute('aria-valuenow', String(used));
       var fill = el('div', 'ln-fill'); fill.style.width = Math.round(used / monthly.cap_minutes * 100) + '%'; track.appendChild(fill);
-      add(meter, el('p', 'small', used + ' of ' + monthly.cap_minutes + ' coach minutes used this month · resets on ' + fmtDay(monthly.resets_on)), track);
+      add(meter, el('p', 'small', monthly.pass ? used + ' of ' + monthly.cap_minutes + ' voice minutes used · your pass ends on ' + fmtDay(monthly.resets_on)
+        : used + ' of ' + monthly.cap_minutes + ' coach minutes used this month · resets on ' + fmtDay(monthly.resets_on)), track);
       box.insertBefore(meter, box.querySelector('.btn-row'));
     }
   }
@@ -1480,6 +1476,7 @@
           if (code === 'trial_used') return trialUsed(key);
           if (code === 'locked') return coachScreen(key, 'This lesson is part of Mada Academy', 'Lessons 1 and 2 are free. The rest are included with Mada Academy.');
           if (code === 'monthly_cap') return monthlyCapScreen(key, errText(r));
+          if (code === 'pass_minutes_used') return passMinutesUsed(key);
           if (code === 'fair_use' || code === 'call_in_progress') return coachScreen(key, code === 'fair_use' ? 'That is enough talking for today' : 'A call is already in progress', errText(r), code === 'call_in_progress' ? { label: 'Try again', go: function () { coachBegin(key); } } : null);
           if (code === 'not_configured') return coachScreen(key, COACH + ' is not available right now', 'Please try again later. You can still read the lesson and practise with Nour in writing.');
           return coachBack('We could not start the call', errText(r, 'Please try again shortly.'));
@@ -1556,7 +1553,8 @@
     var name = el('p', 'call-name', COACH);
     var stat = el('p', 'call-status', 'Connecting… allow the microphone when your browser asks.');
     var clock = el('p', 'call-clock', '0:00');
-    var left = el('p', 'call-left', 'Ends automatically at 30:00');
+    var cap = Math.min(COACH_CAP_SECS, s.max_seconds > 0 ? s.max_seconds : COACH_CAP_SECS), capMin = Math.round(cap / 60);
+    var left = el('p', 'call-left', 'Ends automatically at ' + capMin + ':00');
     var warn = el('p', 'call-warn'); warn.setAttribute('role', 'alert'); warn.hidden = true;
     var tr = el('div', 'call-transcript'); tr.setAttribute('aria-live', 'off');
     tr.appendChild(el('p', 'call-tr-empty', 'The conversation will appear here as you speak.'));
@@ -1592,9 +1590,9 @@
       done = true; stopTimers();
       var secs = t0 ? Math.round((Date.now() - t0) / 1000) : 0;
       tellServer(secs);
-      var capped = secs >= COACH_CAP_SECS - 5;
+      var capped = secs >= cap - 5;
       coachScreen(key, capped ? 'Your session has ended' : 'Call ended',
-        (capped ? 'The session reached its 30-minute limit. ' : '') + 'When you are ready, write up the exercise on the page for written feedback, or move on to the next module.',
+        (capped ? 'The session reached its ' + capMin + '-minute limit. ' : '') + 'When you are ready, write up the exercise on the page for written feedback, or move on to the next module.',
         { label: 'Talk again', go: function () { coachIntro(key, coachFocus); } });
       if (secs >= 60) {
         var slot = el('div', 'ln-sum-slot'), box = app.querySelector('.ln-coach-screen');
@@ -1641,14 +1639,15 @@
         t0 = Date.now();
         var fired = {};
         var CHECKS = [
-          { at: 300, text: 'About 5 minutes left.', tell: 'TIME CHECK: about five minutes remain; the session ends automatically at thirty minutes. At your next natural pause, tell the candidate in one short sentence, then carry on.' },
-          { at: 60, text: '1 minute left. The session ends automatically at 30:00.', tell: 'TIME CHECK: one minute remains. Wrap up now: give three short takeaways and one next step.' }
+          { at: 300, text: 'About 5 minutes left.', tell: 'TIME CHECK: about five minutes remain; the session ends automatically at ' + capMin + ' minutes. At your next natural pause, tell the candidate in one short sentence, then carry on.' },
+          { at: 60, text: '1 minute left. The session ends automatically at ' + capMin + ':00.', tell: 'TIME CHECK: one minute remains. Wrap up now: give three short takeaways and one next step.' }
         ];
         timer = setInterval(function () {
-          var sec = Math.floor((Date.now() - t0) / 1000), remain = COACH_CAP_SECS - sec;
+          var sec = Math.floor((Date.now() - t0) / 1000), remain = cap - sec;
           clock.textContent = mmss(sec);
           left.textContent = remain > 0 ? mmss(remain) + ' left' : 'Time is up';
           left.classList.toggle('is-low', remain <= 300);
+          if (remain <= 0 && cap < COACH_CAP_SECS && conv && conv.endSession) { clearInterval(timer); timer = null; end.disabled = true; conv.endSession().then(finish, finish); return; }
           CHECKS.forEach(function (c) {
             if (remain <= c.at && !fired[c.at]) {
               fired[c.at] = true;

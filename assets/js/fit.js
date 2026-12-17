@@ -1,15 +1,15 @@
 // Mada AI Fit Interview: choose what to practise, accept the notice, speak with Alex, get the report.
 // It runs on the same pipeline as case interviews (interview-start, the voice token, interview-status, interview-abort),
-// so credits, the Practice Pass and the free first interview work the same way. The server plans the questions and never
+// so credits, the Prep Pass and the free first interview work the same way. The server plans the questions and never
 // gives the interviewer the candidate's stories, earlier reports or the scoring criteria.
 (function () {
   var app = document.getElementById('fit-app');
   if (!app || !window.MadaFit) return;
   var F = window.MadaFit, el = F.el, add = F.add, btn = F.btn, link = F.link;
   var STORIES = app.getAttribute('data-stories') || '../stories/';
-  var PRICE = app.getAttribute('data-price') || '30';
-  var PASS_PRICE = app.getAttribute('data-pass-price') || '100';
-  var PASS_LIVE = app.getAttribute('data-pass-live') === '1';
+  var PRICE = app.getAttribute('data-price') || '19';
+  var PASS_FROM = app.getAttribute('data-pass-from') || '49';
+  var START = app.getAttribute('data-start') || '../case-practice/start/';
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
   var CONSENT_VERSION = '2026-10-v1';   // must match the server (interview/policy.ts)
   var HARD_CAP_MIN = 40;                // matches the max conversation duration on the fit interviewer agent
@@ -180,7 +180,7 @@
     add(ct, ta, document.createTextNode(', including consent to recording, transcription, and AI scoring.'));
     add(cl, cb, ct); box.appendChild(cl); form.appendChild(box);
 
-    form.appendChild(el('p', 'small muted', 'You need a quiet place, a microphone and about ' + m.minutes + ' minutes. One interview credit or your Practice Pass covers it.'));
+    form.appendChild(el('p', 'small muted', 'You need a quiet place, a microphone and about ' + m.minutes + ' minutes. One interview credit or your Prep Pass covers it.'));
     var go = el('button', 'btn btn-primary', 'Start the interview'); go.type = 'submit'; go.disabled = true;
     cb.addEventListener('change', function () { go.disabled = !cb.checked; });
     form.appendChild(go);
@@ -229,7 +229,7 @@
     var root = el('div', 'fit');
     root.appendChild(top({ label: 'Back', go: function () { setup(); } }));
     var box = el('div', 'card');
-    add(box, el('h3', null, 'One more step'), el('p', null, message && /free first/i.test(message) ? message : 'A fit interview uses one interview credit, or is included in the Practice Pass.'));
+    add(box, el('h3', null, 'One more step'), el('p', null, message && /free first/i.test(message) ? message : 'A fit interview uses one interview credit, or is included in the Prep Pass.'));
     var msg = el('p', 'fit-error'); msg.setAttribute('role', 'status');
     function pay(fn, b) {
       b.disabled = true;
@@ -244,7 +244,7 @@
     }
     var row = el('div', 'fit-actions');
     row.appendChild(btn('Buy one interview, $' + PRICE, 'btn btn-ghost', function (b) { pay('interview-checkout', b); }));
-    if (PASS_LIVE) row.appendChild(btn('Practice Pass, $' + PASS_PRICE + '/month', 'btn btn-primary', function (b) { pay('pass-access', b); }));
+    row.appendChild(link('Prep Pass, from $' + PASS_FROM, START + '?plan=pass90', 'btn btn-primary'));
     add(box, row, el('p', 'small muted', 'Secure payment on Stripe’s page. We never see your card details.'), msg);
     root.appendChild(box);
     C.app.appendChild(root);
