@@ -2,7 +2,7 @@
 
 DOMAIN = 'mada-coaching.com'
 EMAIL = 'hello@mada-coaching.com'
-VERSION = '183'   # bump to force browsers to reload CSS/JS after changes
+VERSION = '184'   # bump to force browsers to reload CSS/JS after changes
 
 GA_ID = 'G-0JW66CX0T1'   # Google Analytics 4 measurement ID
 
@@ -29,9 +29,13 @@ AI_PRACTICE_LIVE = True
 AI_PRACTICE_PRICE_USD = 19   # one AI interview. Must match SINGLE_INTERVIEW_CENTS in mada-ai.
 FREE_FIRST_LIVE = True      # The first AI case interview is free (one per account, limited places per day). Set False to hide the free-interview wording; also set the FREE_FIRST_DAILY_LIMIT secret to 0.
 # Mada AI Prep Pass: one payment, no renewal. Prices must match PREP_PLANS in mada-ai (_shared/interview/prep.ts).
-PREP30_PRICE_USD = 49
-PREP90_PRICE_USD = 119
-EXTRA_HOUR_PRICE_USD = 15
+# Prep Passes. Must match PREP_PLANS in mada-ai (interview/prep.ts): the server charges and grants its own figures.
+PREP30_PRICE_USD = 100
+PREP90_PRICE_USD = 199
+PREP30_INTERVIEWS = 10
+PREP90_INTERVIEWS = 25
+PREP30_NOUR_HOURS = 2       # live voice with Nour, counted separately from interviews
+PREP90_NOUR_HOURS = 5
 PREP_COACH_PRICE_USD = 449
 PREP_COACH_LIVE = True     # The coach bundle: coaches agreed the rate (17 Dec). Turn off together with COACH_BUNDLE_ON_SALE in mada-ai.
 

@@ -248,7 +248,9 @@
     if (prep && prep.error) failed('your Prep Pass');
     else if (prepOn) {
       var d = prep.data, days = Math.max(1, Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000)) || 1;
-      var out0 = !(d.minutesLeft > 0);
+      // A pass counts interviews and Nour time separately. One sold earlier (interviewsLeft is null) has one pool of voice minutes.
+      var counted = typeof d.interviewsLeft === 'number';
+      var none = counted ? d.interviewsLeft <= 0 : !(d.minutesLeft > 0);
       if (d.plan === 'coach90') {
         var bk = el('p', 'rp-notice');
         bk.style.marginBottom = '24px';
@@ -258,11 +260,13 @@
         app.appendChild(bk);
       }
       practice.push(tile({ id: 'pass', name: 'Prep Pass', icon: 'unlimited', status: 'live' }, { owned: true, pill: days + (days === 1 ? ' day left' : ' days left'), pillCls: 'good',
-        text: out0 ? 'You have used your voice time. Add an hour to keep speaking; lessons, videos and written practice stay open.'
-          : d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left. Up to 3 interviews a day.',
+        text: counted
+          ? d.interviewsLeft + ' of your pass interviews left (up to 3 a day). Nour: ' + d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left.'
+          : none ? 'You have used your voice time. Lessons, videos and written practice stay open.'
+            : d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left. Up to 3 interviews a day.',
         note: 'Ends on ' + fmtDate(d.expiresAt) + '. It does not renew.',
-        cta: out0 ? { text: 'Add an hour', href: START + '?plan=hour' } : { text: 'Start an interview', href: START },
-        extra: out0 ? null : { text: 'Add an hour', href: START + '?plan=hour' } }));
+        cta: none ? { text: 'See Prep Passes', href: app.getAttribute('data-pricing') || '../../pricing/' } : { text: 'Start an interview', href: START } }));
+
     } else if (paidPass) {
       notes.push('Your payment is still being confirmed. Refresh in a minute. If you were charged and your pass is not here, email hello@mada-coaching.com.');
     }
