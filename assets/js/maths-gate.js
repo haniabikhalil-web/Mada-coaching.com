@@ -11,7 +11,7 @@
   var KEY = app.getAttribute('data-key');
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
   var REFUNDS = app.getAttribute('data-refunds') || '../../refunds/';
-  var PASS_FROM = app.getAttribute('data-pass-from') || '49';
+  var PASS_FROM = app.getAttribute('data-pass-from') || '100';
   var PRICING = app.getAttribute('data-pricing') || '../../pricing/';
   var S = window.MadaSession;
   var token = null;

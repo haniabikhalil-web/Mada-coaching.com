@@ -11,7 +11,7 @@
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
   var REFUNDS = app.getAttribute('data-refunds') || '../../refunds/';
   // Mada Academy is part of the Mada AI Prep Pass: one payment, sold on the pricing page.
-  var PASS_FROM = app.getAttribute('data-pass-from') || '49';
+  var PASS_FROM = app.getAttribute('data-pass-from') || '100';
   var PRICING = app.getAttribute('data-pricing') || '../../pricing/';
   var ART = app.getAttribute('data-art') || '../../assets/img/academy/';
   var EXPERT = app.getAttribute('data-expert') || '../../expert/';
@@ -1398,8 +1398,7 @@
     coachScreen(key, 'Monthly call limit reached', text + ' You can keep learning with the lesson text and practise with ' + COACH + ' in writing until then.');
   }
   function passMinutesUsed(key) {
-    coachScreen(key, 'You have used the voice time in your pass', 'Add an hour from the pricing page. Lessons, videos and written practice stay open until your pass ends.',
-      { label: 'Add an hour', go: function () { location.href = app.getAttribute('data-start') ? app.getAttribute('data-start') + '?plan=hour' : PRICING; } });
+    coachScreen(key, 'You have used the live voice time with ' + COACH + ' on your pass', 'You can keep learning in writing with ' + COACH + '. Lessons, videos, written practice and your interviews are not affected.');
   }
 
   function trialUsed(key) {

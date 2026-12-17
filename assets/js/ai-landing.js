@@ -32,7 +32,8 @@
       if (!(days > 0)) return;
       var line = box.querySelector('.mai-pass');
       line.textContent = 'Prep Pass: ' + days + (days === 1 ? ' day' : ' days') + ' left, '
-        + Math.max(0, Math.floor(d.minutesLeft || 0)) + ' voice minutes.';
+        + (d.unlimited ? 'unlimited interviews.' : typeof d.interviewsLeft === 'number' ? d.interviewsLeft + (d.interviewsLeft === 1 ? ' interview left.' : ' interviews left.')
+          : Math.max(0, Math.floor(d.minutesLeft || 0)) + ' voice minutes.');
       line.hidden = false;
     });
   }).catch(function () {}); // the page works the same without it
