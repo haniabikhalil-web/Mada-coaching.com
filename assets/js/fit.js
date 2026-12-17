@@ -8,7 +8,7 @@
   var F = window.MadaFit, el = F.el, add = F.add, btn = F.btn, link = F.link;
   var STORIES = app.getAttribute('data-stories') || '../stories/';
   var PRICE = app.getAttribute('data-price') || '19';
-  var PASS_FROM = app.getAttribute('data-pass-from') || '49';
+  var PASS_FROM = app.getAttribute('data-pass-from') || '100';
   var START = app.getAttribute('data-start') || '../case-practice/start/';
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
   var CONSENT_VERSION = '2026-10-v1';   // must match the server (interview/policy.ts)
