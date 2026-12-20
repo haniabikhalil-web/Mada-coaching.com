@@ -95,26 +95,29 @@ def academy(modules, lessons, videos, exercises, price):
                    '@graph': [course, breadcrumb('academy', 'Mada Academy')]})
 
 
-def mada_ai(pass30_price, pass90_price):
+def mada_ai(PR):
+    """JSON-LD for the Mada AI page. PR is _src/pricing.py: the passes and add-ons are listed from it, never typed here."""
+    def offer(item, days=None):
+        o = {'@type': 'Offer', 'name': item['name'], 'price': str(item['price']), 'priceCurrency': PR.CURRENCY,
+             'availability': 'https://schema.org/InStock', 'url': _url('ai/') + '#pricing'}
+        if days:
+            o['description'] = f'One payment for {days} days of access. No automatic renewal.'
+        return o
     svc = {
         '@type': 'Service',
         '@id': _url('ai/') + '#service',
         'name': 'Mada AI',
         'url': _url('ai/'),
-        'serviceType': 'Case interview practice and readiness assessment',
-        'description': ('Practical consulting interview preparation: a readiness assessment, realistic AI case '
-                        'interviews with a written report after each one, and timed case maths drills.'),
+        'serviceType': 'Consulting interview preparation',
+        'description': ('Consulting interview preparation in four stages, learn, prepare, practise and improve: Mada Academy, '
+                        'behavioural story coaching, realistic AI case and fit interviews with a scored report after each one, '
+                        'and optional expert coaching.'),
         'provider': {'@id': ORG_ID},
         'areaServed': 'Worldwide',
         'hasOfferCatalog': {
             '@type': 'OfferCatalog',
-            'name': 'Mada AI',
-            'itemListElement': [
-                {'@type': 'Offer', 'name': 'Prep Pass, 30 days', 'price': str(pass30_price),
-                 'priceCurrency': 'USD'},
-                {'@type': 'Offer', 'name': 'Prep Pass, 90 days', 'price': str(pass90_price),
-                 'priceCurrency': 'USD'},
-            ],
+            'name': 'Mada AI Prep Passes',
+            'itemListElement': [offer(p, p['days']) for p in PR.pass_list()],
         },
     }
     return _block({'@context': 'https://schema.org',

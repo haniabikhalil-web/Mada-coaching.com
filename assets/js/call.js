@@ -21,17 +21,18 @@
   if (location.hostname === 'www.mada-coaching.com') { location.replace('https://mada-coaching.com' + location.pathname + location.search); return; }
   var API = app.getAttribute('data-api');
   var KEY = app.getAttribute('data-key');
-  var PRICE = app.getAttribute('data-price') || '19';
-  // Prep Pass prices come from the build (config.py); the server charges its own amounts (mada-ai interview/prep.ts).
-  var PRICES = { pass30: app.getAttribute('data-pass30') || '100', pass90: app.getAttribute('data-pass90') || '200', coach90: app.getAttribute('data-coach') || '450', unlimited90: app.getAttribute('data-unlimited') || '350' };
-  var COUNTS = { pass30: app.getAttribute('data-interviews30') || '20', pass90: app.getAttribute('data-interviews90') || '40', coach90: app.getAttribute('data-interviews-coach') || '30' };
-  var UNLIMITED_LIVE = app.getAttribute('data-unlimited-live') === '1';
-  var COACH_LIVE = app.getAttribute('data-coach-live') === '1';
+  // Prices and allowances come from window.MadaPricing (pricing-data.js, generated from _src/pricing.py); the server charges its own figures.
+  var MP = window.MadaPricing || { passes: {}, addons: {} };
+  var COACH_LIVE = !!MP.passes.coach90;
   var CAP_MIN = 25, CAP_SECS = CAP_MIN * 60; // matches the Max conversation duration on every ElevenLabs interviewer
   // A buy button on the site links here with ?plan=. It survives sign-in and is used once. ?subscribe=1 is an old link.
-  var wantsPlan = (/[?&]plan=(single|pass30|pass90|unlimited90|coach90)\b/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? 'pass90' : '');
+  var wantsPlan = (/[?&]plan=(pass30|pass90|coach90)\b/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? 'pass90' : '');
   var paidReturn = /[?&]paid=1/.test(location.search);
   var freeNow = false;   // this candidate's next interview is the free short one
+  var wasFree = false;   // the interview that is running, or has just run, was the free one
+  // The upgrade dialog never opens while an interview is being set up or running; it is released on every other screen.
+  function hold(on) { try { if (window.MadaUpgrade) window.MadaUpgrade.hold(on); } catch (e) {} }
+  function ev(name, params) { try { if (window.MadaEvent) window.MadaEvent(name, params || {}); } catch (e) {} }
   var CONSENT_VERSION = '2026-10-v1';
   // A link to one library case (?case=id) survives sign-in and the trip to Stripe.
   var wantsCase = (function () {
@@ -150,12 +151,12 @@
   // Opens a Stripe-hosted page: one interview (interview-checkout) or a Prep Pass (prep-access).
   function pay(plan, btn, msgEl) {
     btn.disabled = true;
-    var path = plan === 'single' ? '/functions/v1/interview-checkout' : '/functions/v1/prep-access';
-    var body = plan === 'single' ? { action: 'checkout' } : { action: 'checkout', plan: plan };
+    var path = '/functions/v1/prep-access';
+    var body = { action: 'checkout', plan: plan };
     post(path, body, token).then(function (r) {
       if (r.status === 401) return expire('Your session expired. Sign in again.');
       return r.json().then(function (j) {
-        if (r.ok && j.url && j.url.indexOf('https://') === 0) { location.href = j.url; return; }
+        if (r.ok && j.url && j.url.indexOf('https://') === 0) { if (window.MadaEvent) window.MadaEvent('checkout_started', { plan: plan, context: 'checkout_page' }); location.href = j.url; return; }
         var code = j && j.error && j.error.code;
         if (code === 'already_has_credit') return gate();
         btn.disabled = false;
@@ -166,6 +167,7 @@
 
   // The purchase page. `chosen` is the plan the person clicked on the site.
   function payScreen(msg, chosen) {
+    hold(false);
     clear();
     var wrapEl = el('div', 'call-pay');
     if (msg) wrapEl.appendChild(el('p', 'rp-notice', msg));
@@ -174,34 +176,30 @@
     note.setAttribute('role', 'status');
     var best = chosen || 'pass90';
 
-    function card(plan, title, sub, amount, per, items, label) {
-      var c = el('div', 'card' + (plan === best ? ' call-pay-best' : ''));
-      if (plan === best) c.appendChild(el('span', 'badge rise', chosen ? 'Your choice' : 'Best for recruiting season'));
-      c.appendChild(el('h3', null, title));
-      c.appendChild(el('p', 'pp-sub', sub));
-      var p = el('p', 'pp-price', '$' + amount); p.appendChild(el('small', null, per)); c.appendChild(p);
+    function hoursOf(min) { var h = min / 60; h = h === Math.floor(h) ? h : Math.round(h * 10) / 10; return h + (h === 1 ? ' hour' : ' hours'); }
+    function card(id) {
+      var p = MP.passes[id];
+      if (!p) return;
+      var c = el('div', 'card' + (id === best ? ' call-pay-best' : ''));
+      if (id === best) c.appendChild(el('span', 'badge rise', chosen ? 'Your choice' : 'Recommended'));
+      c.appendChild(el('h3', null, p.name));
+      c.appendChild(el('p', 'pp-sub', 'One payment. No renewal.'));
+      var pr = el('p', 'pp-price', '$' + p.price); pr.appendChild(el('small', null, ' for ' + p.days + ' days')); c.appendChild(pr);
       var ul = el('ul', 'checks');
-      items.forEach(function (t) { ul.appendChild(el('li', null, t)); });
+      [p.interviews + ' AI mock interviews, case or fit, with a report for each.',
+       hoursOf(p.nourMinutes) + ' of live voice with Nour.',
+       'Full Mada Academy, story coaching and case maths drills.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
+      if (p.coachSessions) ul.appendChild(el('li', null, p.coachSessions + ' one-to-one expert coaching sessions. Request them from My Mada after paying.'));
       c.appendChild(ul);
-      var b = el('button', 'btn ' + (plan === best ? 'btn-primary' : 'btn-outline'), label); b.type = 'button';
-      b.addEventListener('click', function () { pay(plan, b, note); });
+      var b = el('button', 'btn ' + (id === best ? 'btn-primary' : 'btn-outline'), p.cta); b.type = 'button';
+      b.addEventListener('click', function () { if (window.MadaEvent) window.MadaEvent('paid_package_selected', { plan: id, context: 'checkout_page' }); pay(id, b, note); });
       c.appendChild(b);
       grid.appendChild(c);
     }
 
-    card('single', 'Single AI interview', 'Pay once, practise once.', PRICE, ' / interview',
-      ['One spoken case interview, about 25 minutes.', 'A structured report, also emailed to you.', 'Move up to a pass within 7 days and we take it off the price.'], 'Pay $' + PRICE);
-    card('pass30', '30-day Prep Pass', 'One payment. No renewal.', PRICES.pass30, ' for 30 days',
-      [COUNTS.pass30 + ' AI mock interviews, case or fit, with reports.', 'Mada Academy and case maths drills.', 'Story coaching with Nour.'], 'Get 30 days');
-    card('pass90', '90-day Prep Pass', 'One payment. No renewal.', PRICES.pass90, ' for 90 days',
-      [COUNTS.pass90 + ' AI mock interviews, case or fit, with reports.', 'Mada Academy and case maths drills.', 'Story coaching with Nour.'], 'Get 90 days');
-    if (UNLIMITED_LIVE) card('unlimited90', 'Unlimited Prep Pass', 'One payment. No renewal.', PRICES.unlimited90, ' for 90 days',
-      ['Unlimited AI mock interviews, case or fit, with reports.', 'Mada Academy and case maths drills.', 'Story coaching with Nour.'], 'Get unlimited');
-    if (COACH_LIVE) card('coach90', 'Prep Pass + Coach', 'A 90-day pass with a consultant.', PRICES.coach90, ' once',
-      [COUNTS.coach90 + ' AI mock interviews and everything in the 90-day pass.', 'Two 1:1 mock interviews with a Mada coach.', 'After paying, email hello@mada-coaching.com to book them.'], 'Add a coach');
+    ['pass30', 'pass90'].forEach(card);
+    if (COACH_LIVE) card('coach90');
 
-    if (grid.children.length >= 4) grid.className += ' is-many';
-    wrapEl.appendChild(grid);
     var fine = el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details. Nothing renews. Up to 3 interviews a day. ');
     var a1 = el('a', null, 'Terms'); a1.href = app.getAttribute('data-terms') || '../../terms/'; a1.target = '_blank'; a1.rel = 'noopener';
     fine.appendChild(a1);
@@ -343,6 +341,7 @@
   }
 
   function setup(msg) {
+    hold(false);
     clear();
     var chosenI = 'victoria', chosenC = 'random', chosenD = 'standard';
     if (chosenMode === null) chosenMode = wantsCase ? 'library' : 'type';
@@ -488,14 +487,21 @@
   }
 
   function begin(caseType, difficulty, caseId) {
+    hold(true); wasFree = freeNow;
+    if (wasFree) ev('free_interview_started', { context: 'case' });
     loader('Getting your interviewer ready\u2026', who() + ' is preparing your case. This usually takes a few seconds.');
     post('/functions/v1/interview-start', { interviewer: interviewer, case_type: caseType, case_id: caseId || undefined, difficulty: difficulty || 'standard', consent: true, consent_version: CONSENT_VERSION }, token, 30000).then(function (r) {
       if (r.status === 401) return expire('Your session expired. Sign in again.');
       return r.json().then(function (j) {
         if (!r.ok) {
           var code = j && j.error && j.error.code;
-          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'Buy one interview or a Prep Pass to start.');
-          if (code === 'pass_interviews_used' || code === 'pass_minutes_used') return payScreen(j.error.message);
+          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'Get a Prep Pass to start an interview.');
+          if (code === 'pass_interviews_used' || code === 'pass_minutes_used') {
+            hold(false); ev('interview_allowance_exhausted', { kind: 'interviews' });
+            setup(j.error.message);
+            if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'allowance', kind: 'interviews' });
+            return;
+          }
           if (code === 'fair_use_monthly') return setup(j.error.message);
           if (code === 'fair_use') return setup('You have reached the limit of interviews for now. We do not believe that more practice beats better practice: improvement comes from spacing your sessions out and reflecting on each report. Review your reports, then come back and practice again.');
           if (code === 'call_in_progress') return setup('You already have a call in progress. Finish it, or wait a few minutes and try again.');
@@ -701,6 +707,7 @@
 
   // ---------------------------------------------------------------- 5. the report
   function waitForReport(sessionId, reason, secs, capMin) {
+    hold(false);
     clear();
     var card = el('div', 'call-stage call-wait');
     var ring = el('div', 'mada-loader-ring'); ring.setAttribute('aria-hidden', 'true');
@@ -719,7 +726,16 @@
       post('/functions/v1/interview-status', { session_id: sessionId }, token).then(function (r) {
         if (r.status === 401) return expire('Your session expired. Sign in again to see your report; it has also been emailed to you.');
         return r.json().then(function (j) {
-          if (j.status === 'ready') return window.MadaReport.render(j.report, app, undefined, j.difficulty, undefined, j.debrief);
+          if (j.status === 'ready') {
+            window.MadaReport.render(j.report, app, undefined, j.difficulty, undefined, j.debrief);
+            if (wasFree) {
+              // The first (free) report is on screen. Offer more, once, a moment after the person has seen it.
+              ev('free_interview_completed', { context: 'case' }); ev('free_report_viewed', { context: 'case' });
+              setTimeout(function () { if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'free_report', auto: true }); }, 2500);
+              wasFree = false;
+            }
+            return;
+          }
           if (j.status === 'in_review') return say('Your report needs a little more time. We will email it to ' + email + ' as soon as it is ready.');
           if (j.status === 'failed') return say('We could not score this call. It may have been too short, or there was a technical problem. Please email us and we will sort it out.');
           if (j.status === 'expired') return say('This call did not start in time. You can start again.');

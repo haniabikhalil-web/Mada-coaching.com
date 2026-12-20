@@ -30,11 +30,16 @@
   }
   function locked(text) {
     var box = el('div', 'fit-note');
-    add(box, el('p', null, text), link('See Prep Passes', PRICING, 'btn btn-primary btn-sm'));
+    add(box, el('p', null, text), link('See Prep Pass plans', PRICING, 'btn btn-primary btn-sm'));
     return box;
   }
   function oops(r, into) {
-    if (r.code === 'academy_required') { into.appendChild(locked(r.message)); return; }
+    if (r.code === 'academy_required') {
+      into.appendChild(locked(r.message));
+      // A second story (or a locked guide) was asked for: say what a Prep Pass adds, in the shared dialog.
+      if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'second_story' });
+      return;
+    }
     var p = el('p', 'fit-error', r.message || 'Something went wrong. Please try again.'); p.setAttribute('role', 'alert');
     into.appendChild(p);
   }

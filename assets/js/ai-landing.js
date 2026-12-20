@@ -7,6 +7,18 @@
   if (note) note.hidden = false;
 })();
 
+// Analytics: the pricing section came into view (once per page view). Fixed id only.
+(function () {
+  var sec = document.getElementById('pricing');
+  if (!sec || !('IntersectionObserver' in window)) return;
+  var seen = false;
+  new IntersectionObserver(function (es, ob) {
+    es.forEach(function (e) {
+      if (e.isIntersecting && !seen) { seen = true; ob.disconnect(); try { if (window.MadaEvent) window.MadaEvent('pricing_section_viewed', { source: document.body.getAttribute('data-track-page') || '' }); } catch (x) {} }
+    });
+  }, { threshold: 0.35 }).observe(sec);
+})();
+
 // A candidate who is already signed in gets a way back to their own preparation at the top of the Mada AI page.
 (function () {
   var box = document.getElementById('mai-return'), S = window.MadaSession;
@@ -37,4 +49,16 @@
       line.hidden = false;
     });
   }).catch(function () {}); // the page works the same without it
+})();
+
+// Analytics: the pricing section came into view (once per page view). Fixed id only.
+(function () {
+  var sec = document.getElementById('pricing');
+  if (!sec || !('IntersectionObserver' in window)) return;
+  var seen = false;
+  new IntersectionObserver(function (es, ob) {
+    es.forEach(function (e) {
+      if (e.isIntersecting && !seen) { seen = true; ob.disconnect(); try { if (window.MadaEvent) window.MadaEvent('pricing_section_viewed', { source: document.body.getAttribute('data-track-page') || '' }); } catch (x) {} }
+    });
+  }, { threshold: 0.35 }).observe(sec);
 })();

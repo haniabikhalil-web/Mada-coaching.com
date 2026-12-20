@@ -7,7 +7,6 @@
   if (!app || !window.MadaFit) return;
   var F = window.MadaFit, el = F.el, add = F.add, btn = F.btn, link = F.link;
   var STORIES = app.getAttribute('data-stories') || '../stories/';
-  var PRICE = app.getAttribute('data-price') || '19';
   var PASS_FROM = app.getAttribute('data-pass-from') || '100';
   var START = app.getAttribute('data-start') || '../case-practice/start/';
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
@@ -217,7 +216,7 @@
     if (choice.use_cv) body.use_cv = true;
     C.call('interview-start', body).then(function (r) {
       if (r.ok) return connect(r.data);
-      if (r.code === 'payment_required') return payScreen(r.message);
+      if (r.code === 'payment_required' || r.code === 'pass_interviews_used' || r.code === 'pass_minutes_used') return payScreen(r.message);
       if (r.code === 'coming_soon') return C.say('Fit interviews are not open yet. Your stories are ready whenever they are.');
       if (r.code === 'voice_unavailable') return setup('We could not start the call. Nothing was used. Please try again shortly.');
       setup(r.message || 'We could not start the interview. Please try again shortly.');
@@ -229,23 +228,13 @@
     var root = el('div', 'fit');
     root.appendChild(top({ label: 'Back', go: function () { setup(); } }));
     var box = el('div', 'card');
-    add(box, el('h3', null, 'One more step'), el('p', null, message && /free first/i.test(message) ? message : 'A fit interview uses one interview credit, or is included in the Prep Pass.'));
-    var msg = el('p', 'fit-error'); msg.setAttribute('role', 'status');
-    function pay(fn, b) {
-      b.disabled = true;
-      C.call(fn, { action: 'checkout' }).then(function (r) {
-        if (r.ok && r.data.url && r.data.url.indexOf('https://') === 0) {
-          try { sessionStorage.setItem('mada_after_pay', 'fit'); } catch (e) {}
-          location.href = r.data.url; return;
-        }
-        if (r.code === 'already_has_credit' || r.code === 'already_subscribed') return setup('You are ready: press Start again.');
-        b.disabled = false; msg.textContent = 'We could not open the payment page. You have not been charged. Please try again shortly.';
-      });
-    }
+    var out = /used|no .*left|run out/i.test(message || '') && !/free first/i.test(message || '');
+    add(box, el('h3', null, out ? 'You have used your mock interviews' : 'One more step'),
+      el('p', null, message && (/free first/i.test(message) || out) ? message : 'A fit interview is one of your AI mock interviews. It is included in every Prep Pass.'));
     var row = el('div', 'fit-actions');
-    row.appendChild(btn('Buy one interview, $' + PRICE, 'btn btn-ghost', function (b) { pay('interview-checkout', b); }));
-    row.appendChild(link('Prep Pass, from $' + PASS_FROM, START + '?plan=pass90', 'btn btn-primary'));
-    add(box, row, el('p', 'small muted', 'Secure payment on Stripe’s page. We never see your card details.'), msg);
+    row.appendChild(link('See Prep Pass plans', START + '?plan=pass90', 'btn btn-primary'));
+    add(box, row, el('p', 'small muted', 'Secure payment on Stripe\u2019s page. We never see your card details. Nothing renews.'));
+    if (out && window.MadaUpgrade) { try { window.MadaEvent && window.MadaEvent('interview_allowance_exhausted', { kind: 'interviews' }); } catch (e) {} window.MadaUpgrade.open({ context: 'allowance', kind: 'interviews' }); }
     root.appendChild(box);
     C.app.appendChild(root);
   }

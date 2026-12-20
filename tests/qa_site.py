@@ -104,6 +104,23 @@ for p in sorted(pages):
     for old in ('Practice Pass', '$100/mo', '$150 a month', '$20/month', '$400/month', 'All Access'):
         if u in PUBLIC and u not in ('/privacy/', '/terms/', '/refunds/') and old in s: bad('price', f'{u} still says "{old}"')
 
+print('== pricing structure')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '_src'))
+import pricing as PR
+for p in sorted(pages):
+    s, u = open(p).read(), url_of(p)
+    if u == '/pricing/' or u == '/ai/':
+        for needle in ('Choose your preparation plan', 'One payment. Full access to Mada Academy and Mada AI. No automatic renewal.', 'Not ready to commit? Start free.',
+                       'Included with every Prep Pass', 'Get 30-Day Access', 'Get 90-Day Access', 'Get Expert Support'):
+            if needle not in s: bad('pricing', f'{u} is missing "{needle}"')
+        for pl in PR.PASSES.values():
+            if f'${pl["price"]}</p>' not in s: bad('pricing', f'{u} does not show ${pl["price"]} for {pl["name"]}')
+        if s.count('class="card plan') != 3 and s.count('card plan ') != 3: bad('pricing', f'{u} should draw exactly three paid cards')
+        if 'Unlimited' in s or 'Prep Pass Plus' in s: bad('pricing', f'{u} still names a retired plan')
+    if u == '/ai/':
+        order = [s.find(x) for x in ('id="tools"', 'id="compare"', 'id="pricing"', 'id="trust"', 'id="faq"')]
+        if -1 in order or order != sorted(order): bad('structure', f'/ai/ sections out of order: {order}')
+        if s.count('id="pricing"') != 1: bad('structure', '/ai/ must have a single pricing section')
 print()
 print('PROBLEMS:', dict(problems) or 'none')
 sys.exit(1 if problems else 0)

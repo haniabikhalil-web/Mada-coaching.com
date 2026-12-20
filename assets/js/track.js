@@ -23,6 +23,15 @@
     send(page + '_' + t.getAttribute('data-lp'), p);
   });
 
+  // Product events with fixed names (upgrade_modal_displayed, checkout_started, ...), not prefixed by page, so one report covers every page.
+  // Only these small ids are ever sent: never free text, a transcript, a story, an email address or anything about a payment.
+  var ALLOWED = { context: 1, plan: 1, addon: 1, kind: 1, how: 1, source: 1, stage: 1 };
+  window.MadaEvent = function (name, params) {
+    var p = {};
+    for (var k in (params || {})) if (ALLOWED[k] && typeof params[k] === 'string' && params[k].length <= 40) p[k] = params[k];
+    send(name, p);
+  };
+
   // Let a page send its own event without repeating the guard: window.MadaTrack('cycle_stage', {...}).
   window.MadaTrack = function (name, params) { send(page + '_' + name, params); };
 })();
