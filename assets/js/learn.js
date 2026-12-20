@@ -255,8 +255,8 @@
       title = (started ? 'Continue: ' : 'Start with: ') + nextLesson.title;
       sub = (nm ? nm.title : 'Mada Academy') + ' · lesson ' + lessonNo + ' of ' + (nm ? nm.lessons.length : 1) + ' · about ' + nextLesson.minutes + ' minutes';
       if (nextLesson.locked) {
-        title = 'You have finished the free lessons'; sub = 'Lessons 3 to 6, the videos and the Foundations Assessment come with Mada Academy.';
-        cta = ctaBtn('See Mada Academy', seeAcademy);
+        title = 'You have finished the free lessons'; sub = 'Lessons 3 to 6, the videos and the Foundations Assessment come with a Mada AI Prep Pass.';
+        cta = ctaBtn('See Prep Pass plans', seeAcademy);
       } else cta = ctaBtn(go, function () { openModule(nextLesson.key); });
     } else if (introDone && mini.unlocked && !mini.finished) {
       title = 'Introduction complete. Take the Foundations Assessment';
@@ -466,12 +466,12 @@
     var cards = [];
     var vids = videosFor(key);
     var v = vids.filter(function (x) { return !videoDone(x); })[0] || vids[0];
-    if (v) cards.push(stepCard('play', 'See it in action', v.title + (v.locked ? ' (included with Mada Academy)' : ''), v.locked ? 'See Mada Academy' : 'Watch the video', function (b) { openWatch(v, b); }));
+    if (v) cards.push(stepCard('play', 'See it in action', v.title + (v.locked ? ' (included in the Prep Pass)' : ''), v.locked ? 'See Prep Pass plans' : 'Watch the video', function (b) { openWatch(v, b); }));
     var inf = infoFor(key) || {};
     var struggling = inf.attempted && !inf.completed;
     cards.push(stepCard('chat', 'Put your knowledge to the test', struggling ? 'Stuck on an exercise? Work through the idea with Nour, one step at a time.' : 'Apply this lesson to a business problem and get coached on your thinking.', 'Practise with Nour', openChat));
     var next = place && place.next ? infoFor(place.next) : null;
-    if (next) cards.push(stepCard('arrow', 'Keep learning', next.title + (next.locked ? ' (included with Mada Academy)' : ''), next.locked ? 'See Mada Academy' : 'Next lesson', function () { if (next.locked) seeAcademy(); else openModule(next.key); }));
+    if (next) cards.push(stepCard('arrow', 'Keep learning', next.title + (next.locked ? ' (included in the Prep Pass)' : ''), next.locked ? 'See Prep Pass plans' : 'Next lesson', function () { if (next.locked) seeAcademy(); else openModule(next.key); }));
     else {
       cards.push(stepCard('interview', 'Apply it in an interview', 'You have reached the end of the module. Speak a full case aloud and get a report.', 'Practise a case interview', null, START));
       cards.push(stepCard('coach', 'Learn with an expert', 'Check your approach with an experienced consulting coach.', 'Work with a Mada coach', null, EXPERT));
@@ -588,7 +588,7 @@
   // End of a video: only things that are directly about it.
   function videoNext(v, close) {
     var cards = [], l = lessonForVideo(v), n = neighbourVideo(v, 1);
-    if (l) cards.push(stepCard('book', 'Read the lesson', l.title, l.locked ? 'See Mada Academy' : 'Open the lesson', function () { close(); if (l.locked) seeAcademy(); else openModule(l.key); }));
+    if (l) cards.push(stepCard('book', 'Read the lesson', l.title, l.locked ? 'See Prep Pass plans' : 'Open the lesson', function () { close(); if (l.locked) seeAcademy(); else openModule(l.key); }));
     if (dash.map && dash.map.videos[v.id]) cards.push(stepCard('chat', 'Practise with Nour', 'Apply this concept to a business problem.', 'Start practising', function () { close(); openNour(v); }));
     if (l && !l.locked && dash.map && dash.map.lessons[l.key] && dash.map.lessons[l.key].exercises.length) cards.push(stepCard('target', 'Try the exercise', 'Answer it in writing and get specific feedback.', 'Go to the exercise', function () { close(); openModule(l.key, 'exercise'); }));
     if (n) cards.push(stepCard('play', 'Next video', n.title, 'Watch next', function () { close(); openWatch(n); }));
@@ -659,7 +659,7 @@
     add(body, k, el('h4', 'wl-t', v.title), el('p', 'wl-d', v.description));
     var foot = el('div', 'wl-foot');
     if (live) {
-      var label = v.locked ? 'Unlock with Mada Academy' : a && a.completed ? 'Watch again' : a && a.position_secs ? 'Resume video' : 'Watch video';
+      var label = v.locked ? 'Unlock with a Prep Pass' : a && a.completed ? 'Watch again' : a && a.position_secs ? 'Resume video' : 'Watch video';
       var play = btn(label, 'btn btn-sm ' + (v.locked || (a && a.completed) ? 'btn-ghost' : 'btn-primary') + ' wl-play', function () { openWatch(v, play); });
       play.setAttribute('aria-label', label + ': video ' + v.number + ', ' + v.title);
       if (v.locked) play.insertBefore(icon('lock'), play.firstChild);
@@ -708,7 +708,7 @@
     body.appendChild(list);
     var foot = el('div', 'wl-foot');
     if (live) {
-      var label = v.locked ? 'Unlock with Mada Academy' : done ? 'Watch the case again' : seen || videoStarted(v) ? 'Continue with Part ' + next.n : 'Start the case';
+      var label = v.locked ? 'Unlock with a Prep Pass' : done ? 'Watch the case again' : seen || videoStarted(v) ? 'Continue with Part ' + next.n : 'Start the case';
       var play = btn(label, 'btn btn-sm ' + (v.locked || done ? 'btn-ghost' : 'btn-primary') + ' wl-play', function () { openWatch(v, play); });
       play.setAttribute('aria-label', label + ': video ' + v.number + ', ' + v.title);
       if (v.locked) play.insertBefore(icon('lock'), play.firstChild);
@@ -901,7 +901,7 @@
         // Closed, or the learner moved to another part while this one was being prepared.
         if (!o.el.parentNode || asked !== key()) return;
         if (r.status === 401) { o.shut(); return expired(); }
-        if (r.status === 403) { msg.textContent = 'This video is included with Mada Academy.'; return; }
+        if (r.status === 403) { msg.textContent = 'This video is included in every Mada AI Prep Pass.'; return; }
         if (!r.ok || !r.json || !r.json.url) return problem(errText(r, 'This video could not be loaded.'));
         clear(stage);
         var a = actFor('video', asked), from = saved || (a && !a.completed && a.position_secs) || 0, lastSave = 0;
@@ -1094,7 +1094,7 @@
     if (m.unlocked) {
       left.appendChild(add(el('div', 'ln-final-cta'), ctaBtn(m.finished ? 'View results' : (m.started ? 'Continue the case' : 'Start challenge'), function () { miniOpen(); })));
     } else {
-      var lock = el('p', 'ln-final-lock'); add(lock, icon('lock'), document.createTextNode(dash.entitlement.full ? 'Complete all six lessons to unlock it.' : 'Needs Mada Academy and all six lessons complete.'));
+      var lock = el('p', 'ln-final-lock'); add(lock, icon('lock'), document.createTextNode(dash.entitlement.full ? 'Complete all six lessons to unlock it.' : 'Needs a Prep Pass and all six lessons complete.'));
       left.appendChild(lock);
     }
     sec.appendChild(left);
@@ -1484,7 +1484,7 @@
         if (!r.ok) {
           var code = r.json && r.json.error && r.json.error.code;
           if (code === 'trial_used') return trialUsed(key);
-          if (code === 'locked') { coachScreen(key, 'This lesson is part of Mada Academy', 'Lessons 1 and 2 are free. The rest are included with Mada Academy.'); if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'academy_lesson' }); return; }
+          if (code === 'locked') { coachScreen(key, 'This lesson comes with a Prep Pass', 'Lessons 1 and 2 are free. The rest are included in every Mada AI Prep Pass.'); if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'academy_lesson' }); return; }
           if (code === 'monthly_cap') return monthlyCapScreen(key, errText(r));
           if (code === 'pass_minutes_used') return passMinutesUsed(key);
           if (code === 'fair_use' || code === 'call_in_progress') return coachScreen(key, code === 'fair_use' ? 'That is enough talking for today' : 'A call is already in progress', errText(r), code === 'call_in_progress' ? { label: 'Try again', go: function () { coachBegin(key); } } : null);

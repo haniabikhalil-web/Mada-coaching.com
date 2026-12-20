@@ -885,9 +885,9 @@ def academy():
 
     # ---- 1. Hero
     hero = f'''<header class="subhero"><div class="wrap">
-  <p class="eyebrow">Mada Academy &middot; Learn</p>
+  <p class="eyebrow">Mada Academy &middot; Part of Mada AI</p>
   <h1 class="h1-lines"><span>Master consulting.</span> <span>One lesson at a time.</span></h1>
-  <p class="lede">Written lessons, animated videos, marked exercises and a tutor you can talk to.</p>
+  <p class="lede">Written lessons, animated videos, marked exercises and a tutor you can talk to. The Academy is the Learn stage of Mada AI, so it comes with every Mada AI Prep Pass.</p>
   <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="start">Start learning free {arrow}</a><a class="btn btn-ghost" href="#curriculum">Explore the curriculum {arrow}</a></div>
 </div></header>'''
 
@@ -899,7 +899,7 @@ def academy():
     stats_html = ''.join(f'<div class="ac-stat reveal"><b>{n}</b><span>{l}</span><p>{d}</p></div>' for n, l, d in stats)
     strip = f'''<section class="tight"><div class="wrap">
   <div class="ac-stats">{stats_html}</div>
-  <p class="muted small ac-note">Everything listed here is published and open to subscribers today.</p>
+  <p class="muted small ac-note">Everything listed here is published and open to Prep Pass holders today.</p>
 </div></section>'''
 
     # ---- 3. Three ways to learn
@@ -995,15 +995,16 @@ def academy():
             f'All {A.VIDEOS} animated videos, including the five case walkthroughs',
             f'All {A.EXERCISES} exercises, marked, with feedback on written answers',
             'Nour, the AI tutor: by voice or in writing',
-            'The Mini Case Challenge and your progress across the curriculum']
+            'The Mini Case Challenge and your progress across the curriculum',
+            f'Also in the pass: AI mock interviews with a scored report, live voice with Nour and case maths drills']
     pricing = f'''<section class="bg-navy" id="pricing"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">Access</p><h2 class="h2-lines"><span>One pass.</span><span>The whole Academy.</span></h2></div>
+  <div class="section-head reveal"><p class="eyebrow">Access</p><h2 class="h2-lines"><span>Part of Mada AI.</span><span>One Prep Pass.</span></h2></div>
   <div class="ac-price reveal">
-    <div class="ac-price-main"><b>${price}</b><span>for 30 days</span><p>Or ${C.PREP90_PRICE_USD} for 90 days. One payment, nothing renews.</p>
-      <a class="btn btn-light" href="{u('pricing')}" data-lp="subscribe_page">See Prep Pass plans {arrow}</a></div>
+    <div class="ac-price-main"><b>${price}</b><span>Mada AI Prep Pass, 30 days</span><p>Or ${C.PREP90_PRICE_USD} for 90 days. One payment, nothing renews. The Academy is not sold on its own: the Prep Pass opens all of it, together with the rest of Mada AI.</p>
+      <a class="btn btn-light" href="{u('pricing')}" data-lp="subscribe_page">See Mada AI Prep Pass plans {arrow}</a></div>
     <ul class="ac-price-list">{''.join(f'<li>{i}</li>' for i in incl)}</ul>
   </div>
-  <p class="ac-price-note reveal">The first two lessons are free with an account, so you can see how the Academy teaches before paying for it. The Prep Pass also includes case interviews with reports and case maths drills.</p>
+  <p class="ac-price-note reveal">The first two lessons are free with an account, so you can see how the Academy teaches before paying. Payment is always for a Mada AI Prep Pass, which also includes AI mock interviews with reports, live voice time with Nour and case maths drills.</p>
 </div></section>'''
 
     # ---- 8. Where it sits next to the other two pillars
@@ -1020,8 +1021,8 @@ def academy():
              'They answer different questions. Practice tells you how you performed; the Academy is where you learn the thing you got wrong. Most people move between the two.'),
             ('How long does it take?',
              f'About {round(A.LESSON_MINUTES / 60)} hours of written lessons and {round(A.VIDEO_MINUTES / 60, 1)} hours of video, plus the exercises. Nobody does it in one run: the curriculum is built to be used a module at a time.'),
-            ('Is it included with the Prep Pass?',
-             f'Yes. Every Prep Pass includes the whole Academy, along with AI case interviews and case maths drills. Passes start at ${price} for 30 days.'),
+            ('Do I buy the Academy separately?',
+             f'No. Mada Academy is part of Mada AI, so there is nothing separate to buy. Every Mada AI Prep Pass includes the whole Academy, along with AI mock interviews, live voice with Nour and case maths drills. Passes start at ${price} for 30 days, one payment, no renewal.'),
             ('What can I see before paying?',
              'The first two lessons of Introduction to Case Solving, with an account. You can also see the whole curriculum, which is on this page.')]
     faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faqs)
@@ -1036,8 +1037,8 @@ def academy():
 </div></section>'''
 
     page('academy', 'Mada Academy: learn consulting case solving',
-         f'A structured case-solving curriculum: {A.MODULES} modules, {A.LESSONS} lessons, {A.VIDEOS} animated '
-         f'walkthroughs, {A.EXERCISES} marked exercises and an AI tutor. In the Prep Pass from ${price}.',
+         f'A case-solving curriculum: {A.MODULES} modules, {A.LESSONS} lessons, {A.VIDEOS} videos, {A.EXERCISES} marked exercises and an AI tutor. '
+         f'Part of Mada AI, included in every Prep Pass from ${price}.',
          hero + strip + ways_sec + (stories_band(u, arrow) if stories_listed() else '') + curriculum + doing + journey + pricing + cross + tail, ctx,
          ld=SEO.academy(A.MODULES, A.LESSONS, A.VIDEOS, A.EXERCISES, price))
 
@@ -1065,7 +1066,7 @@ def ai_learn():
   <div class="wrap">
     <div class="journey three">
       <div class="step"><div class="step-top">{icon('book')}<span class="num">01</span></div><h3>Read &amp; Learn</h3><p>Structured written lessons with interactive exercises and specific AI feedback. The first two lessons are free.</p></div>
-      <div class="step"><div class="step-top">{icon('play')}<span class="num">02</span></div><h3>Watch &amp; Learn</h3><p>Short animated videos that show each concept in action. Included with Mada Academy.</p></div>
+      <div class="step"><div class="step-top">{icon('play')}<span class="num">02</span></div><h3>Watch &amp; Learn</h3><p>Short animated videos that show each concept in action. Included in every Mada AI Prep Pass.</p></div>
       <div class="step"><div class="step-top">{icon('chat')}<span class="num">03</span></div><h3>Talk with Nour</h3><p>A conversational AI coach who explains, answers questions, works through cases with you and challenges your reasoning.</p></div>
     </div>
     <h2 class="lp-sub" style="margin-top:44px">What you will cover</h2>
@@ -1618,7 +1619,7 @@ def legal_pages():
         ('Cancellation and refunds', '<ul><li><strong>More than 24 hours before the session:</strong> cancel for a full refund, or keep the credit for a later date.</li><li><strong>Less than 24 hours before the session:</strong> the session is charged in full, because the slot can no longer be offered to anyone else.</li><li><strong>No-show:</strong> if you do not attend and do not tell us, the session is charged in full. If something went wrong, write to us; we will listen.</li><li><strong>If we cancel:</strong> you choose a full refund or a rescheduled session at no cost. If we ever cancel at short notice, we will also offer your next session at no charge.</li></ul>'),
         ('Packages and the Full Journey', '<p>Multi-session packages, including the 4-mock package and the Full Journey, can be refunded pro rata at any time: we refund the sessions you have not yet taken, charging the sessions you have taken at the standard single-session rate. Package sessions should be used within 6 months of purchase.</p>'),
         ('Mentorship Membership', '<p>You can cancel your membership at any time before your next billing date, and you will not be charged again. Months already started are not refunded.</p>'),
-        ('Case Math Mastery Subscription', '<p>You can cancel your subscription at any time before your next billing date, and you will not be charged again. Cancel from the billing page linked on the Math Drills page. Months already started are not refunded.</p>'),
+        ('Earlier subscriptions', '<p>Case Math Mastery and the Practice Pass were monthly subscriptions and are no longer sold: Case Math drills and the Academy are now part of the Mada AI Prep Pass. If you still hold one of those subscriptions, you can cancel it at any time before your next billing date and you will not be charged again. Cancel from the billing page linked in My Mada. Months already started are not refunded.</p>'),
         ('Mada AI Prep Pass', '<p>You can have a full refund within <strong>7 days</strong> of buying a Prep Pass if you have used no more than one AI interview on it. After that a pass is not refundable. A refunded pass ends straight away. For Prep Pass + Coach, the same rule applies as long as no coach session has been taken. An add-on can be refunded in full within 7 days of buying it if none of it has been used; an expert coaching session can be refunded until it has been scheduled.</p>'),
         ('CV Review', '<p>Once your recorded review has been delivered, CV Review is not refundable, but if it did not deliver what we said it would, see below.</p>'),
         ('The free intro call', '<p>The introductory call is free and carries no obligation. Cancel or reschedule it whenever you need to.</p>'),
