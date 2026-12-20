@@ -2530,25 +2530,32 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 @media (max-width:520px){.fit-table{font-size:13px}.fit-table th,.fit-table td{padding:7px 4px}}
 
 /* ---- Mada AI and Pricing: Prep Pass plans, coach band, hero preview */
-.plans{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:56px 14px;padding-top:14px}
-.plans[style*="--n:5"] .plan{padding:26px 16px 20px}
-.plans[style*="--n:5"] .plan-count b{font-size:38px}
-.plans[style*="--n:5"] .plan .checks{font-size:14px}
-.plan-count-all{flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
-.plan-count-all span{text-align:left}
-.plan-count-all b{font-size:30px!important;min-width:0}
-.plan-best .badge{font-size:10px;letter-spacing:.04em}
-.plan{display:grid;grid-template-rows:subgrid;grid-row:span 5;row-gap:0;align-content:start;position:relative;padding:28px 22px 22px}
-.plan h3{margin:0 0 14px;font-size:19px}
-.plan .plan-price{font-family:var(--display);font-size:46px;font-weight:700;line-height:1;color:var(--navy);margin:0 0 6px}
+/* Three paid cards: equal width and height, rows aligned, CTA on the bottom edge. No gradients. */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-top:16px;align-items:stretch}
+.plan{display:flex;flex-direction:column;position:relative;padding:28px 24px 24px;height:100%}
+.plan h3{margin:0 0 6px;font-size:21px}
+.plan .plan-blurb{margin:0 0 18px;color:var(--stone);font-size:15px;line-height:1.45;min-height:44px}
+.plan .plan-cost{margin:0 0 18px}
+.plan .plan-price{font-family:var(--display);font-size:48px;font-weight:700;line-height:1;color:var(--navy);margin:0 0 6px}
 .plan .plan-note{color:var(--stone);font-size:14px;margin:0}
-.plan-count{display:flex;align-items:center;gap:12px;margin:18px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.plan-count b{font-family:var(--display);font-size:44px;line-height:1;color:var(--cobalt);min-width:1.25em;font-variant-numeric:tabular-nums}
-.plan-count span{font-size:15px;font-weight:600;line-height:1.35;color:var(--navy)}
-.plan .checks{margin:0 0 22px;font-size:14.5px;align-content:start}
-.plan .btn{justify-content:center;width:100%}
-.plan-best{border:2px solid var(--cobalt);box-shadow:0 14px 40px rgba(43,75,238,.15)}
-.plan-best .badge{position:absolute;top:-13px;left:20px;right:auto;white-space:nowrap}
+.plan-rows{list-style:none;margin:0 0 24px;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px;flex:1}
+.plan-rows li{display:flex;flex-direction:column;gap:1px;line-height:1.35}
+.plan-rows b{font-size:15.5px;color:var(--navy);font-weight:600}
+.plan-rows span{font-size:13.5px;color:var(--stone)}
+.plan-gap{visibility:hidden}
+.plan .btn{justify-content:center;width:100%;margin-top:auto}
+.plan-best{border:2px solid var(--cobalt);box-shadow:0 10px 30px rgba(43,75,238,.12)}
+.plan-best .badge{position:absolute;top:-13px;left:20px;right:auto;white-space:nowrap;font-size:10.5px;letter-spacing:.04em}
+.btn-dark{background:var(--navy);color:#fff}
+.btn-dark:hover{background:var(--navy-2);color:#fff}
+/* The free start: a quiet banner above the cards, lighter than a paid card */
+.free-start{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1040px;margin:0 auto 22px;padding:16px 22px;border:1px dashed var(--line);border-radius:var(--radius);background:#fff}
+.free-start-h{margin:0 0 2px;font-weight:700;color:var(--navy);font-size:17px}
+.free-start-t{margin:0;color:var(--stone);font-size:14.5px;line-height:1.45}
+.free-start .btn{flex:none}
+.plan-shared{max-width:1040px;margin:34px auto 0;padding-top:26px;border-top:1px solid var(--line)}
+.plan-shared h3{margin:0 0 14px;font-size:19px;text-align:center}
+.plan-shared-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px;margin:0 auto;max-width:880px}
 .cmp-yes{color:var(--cobalt);font-weight:700;font-size:17px}
 .cmp-no{color:var(--stone)}
 .mai-compare{text-align:center;margin:18px 0 0}
@@ -2572,10 +2579,8 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
   .pv-hero{grid-template-columns:minmax(0,1fr);gap:32px}
   .pv-two{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:1199px){.plans,.plans[style]{grid-template-columns:repeat(3,minmax(0,1fr))}.plans[style*="--n:5"] .plan{padding:28px 22px 22px}}
-@media (max-width:900px){.plans,.plans[style]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px;margin-left:auto;margin-right:auto}}
-@media (max-width:640px){.plans,.plans[style]{grid-template-columns:minmax(0,1fr);gap:28px}
-}
+@media (max-width:980px){.plans{grid-template-columns:minmax(0,1fr);max-width:520px;margin-left:auto;margin-right:auto;gap:30px}.plan .plan-blurb{min-height:0}.plan-gap{display:none}.plan-shared-list{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.free-start{flex-direction:column;align-items:flex-start;gap:14px;padding:16px 18px}.free-start .btn{width:100%;justify-content:center}.plan{padding:26px 20px 22px}}
 /* checkout with three or four plans */
 .call-pay-grid.call-pay-plans{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
 .call-pay-plans .card{padding:32px 26px!important}
@@ -2709,3 +2714,63 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
   .mai-coaches img{width:60px;height:60px;margin-bottom:8px}
   .mai-coaches b{font-size:13px}.mai-coaches span{font-size:11.5px}
 }
+
+
+/* ---- Upgrade dialog (assets/js/upgrade-modal.js): one component for every upgrade moment */
+body.um-open{overflow:hidden}
+.um-back{position:fixed;inset:0;z-index:1000;background:rgba(15,31,75,.55);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.um{position:relative;background:#fff;border-radius:var(--radius);box-shadow:0 24px 70px rgba(15,31,75,.35);width:100%;max-width:560px;padding:30px 28px 22px;outline:none;max-height:calc(100vh - 40px);overflow-y:auto}
+.um h2{margin:0 36px 10px 0;font-size:24px;line-height:1.2}
+.um-text{margin:0 0 20px;color:var(--stone);font-size:15.5px;line-height:1.5}
+.um-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;background:transparent;font-size:28px;line-height:1;color:var(--stone);cursor:pointer;border-radius:50%}
+.um-x:hover{background:var(--mist);color:var(--navy)}
+.um-list{display:flex;flex-direction:column;gap:10px}
+.um-plan{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px}
+.um-plan.is-rec{border:2px solid var(--cobalt);padding:13px 15px}
+.um-plan-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.um-plan-info b{font-size:16px;color:var(--navy)}
+.um-plan-info em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--cobalt)}
+.um-plan-info span{font-size:13px;color:var(--stone);line-height:1.4}
+.um-price{text-align:right;white-space:nowrap}
+.um-price b{display:block;font-family:var(--display);font-size:24px;color:var(--navy);line-height:1.1}
+.um-price small{display:block;font-size:12px;color:var(--stone)}
+.um-plan .btn{white-space:nowrap}
+.um-link{display:inline-block;margin:6px 0 0;background:none;border:0;padding:0;color:var(--cobalt);font:inherit;font-size:14.5px;text-decoration:underline;cursor:pointer}
+.um-aside{margin:6px 0 0;font-size:14.5px;color:var(--stone)}
+.um-wait{margin:0;color:var(--stone)}
+.um-note{min-height:0;margin:12px 0 0;font-size:14px;color:#991B1B}
+.um-note:empty{display:none}
+.um-foot{display:flex;justify-content:flex-end;margin-top:14px}
+.um-later{background:none;border:0;color:var(--stone);font:inherit;font-size:15px;padding:10px 6px;cursor:pointer;text-decoration:underline}
+@media (max-width:560px){
+  .um-back{align-items:flex-end;padding:0}
+  .um{border-radius:var(--radius) var(--radius) 0 0;max-width:none;padding:26px 18px 18px;max-height:92vh}
+  .um-plan{grid-template-columns:minmax(0,1fr) auto}
+  .um-plan .btn{grid-column:1/-1;width:100%;justify-content:center}
+}
+
+/* ---- My Mada plan panel: usage at a glance, understated */
+.mm-plan{margin:0 0 28px;padding:24px 26px}
+.mm-plan-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}
+.mm-plan-tag{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt)}
+.mm-plan h2{margin:0;font-size:24px}
+.mm-plan-days{margin:0;text-align:right;color:var(--navy);font-size:15px}
+.mm-plan-days b{font-family:var(--display);font-size:32px;line-height:1;margin-right:5px}
+.mm-plan-days small{display:block;color:var(--stone);font-size:13px;margin-top:3px}
+.mm-meters{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 28px}
+.mm-meter-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px;color:var(--stone)}
+.mm-meter-top b{color:var(--navy);font-size:15px;font-weight:600;text-align:right}
+.mm-bar{height:5px;border-radius:99px;background:var(--mist);margin-top:7px;overflow:hidden}
+.mm-bar i{display:block;height:100%;background:var(--cobalt);border-radius:99px}
+.mm-plan-out{margin:0 0 16px;font-size:14.5px;color:var(--stone)}
+.mm-plan-acts{display:flex;flex-wrap:wrap;gap:10px}
+.mm-coachblock{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.mm-session{display:flex;gap:14px;align-items:center;justify-content:space-between;width:100%;font-size:14.5px}
+.mm-addons{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.mm-addons summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:15px}
+.mm-addon-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.mm-addon{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px}
+.mm-addon-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mm-addon-info span{font-size:13px;color:var(--stone);line-height:1.4}
+.mm-note{margin:10px 0 0;font-size:14px;color:#991B1B}.mm-note:empty{display:none}
+@media (max-width:600px){.mm-plan{padding:20px 18px}.mm-plan-head{flex-direction:column;gap:10px}.mm-plan-days{text-align:left}.mm-addon{flex-direction:column;align-items:stretch}.mm-addon .btn{width:100%;justify-content:center}}

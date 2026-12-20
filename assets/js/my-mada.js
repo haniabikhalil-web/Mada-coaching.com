@@ -16,6 +16,16 @@
   var token = null, email = '';
   // Stripe sends a pass buyer back with ?pass=1; the pass appears a few seconds later, when the payment webhook has run.
   var paidPass = /[?&]pass=1\b/.test(location.search), passTries = 0;
+  var paidAddon = (/[?&]addon=(interviews5|interviews10|hour|coach_session)\b/.exec(location.search) || [])[1] || '';
+  // Stripe sends the buyer back here only after paying, so this is the purchase-completed moment. Sent once per return, with ids only.
+  (function () {
+    var key = paidPass ? 'pass' : paidAddon ? 'addon:' + paidAddon : '';
+    if (!key) return;
+    try { var stamp = key + ':' + Math.floor(Date.now() / 600000); if (sessionStorage.getItem('mada_purchase_sent') === stamp) return; sessionStorage.setItem('mada_purchase_sent', stamp); } catch (e) {}
+    function sendLater(n, p) { var t = 0; (function w() { if (window.MadaEvent) window.MadaEvent(n, p); else if (t++ < 20) setTimeout(w, 250); })(); }
+    if (paidPass) sendLater('purchase_completed', { context: 'pass' });
+    else { sendLater('addon_purchased', { addon: paidAddon }); if (paidAddon === 'coach_session') sendLater('coaching_package_purchased', { addon: paidAddon }); }
+  })();
 
   // The product catalog (names, text, icons, status, links, CTA labels, prices) is written once, in the build, from the site config.
   // Every tile on this page, owned or in Explore more, reads from it; nothing about a product is typed again below.
@@ -187,6 +197,137 @@
     };
   }
   function renewal(d) { return d && d.renewsOn ? (d.cancelsAtPeriodEnd ? 'Ends on ' : 'Renews on ') + fmtDate(d.renewsOn) + '.' : ''; }
+  // ---------------------------------------------------------------- Prep Pass plan panel
+  var MP = window.MadaPricing || { passes: {}, addons: {}, coachSessionValidDays: 180, coachCancelNoticeHours: 24 };
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function minsText(m) { m = Math.max(0, Math.floor(m || 0)); var h = Math.floor(m / 60), r = m % 60; return h ? (r ? h + ' h ' + r + ' min' : h + (h === 1 ? ' hour' : ' hours')) : r + ' min'; }
+  function ev(name, params) { try { if (window.MadaEvent) window.MadaEvent(name, params || {}); } catch (e) {} }
+  function meter(label, value, used, total, aria) {
+    var li = el('li', 'mm-meter');
+    var top = el('div', 'mm-meter-top'); top.appendChild(el('span', null, label)); top.appendChild(el('b', null, value));
+    li.appendChild(top);
+    if (total > 0) {
+      var bar = el('div', 'mm-bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', aria || label);
+      bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(total)); bar.setAttribute('aria-valuenow', String(Math.max(0, Math.min(total, used))));
+      var i = el('i'); i.style.width = Math.round(100 * Math.max(0, Math.min(total, used)) / total) + '%'; bar.appendChild(i); li.appendChild(bar);
+    }
+    return li;
+  }
+  function checkout(plan, kind, btn, note) {
+    ev('paid_package_selected', { plan: plan, context: 'my_mada' });
+    btn.disabled = true; note.textContent = '';
+    call('/functions/v1/prep-access', { action: 'checkout', plan: plan }).then(function (r) {
+      if (r.unauthorised) { btn.disabled = false; return S.recover(API, KEY).then(function (ok) { if (ok) location.reload(); }); }
+      var u = r.ok && r.data && r.data.url;
+      if (u && String(u).indexOf('https://') === 0) { ev(kind === 'addon' ? 'addon_checkout_started' : 'checkout_started', { plan: plan, context: 'my_mada' }); location.href = u; return; }
+      btn.disabled = false; note.textContent = 'We could not open the payment page. You have not been charged. Please try again shortly.';
+    });
+  }
+  function addonRows(d, note) {
+    var avail = {};
+    (d.addons || []).forEach(function (a) { if (a.available) avail[a.id] = true; });
+    var box = el('div', 'mm-addon-list');
+    ['interviews5', 'interviews10', 'hour', 'coach_session'].forEach(function (id) {
+      var a = MP.addons[id];
+      if (!a || !avail[id]) return;
+      var row = el('div', 'mm-addon');
+      var info = el('div', 'mm-addon-info'); info.appendChild(el('b', null, a.name));
+      info.appendChild(el('span', null, a.coachSessions
+        ? 'You can use it for ' + MP.coachSessionValidDays + ' days from purchase, even after your pass ends.'
+        : 'Added to your pass. It ends on ' + fmtDate(d.expiresAt) + ' with the pass and does not extend it.'));
+      var b = el('button', 'btn btn-ghost btn-sm', 'Add for $' + a.price); b.type = 'button';
+      b.addEventListener('click', function () { checkout(id, 'addon', b, note); });
+      row.appendChild(info); row.appendChild(b); box.appendChild(row);
+    });
+    return box;
+  }
+  function coachBlock(d) {
+    var c = d.coach || { total: 0, taken: 0, left: 0 };
+    var sessions = (d.coachSessions || []).filter(function (x) { return x.status === 'requested' || x.status === 'scheduled'; });
+    if (!(c.total > 0) && !sessions.length) return null;
+    var box = el('div', 'mm-coachblock');
+    var note = el('p', 'mm-note'); note.setAttribute('role', 'status');
+    sessions.forEach(function (x) {
+      var row = el('div', 'mm-session');
+      row.appendChild(el('span', null, x.status === 'scheduled' && x.scheduledFor
+        ? 'Session scheduled for ' + new Date(x.scheduledFor).toLocaleString(undefined, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+        : 'Session requested on ' + fmtDate(x.requestedAt) + '. We will email you to agree a time.'));
+      var b = el('button', 'mm-manage', 'Cancel'); b.type = 'button';
+      b.addEventListener('click', function () {
+        var late = x.status === 'scheduled' && x.scheduledFor && (new Date(x.scheduledFor) - Date.now()) < MP.coachCancelNoticeHours * 3600000;
+        if (late && !window.confirm('This session starts in less than ' + MP.coachCancelNoticeHours + ' hours. If you cancel now it counts as taken. Cancel anyway?')) return;
+        b.disabled = true;
+        call('/functions/v1/prep-access', { action: 'coach_cancel', id: x.id }).then(function (r) { if (r.ok) load(); else { b.disabled = false; note.textContent = 'We could not cancel that. Please try again.'; } });
+      });
+      row.appendChild(b); box.appendChild(row);
+    });
+    if (c.left > 0) {
+      var ask = el('button', 'btn btn-primary btn-sm', 'Request a coaching session'); ask.type = 'button';
+      ask.addEventListener('click', function () {
+        ask.disabled = true;
+        call('/functions/v1/prep-access', { action: 'coach_request' }).then(function (r) {
+          if (r.ok) { ev('coaching_session_requested', { context: 'my_mada' }); load(); return; }
+          ask.disabled = false; note.textContent = 'We could not send your request. Please try again, or email ' + (app.getAttribute('data-email') || 'hello@mada-coaching.com') + '.';
+        });
+      });
+      box.appendChild(ask);
+    }
+    box.appendChild(note);
+    return box;
+  }
+  function planPanel(d, active) {
+    var panel = el('section', 'card mm-plan'); panel.setAttribute('aria-labelledby', 'mm-plan-h');
+    var head = el('header', 'mm-plan-head');
+    var l = el('div'); l.appendChild(el('p', 'mm-plan-tag', 'My Prep Pass'));
+    var h = el('h2', null, active ? d.planName : (d.lastPass ? d.lastPass.planName : 'Expert coaching')); h.id = 'mm-plan-h'; l.appendChild(h);
+    head.appendChild(l);
+    var days = active ? Math.max(1, Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000)) : 0;
+    var r = el('p', 'mm-plan-days');
+    if (active) { r.appendChild(el('b', null, String(days))); r.appendChild(document.createTextNode(days === 1 ? ' day left' : ' days left')); r.appendChild(el('small', null, 'Ends on ' + fmtDate(d.expiresAt) + '. Does not renew.')); }
+    else if (d.lastPass) { r.appendChild(el('small', null, 'Your pass ended on ' + fmtDate(d.lastPass.expiredAt) + '.')); }
+    head.appendChild(r); panel.appendChild(head);
+
+    var meters = el('ul', 'mm-meters');
+    var interviewsOut = false, nourOut = false;
+    if (active) {
+      var counted = typeof d.interviewsLeft === 'number' && !d.unlimited;
+      if (d.unlimited) meters.appendChild(meter('AI mock interviews', 'No limit within fair use', 0, 0));
+      else if (counted) {
+        var used = typeof d.interviewsUsed === 'number' ? d.interviewsUsed : Math.max(0, d.interviewsTotal - d.interviewsLeft), tot = d.interviewsTotal || (used + d.interviewsLeft);
+        interviewsOut = d.interviewsLeft <= 0;
+        meters.appendChild(meter('AI mock interviews', d.interviewsLeft + ' left of ' + tot, used, tot, 'Interviews used'));
+      }
+      if (d.minutesTotal > 0) {
+        nourOut = d.minutesLeft <= 0 && counted;
+        meters.appendChild(meter('Nour live voice', minsText(d.minutesLeft) + ' left of ' + minsText(d.minutesTotal), d.minutesTotal - d.minutesLeft, d.minutesTotal, 'Nour time used'));
+      }
+    }
+    var c = d.coach || { total: 0, left: 0 };
+    if (c.total > 0) meters.appendChild(meter('Expert coaching sessions', c.left + ' left of ' + c.total, c.total - c.left, c.total, 'Coaching sessions used'));
+    if (meters.children.length) panel.appendChild(meters);
+    if (active && interviewsOut) panel.appendChild(el('p', 'mm-plan-out', 'You have used your mock interviews. The Academy and written practice stay open.'));
+    else if (active && nourOut) panel.appendChild(el('p', 'mm-plan-out', 'You have used your live voice time with Nour. Written chat and your interviews are not affected.'));
+
+    var acts = el('div', 'mm-plan-acts');
+    if (active && !interviewsOut) acts.appendChild(link('Start an interview', START, 'btn btn-primary btn-sm'));
+    if (active) acts.appendChild(link('Continue learning', ACADEMY, 'btn btn-ghost btn-sm'));
+    if (!active) acts.appendChild(link('Get a new Prep Pass', app.getAttribute('data-pricing') || '../../pricing/', 'btn btn-ghost btn-sm'));
+    panel.appendChild(acts);
+
+    var cb = coachBlock(d); if (cb) panel.appendChild(cb);
+
+    if (active) {
+      var note = el('p', 'mm-note'); note.setAttribute('role', 'status');
+      var rows = addonRows(d, note);
+      if (rows.children.length) {
+        var det = el('details', 'mm-addons'); if (interviewsOut || nourOut) det.open = true;
+        det.appendChild(el('summary', null, 'Add more to this pass'));
+        det.appendChild(rows); det.appendChild(note); panel.appendChild(det);
+      }
+    }
+    return panel;
+  }
+
   // Coaching sessions are booked and confirmed outside this account, so My Mada says where to book and where the details are,
   // and claims nothing about what has been booked.
   function coaching() {
@@ -243,34 +384,12 @@
 
     var ex = {};   // Explore more tiles by catalog id; the order they appear in is set once, below
 
-    // Prep Pass: one payment, 30 or 90 days, with a pool of live voice minutes
+    // Prep Pass: shown as one plan panel at the top (usage, actions, add-ons), not as a tile among the others.
     var prepOn = !!(prep && prep.ok && prep.data && prep.data.active);
+    var planPanelEl = null;
     if (prep && prep.error) failed('your Prep Pass');
-    else if (prepOn) {
-      var d = prep.data, days = Math.max(1, Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000)) || 1;
-      // A pass counts interviews and Nour time separately. One sold earlier (interviewsLeft is null) has one pool of voice minutes.
-      var counted = typeof d.interviewsLeft === 'number';
-      var unlimited = !!d.unlimited;
-      var none = unlimited ? false : counted ? d.interviewsLeft <= 0 : !(d.minutesLeft > 0);
-      if (d.plan === 'coach90') {
-        var bk = el('p', 'rp-notice');
-        bk.style.marginBottom = '24px';
-        bk.appendChild(document.createTextNode('Your pass includes two 1:1 mock interviews with a coach. To book them, email '));
-        bk.appendChild(link(app.getAttribute('data-email') || 'hello@mada-coaching.com', 'mailto:' + (app.getAttribute('data-email') || 'hello@mada-coaching.com') + '?subject=Book%20my%20two%20coach%20sessions', 'mm-manage'));
-        bk.appendChild(document.createTextNode('.'));
-        app.appendChild(bk);
-      }
-      practice.push(tile({ id: 'pass', name: 'Prep Pass', icon: 'unlimited', status: 'live' }, { owned: true, pill: days + (days === 1 ? ' day left' : ' days left'), pillCls: 'good',
-        text: unlimited
-          ? 'Unlimited AI practice, up to 3 interviews a day. Nour: ' + d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left.'
-          : counted
-          ? d.interviewsLeft + ' of your pass interviews left (up to 3 a day). Nour: ' + d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left.'
-          : none ? 'You have used your voice time. Lessons, videos and written practice stay open.'
-            : d.minutesLeft + ' of ' + d.minutesTotal + ' voice minutes left. Up to 3 interviews a day.',
-        note: 'Ends on ' + fmtDate(d.expiresAt) + '. It does not renew.',
-        cta: none ? { text: 'See Prep Passes', href: app.getAttribute('data-pricing') || '../../pricing/' } : { text: 'Start an interview', href: START } }));
-
-    } else if (paidPass) {
+    else if (prep && prep.ok && prep.data && (prepOn || (prep.data.coach && prep.data.coach.left > 0) || (prep.data.coachSessions && prep.data.coachSessions.length))) planPanelEl = planPanel(prep.data, prepOn);
+    else if (paidPass) {
       notes.push('Your payment is still being confirmed. Refresh in a minute. If you were charged and your pass is not here, email hello@mada-coaching.com.');
     }
 
@@ -343,6 +462,9 @@
     ex.fit = !(fitLive && (passOn || credits > 0));
     ['pass', 'readiness', 'academy', 'case', 'maths', 'coach', 'fit', 'cv'].forEach(function (id) { if (ex[id] && P(id)) more.push(P(id)); });
 
+    if (paidAddon) app.appendChild(el('p', 'rp-notice', 'Payment received. Your add-on appears in your plan within a minute. If you do not see it, refresh this page.'));
+    if (/[?&]canceled=1\b/.test(location.search)) app.appendChild(el('p', 'rp-notice', 'Checkout was cancelled. You have not been charged.'));
+    if (planPanelEl) app.appendChild(planPanelEl);
     if (learning.length) app.appendChild(group('My learning', learning));
     if (practice.length) app.appendChild(group('My practice', practice));
     if (!learning.length && !practice.length) {

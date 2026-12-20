@@ -271,6 +271,13 @@
     var h = el('h2', null, title || 'Mada Academy'); h.id = 'ln-hero-h';
     add(htxt, el('p', 'ln-eyebrow', 'Mada Academy'), h, el('p', 'ln-hero-sub', sub || ''));
     var lp = prog.lessonsPublished, lc = prog.lessonsComplete;
+    // Analytics: a free-tier learner completed another lesson (sent once per new lesson, on this browser; counts only, nothing they wrote).
+    if (!full && lc > 0) {
+      try {
+        var sentKey = 'mada_free_lessons_sent:' + String(email).toLowerCase();
+        if ((+localStorage.getItem(sentKey) || 0) < lc) { localStorage.setItem(sentKey, String(lc)); if (window.MadaEvent) window.MadaEvent('free_academy_lesson_completed', { stage: String(Math.min(lc, 9)) }); }
+      } catch (e) {}
+    }
     var meter = el('div', 'ln-thin'); meter.setAttribute('role', 'progressbar'); meter.setAttribute('aria-valuemin', '0'); meter.setAttribute('aria-valuemax', String(lp)); meter.setAttribute('aria-valuenow', String(lc)); meter.setAttribute('aria-label', 'Lessons completed');
     var mfill = el('span'); mfill.style.width = Math.round(lc / Math.max(1, lp) * 100) + '%'; meter.appendChild(mfill);
     var mtxt = el('p', 'ln-hero-count');
@@ -398,6 +405,8 @@
   }
   function partsLabel(v) { var n = partsOf(v).length; return n + (n === 1 ? ' part' : ' parts'); }
   function seeAcademy() {
+    // A click on a locked lesson or video: the shared upgrade dialog says what the full Academy holds. Without it, scroll to the card on the page.
+    if (window.MadaUpgrade && window.MadaUpgrade.open({ context: 'academy_lesson' })) return;
     var u = document.getElementById('ln-upgrade');
     if (u) { u.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     wantsSub = true; load();
@@ -1398,6 +1407,8 @@
     coachScreen(key, 'Monthly call limit reached', text + ' You can keep learning with the lesson text and practise with ' + COACH + ' in writing until then.');
   }
   function passMinutesUsed(key) {
+    try { if (window.MadaEvent) window.MadaEvent('nour_allowance_exhausted', { kind: 'nour' }); } catch (e) {}
+    setTimeout(function () { if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'allowance', kind: 'nour' }); }, 400);
     coachScreen(key, 'You have used the live voice time with ' + COACH + ' on your pass', 'You can keep learning in writing with ' + COACH + '. Lessons, videos, written practice and your interviews are not affected.');
   }
 
@@ -1473,7 +1484,7 @@
         if (!r.ok) {
           var code = r.json && r.json.error && r.json.error.code;
           if (code === 'trial_used') return trialUsed(key);
-          if (code === 'locked') return coachScreen(key, 'This lesson is part of Mada Academy', 'Lessons 1 and 2 are free. The rest are included with Mada Academy.');
+          if (code === 'locked') { coachScreen(key, 'This lesson is part of Mada Academy', 'Lessons 1 and 2 are free. The rest are included with Mada Academy.'); if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'academy_lesson' }); return; }
           if (code === 'monthly_cap') return monthlyCapScreen(key, errText(r));
           if (code === 'pass_minutes_used') return passMinutesUsed(key);
           if (code === 'fair_use' || code === 'call_in_progress') return coachScreen(key, code === 'fair_use' ? 'That is enough talking for today' : 'A call is already in progress', errText(r), code === 'call_in_progress' ? { label: 'Try again', go: function () { coachBegin(key); } } : null);

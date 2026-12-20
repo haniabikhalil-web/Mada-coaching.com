@@ -2,7 +2,7 @@
 
 DOMAIN = 'mada-coaching.com'
 EMAIL = 'hello@mada-coaching.com'
-VERSION = '186'   # bump to force browsers to reload CSS/JS after changes
+VERSION = '187'   # bump to force browsers to reload CSS/JS after changes
 
 GA_ID = 'G-0JW66CX0T1'   # Google Analytics 4 measurement ID
 
@@ -28,20 +28,15 @@ BOOKING = {
 AI_PRACTICE_LIVE = True
 AI_PRACTICE_PRICE_USD = 19   # one AI interview. Must match SINGLE_INTERVIEW_CENTS in mada-ai.
 FREE_FIRST_LIVE = True      # The first AI case interview is free (one per account, limited places per day). Set False to hide the free-interview wording; also set the FREE_FIRST_DAILY_LIMIT secret to 0.
-# Mada AI Prep Pass: one payment, no renewal. Prices must match PREP_PLANS in mada-ai (_shared/interview/prep.ts).
-# Prep Passes. Must match PREP_PLANS in mada-ai (interview/prep.ts): the server charges and grants its own figures.
-PREP30_PRICE_USD = 100
-PREP90_PRICE_USD = 200
-PREP30_INTERVIEWS = 20
-PREP90_INTERVIEWS = 40
-PREP_COACH_INTERVIEWS = 30
-PREP30_NOUR_HOURS = 4       # live voice with Nour, counted separately from interviews
-PREP90_NOUR_HOURS = 10
-PREP_COACH_PRICE_USD = 450
-PREP_UNLIMITED_PRICE_USD = 350   # 90 days, unlimited AI practice within fair use
-PREP_UNLIMITED_LIVE = True       # Turn off together with UNLIMITED_ON_SALE in mada-ai.
-PREP_UNLIMITED_MONTHLY_MINUTES = 750   # fair use: interview minutes in any 30 days (PASS_UNLIMITED_MONTHLY_MINUTES in mada-ai); about 30 full case interviews
+# Mada AI Prep Passes: one payment, no renewal. The figures live in _src/pricing.py (the only place they are typed) and are tested against
+# the backend's PREP_PLANS (mada-ai, interview/prep.ts) by tests/pricing_contract_test.py. The server charges and grants its own.
+import pricing as _PR
+PREP30_PRICE_USD = _PR.PASSES['pass30']['price']
+PREP90_PRICE_USD = _PR.PASSES['pass90']['price']
+PREP_COACH_PRICE_USD = _PR.PASSES['coach90']['price']
 PREP_COACH_LIVE = True     # The coach bundle: coaches agreed the rate (17 Dec). Turn off together with COACH_BUNDLE_ON_SALE in mada-ai.
+# Retired 20 Dec 2026: the Unlimited Prep Pass and the single $19 interview are no longer sold (mada-ai: UNLIMITED_ON_SALE and SINGLE_INTERVIEW_ON_SALE are false).
+# AI_PRACTICE_PRICE_USD stays only so older code that formats it keeps building; nothing on the site offers it.
 
 # Mada AI maths drills (ai/maths/). While MATHS_PAID_LIVE is False the page is the open, free practice page (unlinked,
 # hidden from search). Flip to True only after the backend is deployed and the Stripe price, webhook events and
