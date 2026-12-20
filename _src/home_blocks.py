@@ -25,46 +25,47 @@ def credibility(icon):
 </div></section>'''
 
 
-# ---------------------------------------------------------------- the three pillars
+# ---------------------------------------------------------------- the two pillars
+# Mada AI is the product that is sold; Mada Academy is its Learn stage, so it sits inside the Mada AI card and has no price of its own.
 def pillars(u, icon, arrow):
-    cards = [
-        ('academy', 'book', 'Mada Academy', 'Learn',
-         'Master the fundamentals through structured lessons, animated videos, marked exercises and a tutor you can talk to.',
-         [f'{A.MODULES} modules, {A.LESSONS} written lessons', f'{A.VIDEOS} animated videos', 'Nour, your AI tutor', f'{A.EXERCISES} marked exercises'],
-         'Explore Mada Academy'),
-        ('ai', 'mic', 'Mada AI', 'Practise',
-         'Find out where you stand, sit realistic interviews and get a scored report that says what to work on next.',
-         ['Readiness Assessment', 'AI CV Review', 'Fit and case interviews', 'Case Math'],
-         'Explore Mada AI'),
-        ('expert', 'people', 'Mada Experts', 'Refine',
-         'Work with consultants who have interviewed candidates for real, at whatever point you need a person rather than a tool.',
-         ['Career positioning', 'Networking and applications', 'Interview and offer preparation', 'Mentorship and career moves'],
-         'Explore Mada Experts'),
+    stages = [
+        ('Learn', 'Mada Academy', f'{A.MODULES} modules, {A.LESSONS} lessons, {A.VIDEOS} animated videos and Nour, your AI tutor.', 'academy', 'Explore the Academy'),
+        ('Prepare', 'Craft Your Stories', 'Turn what you have done into fit interview answers with Nour.', 'ai/stories', 'Build a story'),
+        ('Practise', 'AI mock interviews and Case Math', 'Realistic case and fit interviews, and timed drills for the arithmetic.', 'ai/case-practice', 'Try an interview'),
+        ('Improve', 'Scored reports', 'See where you lost marks, then go back to the lesson behind the gap.', 'ai/reports', 'See how reports work'),
     ]
-    html = ''.join(f'''<article class="hp-card reveal">
-  <div class="hp-card-top">{icon(ic)}<div><h3>{name}</h3><p class="hp-verb">{verb}</p></div></div>
-  <p class="hp-lead">{lead}</p>
-  <ul class="hp-list">{''.join(f'<li>{b}</li>' for b in bullets)}</ul>
-  <a class="btn btn-primary hp-cta" href="{u(page)}">{cta} {arrow}</a>
-</article>''' for page, ic, name, verb, lead, bullets, cta in cards)
+    rows = ''.join(f'''<li><span class="hp-st-n">{i + 1}</span><div><p class="hp-st-k">{verb} &middot; <b>{name}</b></p><p class="hp-st-d">{d}</p>
+    <a class="hp-st-link" href="{u(page)}">{cta} {arrow}</a></div></li>''' for i, (verb, name, d, page, cta) in enumerate(stages))
+    ai_card = f'''<article class="hp-card hp-card-ai reveal">
+  <div class="hp-card-top">{icon('mic')}<div><h3>Mada AI</h3><p class="hp-verb">Learn, prepare, practise, improve</p></div></div>
+  <p class="hp-lead">One preparation in four stages. Start with a free readiness assessment, a free first interview and the first two Academy lessons. One Mada AI Prep Pass, from ${C.PREP30_PRICE_USD} and with no renewal, opens all four stages.</p>
+  <ol class="hp-stages">{rows}</ol>
+  <div class="btn-row hp-ai-cta"><a class="btn btn-primary" href="{u('ai')}">Explore Mada AI {arrow}</a><a class="btn btn-ghost" href="{u('pricing')}">See Prep Pass plans</a></div>
+</article>'''
+    expert_card = f'''<article class="hp-card reveal">
+  <div class="hp-card-top">{icon('people')}<div><h3>Mada Experts</h3><p class="hp-verb">Refine</p></div></div>
+  <p class="hp-lead">Work with consultants who have interviewed candidates for real, at whatever point you need a person rather than a tool.</p>
+  <ul class="hp-list">{''.join(f'<li>{b}</li>' for b in ['Career positioning', 'Networking and applications', 'Interview and offer preparation', 'Mentorship and career moves'])}</ul>
+  <div class="hp-ai-cta hp-x-cta"><a class="btn btn-primary" href="{u('expert')}">Explore Mada Experts {arrow}</a></div>
+</article>'''
     return f'''<section id="pillars"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">Three ways Mada supports you</p><h2 class="h2-lines"><span>Everything you need.</span><span>One connected platform.</span></h2>
-    <p class="lede">Build your knowledge, put it into practice, and get expert guidance whenever you need it.</p></div>
-  <div class="hp-cards">{html}</div>
+  <div class="section-head reveal"><p class="eyebrow">Two ways Mada supports you</p><h2 class="h2-lines"><span>Everything you need.</span><span>One connected platform.</span></h2>
+    <p class="lede">Prepare on your own with Mada AI, and bring in an expert whenever you want a person.</p></div>
+  <div class="hp-cards hp-cards-two">{ai_card}{expert_card}</div>
 </div></section>'''
 
 
 # ---------------------------------------------------------------- the continuous improvement cycle
 CYCLE = [
-    ('learn', 'Learn', 'Mada Academy', 'book',
+    ('learn', 'Learn', 'Mada AI &middot; Academy', 'book',
      'Build the knowledge: structured lessons, animated videos, exercises that are marked, and Nour to talk it through.',
      ['Read a profitability lesson', 'Watch revenue drivers explained', 'Work the exercises', 'Ask Nour what is still unclear'],
      'academy'),
-    ('practise', 'Practise', 'Mada AI', 'mic',
+    ('practise', 'Practise', 'Mada AI &middot; Interviews', 'mic',
      'Put it under interview conditions: a spoken case with an interviewer who pushes back, or a timed set of case maths.',
      ['Sit a case interview', 'Practise a fit interview', 'Drill the calculations', 'Measure your readiness'],
      'ai'),
-    ('gaps', 'Identify gaps', 'Your report', 'chart',
+    ('gaps', 'Identify gaps', 'Mada AI &middot; Report', 'chart',
      'A scored report on structure, numbers, judgment and communication: what held up, and what did not.',
      ['See where you lost marks', 'Read what a stronger answer does', 'Find the pattern across attempts', 'Pick what to fix first'],
      'ai'),
@@ -119,12 +120,12 @@ def cycle(u, icon, arrow):
 
 # ---------------------------------------------------------------- the worked example
 EXAMPLE = [
-    ('Learn', 'Mada Academy', 'Reads the profitability lesson and watches the video on revenue and cost drivers.'),
-    ('Practise', 'Mada AI', 'Sits a profitability case interview with an AI interviewer, start to finish, out loud.'),
-    ('Identify gaps', 'The report', 'Structure held up. Costs were not broken down, contribution margin was wrong, and the "so what" never came.'),
-    ('Improve', 'Mada Academy', 'Back to cost structures and contribution margin: the lesson, the video, the exercise, then Case Math for the arithmetic.'),
+    ('Learn', 'Mada AI &middot; Academy', 'Reads the profitability lesson and watches the video on revenue and cost drivers.'),
+    ('Practise', 'Mada AI &middot; Interview', 'Sits a profitability case interview with an AI interviewer, start to finish, out loud.'),
+    ('Identify gaps', 'Mada AI &middot; Report', 'Structure held up. Costs were not broken down, contribution margin was wrong, and the "so what" never came.'),
+    ('Improve', 'Mada AI &middot; Academy', 'Back to cost structures and contribution margin: the lesson, the video, the exercise, then Case Math for the arithmetic.'),
     ('Refine', 'Mada Experts', 'Optional: a mock with a coach who has interviewed candidates for real, to pressure-test the fix.'),
-    ('Practise again', 'Mada AI', 'A second case of the same type, and a report to compare against the first.'),
+    ('Practise again', 'Mada AI &middot; Interview', 'A second case of the same type, and a report to compare against the first.'),
 ]
 
 
@@ -140,15 +141,15 @@ def example(icon):
 
 # ---------------------------------------------------------------- where are you in your journey
 START = [
-    ('exploring', 'I&rsquo;m exploring consulting', 'Mada Academy',
+    ('exploring', 'I&rsquo;m exploring consulting', 'Mada AI &middot; Academy',
      'Start by understanding what consulting is, how interviews work and the business vocabulary the cases assume.', 'academy'),
-    ('fundamentals', 'I need to strengthen my fundamentals', 'Mada Academy',
+    ('fundamentals', 'I need to strengthen my fundamentals', 'Mada AI &middot; Academy',
      'Business Fundamentals and Case Math first, then profitability and market sizing. The curriculum is built as a staircase.', 'academy'),
     ('unsure', 'I don&rsquo;t know how ready I am', 'Readiness Assessment',
      'Find out where you stand before you spend time anywhere. It is free, and it says what to work on first.', 'ai/readiness'),
     ('applying', 'I&rsquo;m preparing my applications', 'Mada Experts &middot; Position',
-     'A positioning session covers target firms, CV, cover letter and LinkedIn. The AI CV Review gives you structured feedback in between.', 'expert'),
-    ('interviews', 'I have interviews coming up', 'Mada AI, then a mock',
+     'A positioning session covers target firms, CV, cover letter and LinkedIn. The AI CV Review, coming soon, will give you structured feedback in between.', 'expert'),
+    ('interviews', 'I have interviews coming up', 'Mada AI interviews, then a mock',
      'Practise full cases out loud and read the report. Bring in a coach for a mock when you want a person to push back.', 'ai'),
     ('improve', 'I want to improve my performance', 'The improvement cycle',
      'Practise, read the report, go back to the lesson behind the gap, practise the same thing again.', 'ai'),

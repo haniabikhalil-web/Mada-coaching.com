@@ -63,7 +63,7 @@ def breadcrumb(path, name):
 
 
 def academy(modules, lessons, videos, exercises, price):
-    """A Course with a subscription offer. courseWorkload is the real figure the page quotes, not an estimate."""
+    """A Course whose offer is the Mada AI Prep Pass (the Academy is not sold on its own). courseWorkload is the real figure the page quotes, not an estimate."""
     course = {
         '@type': 'Course',
         '@id': _url('academy/') + '#course',
@@ -84,9 +84,10 @@ def academy(modules, lessons, videos, exercises, price):
         },
         'offers': {
             '@type': 'Offer',
+            'name': 'Mada AI Prep Pass',
+            'description': 'One payment for 30 days of access to Mada AI, which includes Mada Academy. No automatic renewal.',
             'price': str(price),
             'priceCurrency': 'USD',
-            'category': 'subscription',
             'availability': 'https://schema.org/InStock',
             'url': _url('academy/') + '#pricing',
         },

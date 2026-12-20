@@ -437,7 +437,7 @@
 
     // Mada Academy
     var acadOn = !!(acad && acad.ok && acad.data && acad.data.active);
-    if (acad && acad.error) failed('your Mada Academy subscription');
+    if (acad && acad.error) failed('your Mada Academy access');
     else if (acadOn) {
       learning.push(tile(P('academy'), { owned: true, pill: 'Active', pillCls: 'good',
         text: 'All 20 modules, 93 lessons, 45 videos and Nour, your tutor.', note: renewal(acad.data),
