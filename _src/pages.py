@@ -166,7 +166,7 @@ def home():
     arrow = '<span class="arrow" aria-hidden="true">&rarr;</span>'
 
     hero = f'''<header class="subhero"><div class="wrap">
-  <p class="eyebrow">Mada Academy &middot; Mada AI &middot; Mada Experts</p>
+  <p class="eyebrow">Mada AI &middot; Mada Experts</p>
   <h1 class="h1-lines"><span>Learn smarter.</span> <span>Practise better.</span> <span>Interview confidently.</span></h1>
   <p class="lede">Learn the fundamentals, practise realistic interviews and get guidance from experienced consultants, all in one place.</p>
   <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="get_started">Get started for free</a><a class="btn btn-ghost" href="#pillars">Explore Mada</a>{intro_btn(ctx, 'btn-text')}</div>
@@ -209,7 +209,7 @@ def home():
     body = (hero + H.credibility(icon) + H.pillars(u, icon, arrow) + H.cycle(u, icon, arrow) + H.example(icon)
             + journey + H.start_picker(u, arrow) + coaches + stories + close)
     page('', 'Consulting interview prep &amp; career coaching | Mada Coaching',
-         'Learn case solving in Mada Academy, practise interviews with Mada AI, and get one-to-one coaching from '
+         'Learn case solving, practise interviews and get scored reports with Mada AI, and get one-to-one coaching from '
          'experienced consultants and official interviewers.',
          body, ctx, extra_js=('js/home.js',), ld=SEO.home())
 
@@ -278,7 +278,7 @@ def how_it_works():
       <div class="reveal"><p class="eyebrow">Between sessions</p>
         <h2>Practise more with Mada AI</h2></div>
       <div class="reveal"><p>Mada AI is a set of self-serve tools for learning case solving, practising case interviews and building case math speed, for when repetition matters.</p>
-        <p>Mada Academy, Case Interviews, Case Math Mastery and the Readiness Assessment are available now, alongside every coaching service.</p>
+        <p>Mada AI brings together the Mada Academy, case and fit interviews, Case Math Mastery and the Readiness Assessment. They are available now, alongside every coaching service.</p>
         <div class="btn-row" style="margin-top:24px"><a class="btn btn-light" href="{u('ai')}">Meet Mada AI</a></div></div>
     </div>
   </div>

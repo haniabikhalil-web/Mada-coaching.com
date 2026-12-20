@@ -1993,6 +1993,16 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 .hp-list{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 .hp-list li{position:relative;padding-left:22px;font-size:14.5px;color:var(--ink)}
 .hp-list li::before{content:"";position:absolute;left:4px;top:8px;width:7px;height:7px;border-radius:999px;background:var(--cobalt)}
+.hp-cards-two{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.hp-stages{margin:20px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hp-stages li{display:flex;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--mist,#f5f7fd)}
+.hp-st-n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:var(--cobalt);color:#fff;font-size:13px;font-weight:700}
+.hp-st-k{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cobalt)}
+.hp-st-k b{letter-spacing:0;text-transform:none;font-size:15px;color:var(--navy)}
+.hp-st-d{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--stone)}
+.hp-st-link{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--cobalt);text-decoration:none}
+.hp-st-link:hover{text-decoration:underline}
+.hp-ai-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:22px}
 .hp-cta{margin-top:auto;align-self:flex-start;padding-top:0}
 .hp-card .hp-cta{margin-top:22px}
 .cy-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;align-items:center}
@@ -2041,7 +2051,8 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 .sp-rec .btn{margin-top:18px}
 .sp-k{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--on-navy-eyebrow)}
 @media (max-width:1040px){
-  .hp-cards{grid-template-columns:1fr}
+  .hp-cards,.hp-cards-two{grid-template-columns:1fr}
+  .hp-stages{grid-template-columns:1fr}
   .cy-wrap{grid-template-columns:1fr}
   .ex-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sp-wrap{grid-template-columns:1fr}
@@ -2774,3 +2785,9 @@ body.um-open{overflow:hidden}
 .mm-addon-info span{font-size:13px;color:var(--stone);line-height:1.4}
 .mm-note{margin:10px 0 0;font-size:14px;color:#991B1B}.mm-note:empty{display:none}
 @media (max-width:600px){.mm-plan{padding:20px 18px}.mm-plan-head{flex-direction:column;gap:10px}.mm-plan-days{text-align:left}.mm-addon{flex-direction:column;align-items:stretch}.mm-addon .btn{width:100%;justify-content:center}}
+
+/* Home: two pillars (Mada AI with its four stages, and Mada Experts). Wins over the three-card subgrid rules above. */
+.hp-cards.hp-cards-two{grid-template-rows:none;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.hp-cards.hp-cards-two .hp-card{display:flex;grid-row:auto;grid-template-rows:none}
+@media (max-width:1040px){.hp-cards.hp-cards-two{grid-template-columns:1fr}}
+@media (max-width:640px){.hp-ai-cta .btn{flex:1 1 100%}}
