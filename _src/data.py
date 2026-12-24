@@ -255,6 +255,11 @@ for _c in COACHES:
 # Most sessions first (stable: ties keep the order above)
 COACHES.sort(key=lambda c: -int(c['count'].rstrip('+')))
 
+# Temporarily hidden coaches (kept in the data above). Delete the name to bring them back.
+# Karim Chamesddine: hidden 3 Nov 2026, to be added back on 18 Dec 2026.
+HIDDEN_COACHES = {'Karim Chamesddine'}
+COACHES = [c for c in COACHES if c['name'] not in HIDDEN_COACHES]
+
 # ---------------------------------------------------------------- proof
 TESTIMONIALS = [
     ('Preparing with Hani was an exceptional learning experience. His consulting expertise, pragmatic approach and genuinely personalized coaching made all the difference. He truly cares about your success and goes above and beyond, even connecting me with other coaches to diversify my preparation. I couldn&rsquo;t recommend him more highly.',
