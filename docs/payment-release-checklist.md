@@ -28,4 +28,4 @@ GitHub switches off scheduled runs in a public repository after 60 days without 
 checkout", and switch it back on if GitHub paused it.
 
 ## If it breaks
-Revert the merge first (GitHub: Revert, merge; live in about a minute), then find out why.
+Revert the merge first (GitHub: Revert, wait for "check", merge; live about seven minutes later), then find out why.
