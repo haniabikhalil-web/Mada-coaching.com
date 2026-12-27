@@ -199,6 +199,7 @@
 
     ['pass30', 'pass90'].forEach(card);
     if (COACH_LIVE) card('coach90');
+    wrapEl.appendChild(grid);
 
     var fine = el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details. Nothing renews. Up to 3 interviews a day. ');
     var a1 = el('a', null, 'Terms'); a1.href = app.getAttribute('data-terms') || '../../terms/'; a1.target = '_blank'; a1.rel = 'noopener';
