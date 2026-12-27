@@ -61,7 +61,8 @@
 
   function buy(dialog, plan, kind, btn, note, context) {
     track('paid_package_selected', { plan: plan, context: context });
-    btn.disabled = true; note.textContent = '';
+    btn.disabled = true; btn.setAttribute('data-paying', '1'); note.textContent = 'Opening the secure payment page\u2026';
+    function trouble() { btn.removeAttribute('data-paying'); try { if (window.MadaSafety) window.MadaSafety.problem('checkout_failed'); } catch (e) {} }
     session().then(function (s) {
       if (!s) { location.href = pricingUrl(); return null; }   // signed out: the pricing page leads to sign-in
       return call(s, { action: 'checkout', plan: plan }).then(function (r) {
@@ -70,11 +71,11 @@
             track(kind === 'addon' ? 'addon_checkout_started' : 'checkout_started', { plan: plan, context: context });
             location.href = j.url; return;
           }
-          btn.disabled = false;
+          btn.disabled = false; trouble();
           note.textContent = (j && j.error && j.error.message) || 'We could not open the payment page. You have not been charged. Please try again shortly.';
         });
       });
-    }).then(null, function () { btn.disabled = false; note.textContent = 'Could not reach the service. You have not been charged. Please try again.'; });
+    }).then(null, function () { btn.disabled = false; trouble(); note.textContent = 'Could not reach the service. You have not been charged. Please try again.'; });
   }
 
   function planRow(dialog, id, context, note) {

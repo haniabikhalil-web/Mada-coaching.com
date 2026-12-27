@@ -70,7 +70,7 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: 'applicatio
 
 server.listen(0, async () => {
   const port = server.address().port;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 
   // ---- My reports: one report it cannot summarise must not cost the others
   {

@@ -1,0 +1,52 @@
+name: Watch the live checkout
+
+# The pages customers are using right now, tested several times a day and after every deploy. The site is the real one; the account
+# and Stripe answers are faked in the browser, so nothing is bought and no account is touched. When it fails, GitHub emails the
+# person who last changed this schedule, and the run shows which step broke.
+on:
+  schedule:
+    - cron: '23 */4 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Wait for Cloudflare to publish this commit
+        if: github.event_name == 'push'
+        run: |
+          want=$(sed -n "s/^VERSION = '\([0-9]*\)'.*/\1/p" _src/config.py)
+          for i in $(seq 1 30); do
+            curl -fsS "https://mada-coaching.com/pricing/?t=$RANDOM" | grep -q "site.js?v=$want" && exit 0
+            sleep 10
+          done
+          echo "::error::The live site is not on version $want after 5 minutes"; exit 1
+      - name: The payment functions answer
+        run: |
+          api=$(sed -n "s/^SUPABASE_URL = '\(.*\)'.*/\1/p" _src/config.py)
+          for fn in prep-access interview-checkout stripe-webhook; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 --retry 3 -X POST -H 'content-type: application/json' -d '{}' "$api/functions/v1/$fn")
+            echo "$fn: HTTP $code with no credentials (401 is right)"
+            [ "$code" = 401 ] || { echo "::error::$fn answered $code: payments may be down"; exit 1; }
+          done
+      - name: The coaching booking pages open
+        run: |
+          for u in $(grep -o "https://tidycal.com/mada-coaching/[a-z0-9-]*" _src/config.py | sort -u); do
+            code=$(curl -sSL -A 'Mozilla/5.0' -o /dev/null -w '%{http_code}' --max-time 30 --retry 3 "$u")
+            echo "$u: HTTP $code"
+            case "$code" in 404|410|5*) echo "::error::$u answered $code: this service cannot be booked"; exit 1;; esac
+          done
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Every way to pay, on the live site
+        run: BASE_URL=https://mada-coaching.com node tests/checkout.test.js
