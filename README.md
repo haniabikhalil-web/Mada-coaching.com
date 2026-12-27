@@ -1,6 +1,6 @@
 # mada-coaching.com
 
-Static site for Mada Coaching, hosted on GitHub Pages at
+Static site for Mada Coaching, hosted on Cloudflare Pages at
 [mada-coaching.com](https://mada-coaching.com).
 
 ---
@@ -46,15 +46,15 @@ returning visitors get the new file instead of a cached copy.
 
 ## Working together
 
-Both of us push straight to `main`, so:
+`main` is the live site and is protected: nobody can push to it directly, owners included. So:
 
-1. **Pull first.** `git pull` (or Pull origin in GitHub Desktop) before you
-   start editing. Because the HTML is generated, two people building from
-   different starting points produces conflicts in every page at once, which
-   are miserable to untangle.
-2. Make your change in `_src/`.
-3. Run the build.
-4. Commit and push.
+1. **Pull first.** `git pull` (or Pull origin in GitHub Desktop) before you start editing. Because the
+   HTML is generated, two people building from different starting points produces conflicts in every
+   page at once, which are miserable to untangle.
+2. Make a branch, make your change in `_src/`, and run the build.
+3. Commit, push the branch and open a pull request.
+4. Wait for "check" to go green (about six minutes), then merge. If it is red, the change is not ready:
+   the run says which step failed.
 
 ## Deployment
 
