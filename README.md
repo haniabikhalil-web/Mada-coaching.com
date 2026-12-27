@@ -58,9 +58,12 @@ Both of us push straight to `main`, so:
 
 ## Deployment
 
-Pushing to `main` triggers `.github/workflows/static.yml`, which publishes the
-whole repo to GitHub Pages. It takes about 20 seconds. There is no staging
+Cloudflare Pages publishes every push to `main` in about a minute. There is no staging
 environment — **a push to `main` is a change to the live site.**
+
+"Check the site" (`.github/workflows/check.yml`) tests every pull request, and "Watch the live
+checkout" (`watch-checkout.yml`) tests the live site after each deploy and every four hours.
+Before a change that can touch payments, follow `docs/payment-release-checklist.md`.
 
 `CNAME` holds the custom domain. Don't delete it.
 

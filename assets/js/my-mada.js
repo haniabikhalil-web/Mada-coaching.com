@@ -71,15 +71,21 @@
   function stripeUrl(u) { try { var x = new URL(u); return x.protocol === 'https:' && /(^|\.)stripe\.com$/.test(x.hostname) ? x.href : ''; } catch (e) { return ''; } }
 
   // ---------------------------------------------------------------- sign in (existing accounts only, same as My reports)
+  // This page signs in existing accounts only and, for privacy, does not say whether an email has one. Someone new needs the way in.
+  function newHere() {
+    var p = el('p', 'muted small', 'New to Mada, or no code arriving? ');
+    p.appendChild(link('Create your free account', START, 'mm-manage'));
+    return p;
+  }
   function signInForm(msg) {
     clear(); hero(false);
     var form = el('form', 'rp-form card');
     form.appendChild(el('h3', null, 'Sign in to My Mada'));
-    form.appendChild(el('p', 'muted', msg || 'Enter the email you use with Mada. We will email you a one-time code.'));
+    form.appendChild(el('p', 'muted', msg || (paidPass || paidAddon ? 'Payment received. Sign in with the same email you used to buy and your purchase will be here.' : 'Enter the email you use with Mada. We will email you a one-time code.')));
     var input = el('input'); input.type = 'email'; input.required = true; input.autocomplete = 'email'; input.placeholder = 'you@example.com';
     input.setAttribute('aria-label', 'Email address');
     var btn = el('button', 'btn btn-primary', 'Email me a code'); btn.type = 'submit';
-    form.appendChild(input); form.appendChild(btn);
+    form.appendChild(input); form.appendChild(btn); form.appendChild(newHere());
     form.addEventListener('submit', function (e) {
       e.preventDefault(); btn.disabled = true; email = input.value.trim();
       post('/auth/v1/otp', { email: email, create_user: false }).then(function () { codeForm(); },
@@ -95,7 +101,7 @@
     var input = el('input'); input.type = 'text'; input.inputMode = 'numeric'; input.required = true; input.autocomplete = 'one-time-code';
     input.setAttribute('aria-label', 'One-time code');
     var btn = el('button', 'btn btn-primary', 'Open My Mada'); btn.type = 'submit';
-    form.appendChild(input); form.appendChild(btn);
+    form.appendChild(input); form.appendChild(btn); form.appendChild(newHere());
     form.addEventListener('submit', function (e) {
       e.preventDefault(); btn.disabled = true;
       post('/auth/v1/verify', { type: 'email', email: email, token: input.value.trim() }).then(function (r) {
@@ -137,6 +143,7 @@
           S.clear(); token = null; signInForm('Your session expired. Sign in again.');
         });
       }
+      if (paidAddon && !passTries && !(prepRes && prepRes.unauthorised)) { passTries = 1; spin('Confirming your payment\u2026'); return setTimeout(load, 4000); }
       try { show(res[0], res[1], res[2], passRes, acadRes, prepRes); } catch (e) { if (window.console) console.error('My Mada could not render:', e); loadFailed(); }
     }, loadFailed);
   }
@@ -215,12 +222,14 @@
   }
   function checkout(plan, kind, btn, note) {
     ev('paid_package_selected', { plan: plan, context: 'my_mada' });
-    btn.disabled = true; note.textContent = '';
+    btn.disabled = true; btn.setAttribute('data-paying', '1'); note.textContent = 'Opening the secure payment page\u2026';
     call('/functions/v1/prep-access', { action: 'checkout', plan: plan }).then(function (r) {
       if (r.unauthorised) { btn.disabled = false; return S.recover(API, KEY).then(function (ok) { if (ok) location.reload(); }); }
       var u = r.ok && r.data && r.data.url;
       if (u && String(u).indexOf('https://') === 0) { ev(kind === 'addon' ? 'addon_checkout_started' : 'checkout_started', { plan: plan, context: 'my_mada' }); location.href = u; return; }
-      btn.disabled = false; note.textContent = 'We could not open the payment page. You have not been charged. Please try again shortly.';
+      btn.disabled = false; btn.removeAttribute('data-paying');
+      try { if (window.MadaSafety) window.MadaSafety.problem('checkout_failed'); } catch (e) {}
+      note.textContent = 'We could not open the payment page. You have not been charged. Please try again, or email hello@mada-coaching.com and we will help.';
     });
   }
   function addonRows(d, note) {
@@ -380,6 +389,10 @@
     app.appendChild(top);
 
     var learning = [], practice = [], more = [], notes = [];
+    var flash = /[?&]canceled=1\b/.test(location.search) ? 'Checkout was cancelled. You have not been charged.'
+      : paidAddon ? 'Payment received. Your add-on is added to your pass within a minute. If it is not here after a refresh, email hello@mada-coaching.com.'
+      : paidPass && prep && prep.ok && prep.data && prep.data.active ? 'Payment received. Your Prep Pass is active.' : '';
+    if (flash) { var fl = el('p', 'rp-notice', flash); fl.setAttribute('role', 'status'); app.appendChild(fl); }
     var failed = function (what) { notes.push('We could not load ' + what + ' just now. Refresh in a minute.'); };
 
     var ex = {};   // Explore more tiles by catalog id; the order they appear in is set once, below
@@ -390,6 +403,7 @@
     if (prep && prep.error) failed('your Prep Pass');
     else if (prep && prep.ok && prep.data && (prepOn || (prep.data.coach && prep.data.coach.left > 0) || (prep.data.coachSessions && prep.data.coachSessions.length))) planPanelEl = planPanel(prep.data, prepOn);
     else if (paidPass) {
+      try { if (window.MadaSafety) window.MadaSafety.problem('pass_not_arrived'); } catch (e) {}
       notes.push('Your payment is still being confirmed. Refresh in a minute. If you were charged and your pass is not here, email hello@mada-coaching.com.');
     }
 

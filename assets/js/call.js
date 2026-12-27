@@ -64,7 +64,9 @@
   }
   function clear() { while (app.firstChild) app.removeChild(app.firstChild); }
   function say(msg) { clear(); app.appendChild(el('p', 'muted', msg)); }
-  function ready() { return API && KEY && API.indexOf('https://') === 0 && window.MadaVoice; }
+  // Signing in and paying must work even when the voice library is blocked; it is checked when a call is about to start (checkMic).
+  function ready() { return API && KEY && API.indexOf('https://') === 0; }
+  function trouble(stage) { try { if (window.MadaSafety) window.MadaSafety.problem(stage); } catch (e) {} }
 
   function post(path, body, bearer, timeoutMs) {
     var h = { 'content-type': 'application/json', apikey: KEY };
@@ -134,7 +136,10 @@
     balance().then(function (b) {
       if (!b) return signInForm('Your session expired. Sign in again.');
       freeNow = !!(b.free && !b.pass && b.credits === 0);
-      if (wantsPlan && !paidReturn) { var chosen = wantsPlan; wantsPlan = ''; return payScreen(undefined, chosen); }
+      if (wantsPlan && !paidReturn) {
+        var chosen = wantsPlan; wantsPlan = '';
+        return payScreen(b.pass ? 'You already have an active plan, so check My Mada before you pay again. If you buy a Prep Pass now it starts today, and any unused days and interviews on your current pass carry over.' : undefined, chosen);
+      }
       if (freeNow && !paidReturn) return setup('Your first AI interview is free: a short case of about 12 minutes. No payment needed.');
       // Paid from the fit interview page: go back there.
       if (paidReturn && (b.pass || b.credits > 0)) {
@@ -145,24 +150,29 @@
       if (b.pass || b.credits > 0) return setup(paidReturn ? 'Payment received. You are ready to start.' : undefined);
       if (paidReturn && tries < 10) { loader('Confirming your payment\u2026'); return setTimeout(function () { gate(tries + 1); }, 3000); }
       payScreen(paidReturn ? 'We have not received your payment yet. If you were charged, email us and we will sort it out.' : undefined);
-    }, function () { payScreen('Could not reach the service. Please try again.'); });
+    }).then(null, function (e) {
+      // Offline, or a screen that could not be drawn. Either way the visitor gets a message and a way on, never an empty page.
+      if (window.console) console.error('checkout: the account could not be opened', e);
+      trouble('account_failed');
+      loaderFailed('We could not open your account. Check your connection and try again. You have not been charged.', function () { location.reload(); }, function () { location.href = '../../../pricing/'; });
+    });
   }
 
   // Opens a Stripe-hosted page: one interview (interview-checkout) or a Prep Pass (prep-access).
   function pay(plan, btn, msgEl) {
-    btn.disabled = true;
+    btn.disabled = true; btn.setAttribute('data-paying', '1'); msgEl.textContent = 'Opening the secure payment page\u2026';
+    function stopped(text) { btn.disabled = false; btn.removeAttribute('data-paying'); msgEl.textContent = text; trouble('checkout_failed'); }
     var path = '/functions/v1/prep-access';
     var body = { action: 'checkout', plan: plan };
-    post(path, body, token).then(function (r) {
+    post(path, body, token, 25000).then(function (r) {
       if (r.status === 401) return expire('Your session expired. Sign in again.');
-      return r.json().then(function (j) {
+      return r.json().then(null, function () { return {}; }).then(function (j) {
         if (r.ok && j.url && j.url.indexOf('https://') === 0) { if (window.MadaEvent) window.MadaEvent('checkout_started', { plan: plan, context: 'checkout_page' }); location.href = j.url; return; }
         var code = j && j.error && j.error.code;
         if (code === 'already_has_credit') return gate();
-        btn.disabled = false;
-        msgEl.textContent = 'We could not open the payment page. You have not been charged. Please try again shortly.';
+        stopped('We could not open the payment page. You have not been charged. Please try again, or email hello@mada-coaching.com and we will help.');
       });
-    }, function () { btn.disabled = false; msgEl.textContent = 'Could not reach the service. Please try again.'; });
+    }).then(null, function () { stopped('Could not reach the payment service. You have not been charged. Please try again.'); });
   }
 
   // The purchase page. `chosen` is the plan the person clicked on the site.
@@ -199,9 +209,15 @@
 
     ['pass30', 'pass90'].forEach(card);
     if (COACH_LIVE) card('coach90');
+    if (!grid.children.length) {
+      // The price list did not load. Say so and offer a way on: a payment page with nothing to press is the one thing it must never be.
+      trouble('plans_missing');
+      return loaderFailed('We could not load the plans. Please try again. You have not been charged.', function () { location.reload(); }, function () { location.href = '../../../pricing/'; });
+    }
+    // Without this line the page has no buy buttons. tests/checkout.test.js guards it.
     wrapEl.appendChild(grid);
 
-    var fine = el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details. Nothing renews. Up to 3 interviews a day. ');
+    var fine = el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details. Nothing renews. Up to 3 interviews a day. Have a discount code? Enter it on Stripe\u2019s page before you pay. ');
     var a1 = el('a', null, 'Terms'); a1.href = app.getAttribute('data-terms') || '../../terms/'; a1.target = '_blank'; a1.rel = 'noopener';
     fine.appendChild(a1);
     wrapEl.appendChild(fine);
@@ -464,6 +480,9 @@
   }
   function checkMic(onReady) {
     var md = navigator.mediaDevices;
+    if (!window.MadaVoice) {
+      return micScreen('The voice service did not load', 'An ad blocker, VPN or office network may be blocking it. Turn it off for this page or try another network, then reload. Nothing has been used.', function () { location.reload(); });
+    }
     if (!md || !md.getUserMedia) {
       return micScreen('This browser cannot use a microphone', 'Open this page in an up-to-date Chrome, Safari, Edge or Firefox, on https. Nothing has been used.', function () { checkMic(onReady); });
     }

@@ -60,6 +60,8 @@
     C.loader('Opening your stories…');
     api({ action: 'overview' }).then(function (r) {
       if (!r.ok) return C.failed(r.message || 'We could not load your stories.', function () { load(then); });
+      // An answer without the parts this page draws from would leave a half-built page: say so instead.
+      if (!r.data || !r.data.access || !Array.isArray(r.data.stories)) return C.failed('We could not load your stories.', function () { load(then); });
       data = r.data;
       (then || home)();
     });

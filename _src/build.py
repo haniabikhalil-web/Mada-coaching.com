@@ -293,7 +293,7 @@ def page(path, title, description, body, ctx=None, og_title=None, noindex=False,
 {footer(ctx)}
 <script src="{ctx.asset('js/site.js')}?v={C.VERSION}" defer></script>
 <script src="{ctx.asset('js/track.js')}?v={C.VERSION}" defer></script>
-{''.join(f'<script src="{ctx.asset(j)}?v={C.VERSION}" defer></script>' + chr(10) for j in extra_js)}</body>
+{''.join(f'<script src="{ctx.asset(j)}?v={C.VERSION}" defer></script>' + chr(10) for j in ((('js/safety.js',) if 'js/ai-session.js' in extra_js else ()) + tuple(extra_js)))}</body>
 </html>
 '''
     out_dir = os.path.join(ROOT, path) if path else ROOT

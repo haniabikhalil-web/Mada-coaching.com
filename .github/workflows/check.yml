@@ -1,0 +1,40 @@
+name: Check the site
+
+# Every pull request and every push to main. The checkout test drives the built pages in Chrome's and Safari's engines and fails if
+# any way to pay is broken or any signed-in page can end up blank. No secrets, no Stripe, nothing is bought.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: The committed pages are what the build produces
+        run: |
+          python3 _src/build.py
+          git diff --exit-code --stat || { echo "::error::Run python3 _src/build.py and commit the result."; exit 1; }
+      - name: Prices match the backend, links and structure
+        run: |
+          python3 tests/pricing_contract_test.py
+          python3 -I tests/qa_site.py
+      - name: Install the browsers
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium webkit
+      - name: Page tests
+        run: for t in maths_engine readiness_view report_view signed_in_views; do node "tests/$t.test.js"; done
+      - name: Every way to pay, Chrome
+        run: node tests/checkout.test.js
+      - name: Every way to pay, Safari's engine
+        run: BROWSER=webkit node tests/checkout.test.js
