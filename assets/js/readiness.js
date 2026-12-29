@@ -8,6 +8,7 @@
   var KEY = app.getAttribute('data-key');
   var URLS = {
     case_interview: app.getAttribute('data-start') || '../case-practice/start/',
+    fit_interview: '../fit-interview/',
     academy: app.getAttribute('data-academy') || '../learn/',
     drills: app.getAttribute('data-maths') || '../maths/',
     expert: app.getAttribute('data-expert') || '../../expert/',
@@ -378,6 +379,7 @@
         add(t, el('b', null, s.title), s.optional ? el('span', 'rd-opt-tag', 'Optional') : null);
         add(c, t, el('p', 'muted', s.why));
         if (s.target && s.target !== 'assessment' && URLS[s.target]) c.appendChild(link(s.target === 'academy' ? 'Open Mada Academy' : s.target === 'case_interview' ? 'Start an interview' : s.target === 'drills' ? 'Open Case Math Mastery' : s.target === 'expert' ? 'See Mada coaches' : 'Open', URLS[s.target], 'btn btn-ghost btn-sm'));
+        if (s.kind === 'fit_interview') c.appendChild(link('Start a fit interview', URLS.fit_interview, 'btn btn-ghost btn-sm'));
         if (s.target === 'assessment') c.appendChild(btn('Retake the assessment', 'btn btn-ghost btn-sm', retake));
         g.appendChild(c);
       });
