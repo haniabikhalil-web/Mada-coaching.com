@@ -1610,7 +1610,7 @@ body.ln-focus #learn-app{padding-top:24px}
 .rp-acc-panel[hidden]{display:none}
 .rp-consent .rp-check{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .rp-check a{color:var(--cobalt);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.rp-form .btn:disabled{opacity:.45;cursor:not-allowed}
+.rp-form .btn:disabled,.ln-exercise .btn:disabled,.ln-complete .btn:disabled{opacity:.45;cursor:not-allowed}
 
 /* AI interview footer: three equal information cards and the brand line */
 .m-info{margin-top:40px}
@@ -1833,6 +1833,7 @@ button.wl-prow:focus-visible{outline:3px solid var(--cobalt-tint);outline-offset
 .vp-parts-wrap{margin:16px 0 0}
 /* Pause and solve: the question a Module 6 case video stops on. It sits under the frozen frame, so the exhibit stays on screen. */
 .vp-cp-mode{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 8px 0}
+.vp-cp-mode[hidden]{display:none}
 .vp-cp-mode-t{font-size:13px;color:var(--on-navy-eyebrow)}
 .vp-cp{margin:14px 0 0;padding:18px;border-radius:14px;background:#fff;border:1px solid var(--line)}
 .vp-cp-k{margin:0;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold,#C9872E)}

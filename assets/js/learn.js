@@ -183,7 +183,7 @@
     clear(app);
     var wrap = el('div', 'ln-level');
     add(wrap, el('h2', null, changing ? 'Change your level' : 'Where are you starting from?'),
-      el('p', 'muted', 'This adjusts the explanations, the examples and how demanding the exercises are. You can change it any time.'));
+      el('p', 'muted', 'This sets how detailed your feedback is and how much help Nour gives. A few lessons and exercises change too. You can switch any time.'));
     var grid = el('div', 'ln-level-grid');
     LEVELS.forEach(function (l) {
       var card = el('button', 'card ln-level-card' + (dash && dash.level === l.id ? ' is-current' : ''));
@@ -227,7 +227,7 @@
     clear(app);
     var cur = dash.curriculum, prog = cur.progress, mini = dash.mini, full = dash.entitlement.full;
     var mods = dash.modules;
-    var r = dash.readiness && dash.readiness.overall !== null && mini.finished ? dash.readiness : null;
+    var r = dash.readiness && dash.readiness.overall !== null && (mini.finished || mini.result) ? dash.readiness : null;
     var nextLesson = cur.next ? lessonInfo(cur.next.lesson) : null;
     var firstDone = mods.some(function (m) { return m.completed; });
 
@@ -248,6 +248,11 @@
     var res = resumeTarget();
     if (res) {
       title = res.title; sub = res.sub; cta = ctaBtn(go, res.open);
+    } else if (introDone && mini.unlocked && !mini.finished && !mini.result) {
+      // Before the next module: 87 more lessons follow, and the assessment is what the first six lessons lead to.
+      title = 'Introduction complete. Take the Foundations Assessment';
+      sub = 'A short mini case that applies all six lessons. It measures foundation skills only.';
+      cta = ctaBtn(mini.started ? 'Continue the case' : 'Start assessment', function () { miniOpen(); });
     } else if (nextLesson) {
       var nm = null;
       cur.stages.forEach(function (st) { st.modules.forEach(function (x) { if (x.id === cur.next.module) nm = x; }); });
@@ -258,10 +263,6 @@
         title = 'You have finished the free lessons'; sub = 'Lessons 3 to 6, the videos and the Foundations Assessment come with a Mada AI Prep Pass.';
         cta = ctaBtn('See Prep Pass plans', seeAcademy);
       } else cta = ctaBtn(go, function () { openModule(nextLesson.key); });
-    } else if (introDone && mini.unlocked && !mini.finished) {
-      title = 'Introduction complete. Take the Foundations Assessment';
-      sub = 'A short mini case that applies all six lessons. It measures foundation skills only.';
-      cta = ctaBtn(mini.started ? 'Continue the case' : 'Start assessment', function () { miniOpen(); });
     } else if (introDone) {
       title = 'Introduction to Case Solving is complete';
       sub = 'Well done. Put it into practice in a case interview, or keep going with the videos.';
@@ -328,7 +329,7 @@
     var asec = el('section', 'ln-section');
     var ah = el('div', 'ln-sec-head'); ah.appendChild(el('h2', 'ln-h2', 'Assessments')); asec.appendChild(ah);
     asec.appendChild(miniSection(r));
-    asec.appendChild(el('p', 'ln-note', 'The Academy will add a Final Assessment in Stage 5. Until then, no score here describes overall interview readiness.'));
+    asec.appendChild(el('p', 'ln-note', 'The Final Assessment is the last module, in Stage 5. No score here describes overall interview readiness.'));
     app.appendChild(asec);
 
     var more = el('section', 'ln-section'); more.setAttribute('aria-label', 'Practise more');
@@ -510,10 +511,10 @@
         inputs[f.id] = i; add(row, lab, i); form.appendChild(row);
       });
     } else if (cp.kind === 'choice') {
-      (cp.options || []).forEach(function (o, i) {
-        var b = btn(o, 'vp-cp-opt', function () {
+      shuffled(cp.options || []).forEach(function (i) {   // i stays the option's own number: the server marks by it
+        var b = btn(cp.options[i], 'vp-cp-opt', function () {
           chosen.i = i;
-          Array.prototype.forEach.call(form.children, function (c, j) { c.classList.toggle('is-on', i === j); c.setAttribute('aria-pressed', i === j ? 'true' : 'false'); });
+          Array.prototype.forEach.call(form.children, function (c) { c.classList.toggle('is-on', c === b); c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
         });
         b.setAttribute('aria-pressed', 'false'); form.appendChild(b);
       });
@@ -973,7 +974,8 @@
     var openId = lastV ? lastV.module : w.modules[0] && w.modules[0].id;
     w.modules.forEach(function (m) {
       var d = document.createElement('details'); d.className = 'ln-stage wl-mod'; d.id = 'wl-mod-' + m.id;
-      if (m.id === openId) d.open = true;
+      // On a phone the open list was over four screens of video cards, so there every video group starts closed.
+      if (m.id === openId && !(window.matchMedia && window.matchMedia('(max-width:640px)').matches)) d.open = true;
       var sm = document.createElement('summary');
       var vids = m.videos.map(function (id) { return byId[id]; }).filter(Boolean);
       var launched = vids.some(function (v) { return v.status === 'available'; });
@@ -1052,7 +1054,11 @@
         var l = lessonInfo(k); if (!l) return;
         list.appendChild(moduleCard(l, i, cur_next(k)));
       });
-      box.appendChild(list);
+      // Only the module you are on opens by itself. With every lesson card open, this page was 14 phone screens long.
+      var ld = document.createElement('details'); ld.className = 'ln-covers ln-am-lessons';
+      ld.open = m.draft || m.lessons.some(cur_next) || (!dash.curriculum.next && m.order === 1);
+      add(ld, el('summary', null, 'Lessons in this module'), list);
+      box.appendChild(ld);
     } else {
       var d = document.createElement('details'); d.className = 'ln-covers';
       d.appendChild(el('summary', null, 'What it will cover'));
@@ -1098,9 +1104,9 @@
       left.appendChild(lock);
     }
     sec.appendChild(left);
-    if (m.finished && r) {
+    if (r) {
       var sc = el('div', 'ln-final-score');
-      add(sc, el('span', 'ln-final-label', 'Foundations Score'),
+      add(sc, el('span', 'ln-final-label', m.finished ? 'Foundations Score' : 'Your last Foundations Score'),
         add(el('span', 'ln-final-n'), document.createTextNode(String(Math.round(r.overall))), el('small', null, '/100')),
         r.band ? el('span', 'ln-final-band', r.band.label) : null);
       sec.appendChild(sc);
@@ -1158,12 +1164,25 @@
     spin('Opening the lesson…');
     fn('learn-state', { action: 'module', module: key }).then(function (r) {
       if (r.status === 401) return expired();
-      if (r.status === 403) { load(); return; }
+      if (r.status === 403) return lockedLesson(key);
       if (!r.ok) return failed(function () { openModule(key, goTo); }, errText(r));
       moduleCache[key] = r.json.module; moduleCache[key].practice = r.json.practice || []; remember('lesson', key);
       draw(function () { showModule(key); top(); }, function () { openModule(key, goTo); });
       if (goTo === 'exercise') { var ex = app.querySelector('.ln-exercise'); if (ex) ex.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
+  }
+  /** A lesson the server will not open on this plan, reached by a link (an interview report suggests lessons to everyone). Say so, and offer a way on. */
+  function lockedLesson(key) {
+    draw(function () {
+      clear(app); focusMode(false);
+      var info = infoFor(key), c = el('div', 'card mx-card ln-lockedpage');
+      add(c, el('p', 'eyebrow', 'Included in the Prep Pass'), el('h2', 'ln-title', info ? info.title : 'This lesson is part of the full course'));
+      if (info && info.objective) c.appendChild(el('p', 'lede', info.objective));
+      c.appendChild(el('p', 'muted', 'This lesson is not part of the free introduction. A Mada AI Prep Pass opens every lesson, with feedback on your exercises.'));
+      var go = el('a', 'btn btn-primary', 'See Prep Pass plans'); go.href = PRICING;
+      add(c, add(el('div', 'btn-row'), go, btn('Go to the free lessons', 'btn btn-ghost', function () { load(); })));
+      app.appendChild(c); top();
+    }, load);
   }
   function infoFor(key) {
     var all = dash.modules.concat(dash.extraLessons || []);
@@ -1255,7 +1274,7 @@
         load();
       });
     });
-    var note = el('p', 'muted small', attempted ? 'To complete a lesson you need 75% or more on each exercise. Retry as often as you like and use the hints.' : 'Try the exercise first. To complete a lesson you need 75% or more on each exercise, and you can retry as often as you like.');
+    var note = el('p', 'muted small ln-complete-rule', (attempted ? '' : 'Try the exercise first. ') + completionRule(m));
     complete.disabled = !attempted && !(info && info.completed);
     foot.appendChild(el('h3', null, 'Finished this lesson?'));
     add(foot, complete, note);
@@ -1296,6 +1315,15 @@
       layout.appendChild(side);
     }
     app.appendChild(layout);
+  }
+  /** What it takes to complete a lesson, in words that match the server's rule for its kind of exercise. */
+  function triesPerExercise() { return (dash.limits && dash.limits.exerciseAttempts) || null; }   // null: a server that does not say
+  function completionRule(m) {
+    var numeric = m.exercises.some(function (e) { return e.numeric; }), written = m.exercises.some(function (e) { return !e.numeric; }), n = triesPerExercise();
+    var t = [];
+    if (numeric) t.push('To complete this lesson, get every number right. You can try again as often as you need.');
+    if (written) t.push('To complete this lesson, score 75% or more on the written exercise.' + (n ? ' You have ' + n + ' tries. If you use them all, you can still complete the lesson and move on with the score you have.' : ' Use the hints and try again if you need to.'));
+    return t.join(' ');
   }
   function pnBtn(label, title, key, dir) {
     var b = el('button', 'ln-pn ' + dir); b.type = 'button';
@@ -1799,18 +1827,26 @@
     return null;
   }
 
+  /** The numbers 0 to n-1 in a random order. In the lesson files the right answer is nearly always the same option. */
+  function shuffled(list) {
+    var a = list.map(function (_, i) { return i; });
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
   function quiz(b) {
     var box = el('div', 'ln-quiz');
     add(box, el('b', 'ln-col-h', 'Quick check'), el('p', 'ln-q', b.question));
     var out = el('p', 'ln-quiz-out'); out.setAttribute('aria-live', 'polite');
     var opts = el('div', 'ln-opts');
-    b.options.forEach(function (o, i) {
-      var ob = btn(o, 'ln-opt', function () {
+    var right = null;
+    shuffled(b.options).forEach(function (i) {
+      var ob = btn(b.options[i], 'ln-opt', function () {
         var all = opts.querySelectorAll('.ln-opt');
-        for (var k = 0; k < all.length; k++) { all[k].disabled = true; if (k === b.answer) all[k].classList.add('is-right'); }
+        for (var k = 0; k < all.length; k++) { all[k].disabled = true; if (all[k] === right) all[k].classList.add('is-right'); }
         if (i !== b.answer) ob.classList.add('is-wrong');
         out.textContent = (i === b.answer ? 'Correct. ' : 'Not quite. ') + b.why;
       });
+      if (i === b.answer) right = ob;
       opts.appendChild(ob);
     });
     add(box, opts, out);
@@ -1901,7 +1937,7 @@
       lab.appendChild(inp); form.appendChild(lab); inputs[p.id] = inp;
     });
     card.appendChild(form);
-    card.appendChild(el('p', 'muted small', 'Rounded answers are fine: anything within about 2% counts. Use the calculator if it helps.'));
+    card.appendChild(el('p', 'muted small', 'Rounded answers are fine: anything within about 2% counts. Check the unit in brackets. Use the calculator if it helps.'));
     var status = el('p', 'ln-status muted small'); status.setAttribute('aria-live', 'polite');
     var result = el('div', 'ln-feedback'), hintBox = el('div', 'ln-hints'), model = el('div', 'ln-model');
     var hintsShown = 0;
@@ -2005,14 +2041,22 @@
         send.disabled = false;
         if (r.status === 401) return expired();
         if (!r.ok) { status.textContent = errText(r, 'Feedback could not be written just now. Your work is kept; try again.'); return; }
-        status.textContent = 'Attempt ' + r.json.attempt_no + ' saved.';
+        status.textContent = savedLine(r.json.attempt_no);
+        if (outOfTries(r.json.attempt_no)) { send.disabled = true; }
         dash.exercises[ex.key] = { count: r.json.attempt_no, latest: { attempt_no: r.json.attempt_no, feedback: r.json.feedback } };
         showFeedback(result, r.json.feedback, r.json.attempt_no);
-        send.textContent = 'Get feedback on a new attempt';
+        send.textContent = outOfTries(r.json.attempt_no) ? 'No tries left' : 'Get feedback on a new attempt';
         result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         refreshComplete();
       });
     });
+    function outOfTries(n) { var max = triesPerExercise(); return !!(max && n >= max); }
+    function savedLine(n) {
+      var max = triesPerExercise();
+      if (!max) return 'Attempt ' + n + ' saved.';
+      return n >= max ? 'That was your last try. Read the model answer, then complete the lesson below.' : 'Attempt ' + n + ' of ' + max + ' saved.';
+    }
+    if (saved && outOfTries(saved.count)) { send.disabled = true; send.textContent = 'No tries left'; status.textContent = 'You have used all ' + triesPerExercise() + ' tries. Read the model answer, then complete the lesson below.'; }
     var hintBtn = btn('Give me a hint', 'btn btn-ghost', function () {
       if (hintsShown >= ex.hints.length) { status.textContent = 'That is all the hints. Try the model answer if you are stuck.'; return; }
       hintBox.appendChild(el('p', 'ln-hint', 'Hint ' + (hintsShown + 1) + ': ' + ex.hints[hintsShown])); hintsShown++;
@@ -2053,6 +2097,8 @@
       var info = infoFor(key); if (info) info.attempted = ok;
     }
     cur.disabled = false;
+    var rule = document.querySelector('.ln-complete-rule');
+    if (rule) rule.textContent = rule.textContent.replace('Try the exercise first. ', '');
   }
   // Feedback, structured: the verdict in one line, what worked and what to improve side by side, one thing to try next,
   // and the per-skill ratings tucked behind a disclosure so the first view is short.

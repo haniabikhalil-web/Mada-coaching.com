@@ -103,7 +103,9 @@
     manage.addEventListener('click', function () { openPortal(manage); });
     var out = el('button', 'btn btn-ghost btn-sm', 'Sign out'); out.type = 'button';
     out.addEventListener('click', function () { S.clear(); token = null; if (started) { location.href = location.pathname; } else { clear(bar); signInForm(); } });
-    wrap.appendChild(manage); wrap.appendChild(out);
+    // renewsOn comes only with a monthly maths plan of one's own. A Prep Pass has nothing to manage, and the billing page would only fail.
+    if (st.renewsOn) wrap.appendChild(manage);
+    wrap.appendChild(out);
     bar.appendChild(wrap);
   }
 
