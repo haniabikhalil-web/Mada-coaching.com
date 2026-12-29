@@ -355,7 +355,7 @@
   function remember(kind, key, position, completed) {
     var old = actFor(kind, key);
     var row = { kind: kind, item_key: key, position_secs: position === undefined ? null : Math.round(position), completed: !!(completed || (old && old.completed)), updated_at: new Date().toISOString() };
-    function put(list) { return [row].concat(list.filter(function (a) { return !(a.kind === kind && a.item_key === key); })).slice(0, 200); }
+    function put(list) { return [row].concat(list.filter(function (a) { return !(a.kind === kind && a.item_key === key); })).slice(0, 500); }
     try { localStorage.setItem(ACT_KEY, JSON.stringify({ email: email, items: put(localActs()) })); } catch (e) {}
     if (dash && Array.isArray(dash.activity)) dash.activity = put(dash.activity);
     // Only a server that sends the content map can store this.
@@ -492,7 +492,7 @@
   function cpDone(id) { var a = actFor('checkpoint', id); return !!(a && a.completed); }
   function noteCheckpoint(id, done) {
     var row = { kind: 'checkpoint', item_key: id, position_secs: null, completed: !!done, updated_at: new Date().toISOString() };
-    function put(l) { return [row].concat(l.filter(function (a) { return !(a.kind === 'checkpoint' && a.item_key === id); })).slice(0, 200); }
+    function put(l) { return [row].concat(l.filter(function (a) { return !(a.kind === 'checkpoint' && a.item_key === id); })).slice(0, 500); }
     try { localStorage.setItem(ACT_KEY, JSON.stringify({ email: email, items: put(localActs()) })); } catch (e) {}
     if (dash && Array.isArray(dash.activity)) dash.activity = put(dash.activity);
   }
@@ -747,7 +747,7 @@
     var ps = partsOf(v), cur = ps ? (ps.filter(function (p) { return p.n === partN; })[0] || partToOpen(v)) : null;
     var stage = el('div', 'vp-stage'), vid = null, saved = 0, timer = null;
     // Pause-and-solve: the stops for the part being played, those already solved left out, and the panel currently open.
-    var stops = [], atStop = null, straight = false;
+    var stops = [], atStop = null, straight = false, chapters = [];
     try { straight = localStorage.getItem('mada_cp_straight') === '1'; } catch (e) {}
     function key() { return cur ? cur.id : v.id; }
     function keep(done) {
@@ -764,6 +764,12 @@
     function openStop(cp) {
       if (atStop) return;
       if (vid) vid.pause();
+      // In full screen the question would sit hidden behind a video that has just stopped for no visible reason.
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+        else if (vid && vid.webkitDisplayingFullscreen && vid.webkitExitFullscreen) vid.webkitExitFullscreen();
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (e) {}
       stops = stops.filter(function (c) { return c.id !== cp.id; });
       drawMode();
       atStop = checkpointPanel(cp, function () {
@@ -797,10 +803,12 @@
     function drawMode() {
       mode.hidden = !stops.length;
       if (!stops.length) return;
-      modeTxt.textContent = straight ? 'Watching straight through' : stops.length === 1 ? 'One point in this part stops for you to solve' : stops.length + ' points in this part stop for you to solve';
+      modeTxt.textContent = straight ? 'Watching straight through' : (stops.length === 1 ? 'One point in this ' + (ps ? 'part' : 'video') + ' stops' : stops.length + ' points in this ' + (ps ? 'part' : 'video') + ' stop') + ' for you to solve';
       modeBtn.textContent = straight ? 'Solve along' : 'Watch straight through';
     }
     o.box.appendChild(stage);
+    // Videos 23 to 40 run ten minutes or more: chapters let a learner take one piece at a time, or come back to one.
+    var chap = el('div', 'vp-chap'); chap.hidden = true; o.box.appendChild(chap);
     var nav = el('div', 'vp-nav'); o.box.appendChild(nav);
     var plist = null;
     if (ps) {
@@ -819,6 +827,31 @@
       nav.appendChild(el('span'));
       if (ps && i < ps.length - 1) nav.appendChild(btn('Next part →', 'vp-navbtn', function () { go(ps[i + 1]); }));
       else if (next) nav.appendChild(btn('Next video →', 'vp-navbtn', function () { o.shut(); openWatch(next); }));
+    }
+    function drawChapters() {
+      clear(chap); chap.hidden = chapters.length < 2;
+      if (chap.hidden) return;
+      var list = el('ol', 'vp-chap-l');
+      chapters.forEach(function (c, i) {
+        var b = btn('', 'vp-chap-b', function () {
+          if (!vid) return;
+          closeStop(); cancelNext();
+          vid.currentTime = c.at + (i ? 0.1 : 0);
+          var go = vid.play(); if (go && go.catch) go.catch(function () {});
+          try { stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        });
+        add(b, el('span', 'vp-chap-n', Math.floor(c.at / 60) + ':' + ('0' + Math.floor(c.at % 60)).slice(-2)), el('span', null, c.title));
+        list.appendChild(add(el('li'), b));
+      });
+      add(chap, el('h3', 'vp-parts-h', 'Chapters'), list);
+      markChapter();
+    }
+    function markChapter() {
+      if (chap.hidden || !vid) return;
+      var now = 0; chapters.forEach(function (c, i) { if (vid.currentTime >= c.at) now = i; });
+      Array.prototype.forEach.call(chap.querySelectorAll('.vp-chap-b'), function (b, i) {
+        if (i === now) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
     }
     function drawParts() {
       if (!plist) return;
@@ -907,6 +940,7 @@
         clear(stage);
         var a = actFor('video', asked), from = saved || (a && !a.completed && a.position_secs) || 0, lastSave = 0;
         stops = (r.json.checkpoints || []).filter(function (c) { return !cpDone(c.id); });
+        chapters = r.json.chapters || [];
         closeStop(); drawMode();
         var me = vid = document.createElement('video');
         vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.preload = 'metadata';
@@ -915,10 +949,16 @@
         vid.addEventListener('loadedmetadata', function () { if (vid !== me) return; if (from > 5 && from < vid.duration - 5) vid.currentTime = from; remember('video', asked, vid.currentTime || 0, false); });
         vid.addEventListener('timeupdate', function () {
           if (vid !== me) return;
+          markChapter();
           if (Math.abs(vid.currentTime - lastSave) >= 15) { lastSave = vid.currentTime; keep(false); }
           if (!atStop && !straight) {
             var due = null;
-            for (var i = 0; i < stops.length; i++) if (stops[i].at !== null && vid.currentTime >= stops[i].at) { due = stops[i]; break; }
+            for (var i = 0; i < stops.length; i++) {
+              if (stops[i].at === null || vid.currentTime < stops[i].at) continue;
+              // In a long video, a question is asked when playing reaches it. Someone who jumped past it, or came back halfway, is left alone.
+              if (!ps && vid.currentTime - stops[i].at > 3) continue;
+              due = stops[i]; break;
+            }
             if (due) openStop(due);
           }
         });
@@ -937,6 +977,7 @@
         if (r.json.captions) { var tr = document.createElement('track'); tr.kind = 'captions'; tr.label = 'English'; tr.srclang = 'en'; tr.src = r.json.captions; tr.default = true; vid.appendChild(tr); }
         vid.src = r.json.url;
         stage.appendChild(vid);
+        drawChapters();
       });
     }
     if (ps) show(); else drawNav();
