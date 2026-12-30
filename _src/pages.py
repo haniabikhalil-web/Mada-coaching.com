@@ -1307,7 +1307,7 @@ def coaches():
   <div class="wrap">
     <div class="section-head reveal"><p class="eyebrow">How we choose coaches</p><h2>Who coaches at Mada</h2></div>
     <div class="grid g3">
-      <div class="card reveal">{icon('target')}<h3>Where they&rsquo;ve worked</h3><p>Coaches come from MBB, Tier 2 strategy firms such as Strategy&amp;, Oliver Wyman, Kearney, Roland Berger and Arthur D. Little, and Big Four strategy practices. Some are current consultants coaching alongside their role.</p></div>
+      <div class="card reveal">{icon('target')}<h3>Where they&rsquo;ve worked</h3><p>Coaches come from MBB, Tier 2 strategy firms such as Strategy&amp;, Oliver Wyman, Kearney and Arthur D. Little, and Big Four strategy practices. Some are current consultants coaching alongside their role.</p></div>
       <div class="card reveal">{icon('badge')}<h3>How they&rsquo;re vetted</h3><p>Every coach is vetted by the Mada team before joining. We look for people who have interviewed or hired, and who can give direct, specific feedback.</p></div>
       <div class="card reveal">{icon('link')}<h3>How you&rsquo;re matched</h3><p>The Mada team matches every candidate to a coach based on target firms, office, level and the step you&rsquo;re at. If you have a preference, tell us on the intro call.</p></div>
     </div>

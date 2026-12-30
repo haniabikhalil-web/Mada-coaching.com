@@ -140,7 +140,7 @@ COACHES = [
      'linkedin': 'https://www.linkedin.com/in/ana-bonilla-albornoz/'},
     {'name': 'Nicolas Khoriati', 'photo': 'nicolas.jpg', 'role': 'Consultant',
      'prev': 'Strategy&amp;',
-     'edu': ['MBA candidate, INSEAD', 'BSc Economics, Saint Joseph University of Beirut'], 'count': '20+',
+     'edu': ['MBA, INSEAD', 'BSc Economics, Saint Joseph University of Beirut'], 'count': '20+',
      'linkedin': 'https://www.linkedin.com/in/nicolas-khoriati/'},
     {'name': 'Alberto Sinibaldi', 'photo': 'alberto.jpg', 'role': 'Consultant',
      'prev': 'Boston Consulting Group &middot; Oliver Wyman',
