@@ -2,7 +2,9 @@
 
 - Pages are generated: edit `_src/`, run `python3 _src/build.py`, commit both. Bump `VERSION` in `_src/config.py` when CSS or JS changes.
 - `main` is the live site, about a minute after a merge. There is no staging. `main` is protected: every change is a pull request, and the
-  "check" run must pass first, for the owner too. Merge only when Hani says so.
+  "check" run must pass first, for the owner too. Who can say yes to a merge
+  (agreed 30 Dec 2026): Nicolas merges Academy content, wording and bug fixes himself once the check is green. Anything that touches
+  payments, prices, access rights or customer emails still waits for Hani's yes. So does everything else, until they agree the rest.
 
 ## Payments come first
 Any change near pricing, checkout, sign-in or My Mada follows `docs/payment-release-checklist.md`.
