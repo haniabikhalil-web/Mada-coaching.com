@@ -181,3 +181,30 @@ def faq(pairs):
 def about():
     return _block({'@context': 'https://schema.org',
                    '@graph': [organization(), breadcrumb('about', 'About')]})
+
+
+def guides_index(items):
+    """items: (title, path) for every guide the page links to."""
+    return _block({'@context': 'https://schema.org', '@graph': [{
+        '@type': 'ItemList',
+        'name': 'Free consulting recruiting guides',
+        'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': t, 'url': _url(p + '/')}
+                            for i, (t, p) in enumerate(items)],
+    }, breadcrumb('resources', 'Resources')]})
+
+
+def guide(path, title, description, updated):
+    """One guide. The author is the organisation: no person is named on the page, so none is named here."""
+    crumbs = breadcrumb('resources', 'Resources')
+    crumbs['itemListElement'].append({'@type': 'ListItem', 'position': 3, 'name': title, 'item': _url(path + '/')})
+    return _block({'@context': 'https://schema.org', '@graph': [{
+        '@type': 'Article',
+        'headline': title,
+        'description': description,
+        'dateModified': updated,
+        'inLanguage': 'en',
+        'mainEntityOfPage': _url(path + '/'),
+        'author': organization(),
+        'publisher': {'@id': ORG_ID},
+        'image': _url('assets/img/og.png'),
+    }, crumbs]})

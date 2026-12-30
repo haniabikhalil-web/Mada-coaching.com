@@ -57,6 +57,10 @@ for p in sorted(pages):
 print('== metadata')
 PUBLIC = {'/', '/how-it-works/', '/expert/', '/academy/', '/ai/', '/pricing/', '/coaches/', '/about/', '/resources/', '/book/',
           '/privacy/', '/terms/', '/refunds/', '/cookies/'}
+# every guide has its own page, listed once in _src/guides_data.py
+sys.path.insert(0, os.path.join(ROOT, '_src'))
+from guides_data import PAGES as GUIDE_PAGES
+PUBLIC |= {f'/resources/{v[0]}/' for v in GUIDE_PAGES.values()}
 sitemap = set(re.findall(r'<loc>https?://[^/]+(/[^<]*)</loc>', open(os.path.join(ROOT, 'sitemap.xml')).read()))
 for p in sorted(pages):
     u, s = url_of(p), open(p).read()
@@ -87,6 +91,14 @@ for what, pat in (('title', r'<title>(.+?)</title>'), ('description', r'<meta na
         if m: seen[m.group(1)].append(u)
     for v, us in seen.items():
         if len(us) > 1: bad('duplicate', f'same {what} on {", ".join(us)}: {v[:60]}')
+
+print('== guides')
+for gid, (slug, _, related) in GUIDE_PAGES.items():
+    f = os.path.join(ROOT, 'resources', slug, 'index.html')
+    if not os.path.exists(f): bad('guide', f'no page for {gid}'); continue
+    if open(f).read().count('<h1>') != 1: bad('guide', f'{slug} should have one h1')
+    if f'id="{gid}"' not in open(os.path.join(ROOT, 'resources', 'index.html')).read(): bad('guide', f'old link #{gid} no longer lands on the index')
+    if gid in related: bad('guide', f'{slug} recommends itself')
 
 print('== retired services still named')
 RETIRED = ['CV &amp; LinkedIn', 'CV & LinkedIn', 'Offer Evaluation', 'Mock Interview + Feedback',

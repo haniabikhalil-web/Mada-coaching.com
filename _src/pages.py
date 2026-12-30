@@ -638,7 +638,7 @@ def ai():
     star = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in
                    (('Situation', 'A student event lost its main sponsor.'), ('Your part', 'You rebuilt the budget and approached new backers.'), ('Result', 'The event ran on the planned date.')))
     prep_vis = f'<p class="mai-q">Tell me about a time you led through a setback.</p><div class="mai-tabs" aria-hidden="true">{lengths}</div><dl class="mai-star">{star}</dl>'
-    guide = u('resources') + '#guide-how-to-build-a-star-story-bank'
+    guide = u('resources/star-story-bank')
     prepare = stage('prepare', 'doc', 'Prepare', 'Craft Your Stories', prep_vis, 'Turn what you have done into fit interview answers that hold up to follow-ups.',
                     ['Guided questions from Nour until your own part is clear', 'A full story and shorter versions of it', 'Saved stories you can edit and return to'],
                     'First story free, more with any Prep Pass' if stories else 'Not open yet. Our guide is free to read today.',
@@ -1435,22 +1435,26 @@ def subscribe_block(ctx):
 </section>'''
 
 
+def _guide_paths():
+    from guides_data import PAGES, guide_path
+    return [guide_path(i) for i in PAGES]
+
+
+GUIDE_CATS = {'consulting': 'Consulting recruiting', 'gcc': 'Middle East recruiting', 'career': 'Career strategy'}
+
+
 def resources():
-    from guides_data import GUIDES
-    import re
+    """The index of guides. Each card keeps the old #guide-... id, so links shared before the guides had their own pages still land on it."""
+    from guides_data import GUIDES, PAGES, guide_path
     ctx = Ctx('resources')
     u = ctx.url
-    names = {'consulting': 'Consulting recruiting', 'gcc': 'Middle East recruiting', 'career': 'Career strategy'}
-
-    def fix(b):
-        return re.sub(r'\{\{([^}]*)\}\}', lambda m: u(m.group(1)), b)
     cats = []
-    for cat, label in names.items():
-        items = ''.join(f'''<details id="{g['id']}"><summary>{g['title']}<span class="meta">{g['mins']}</span></summary>
-<div class="answer guide-body">{fix(g['body'])}</div></details>''' for g in GUIDES if g['cat'] == cat)
-        cats.append(f'<div class="guide-cat" data-cat="{cat}"><h3>{label}</h3><div class="faq">{items}</div></div>')
+    for cat, label in GUIDE_CATS.items():
+        items = ''.join(f'''<li id="{g['id']}"><a href="{u(guide_path(g['id']))}"><b>{g['title']}</b><span>{PAGES[g['id']][1]}</span><small>{g['mins']}</small></a></li>'''
+                        for g in GUIDES if g['cat'] == cat)
+        cats.append(f'<div class="guide-cat" data-cat="{cat}"><h2>{label}</h2><ul class="guide-list">{items}</ul></div>')
     filters = '<button class="filter" type="button" data-cat="all" aria-pressed="true">All guides</button>' + ''.join(
-        f'<button class="filter" type="button" data-cat="{c}" aria-pressed="false">{l}</button>' for c, l in names.items())
+        f'<button class="filter" type="button" data-cat="{c}" aria-pressed="false">{l}</button>' for c, l in GUIDE_CATS.items())
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Resources</p>
@@ -1472,7 +1476,46 @@ def resources():
 '''
     page('resources', 'Free consulting recruiting guides',
          'Free guides on consulting CVs, case and fit interviews, networking, Saudi and UAE recruiting, offers and your first 90 days in consulting.',
-         body, ctx, extra_js=('js/subscribe.js',))
+         body, ctx, extra_js=('js/subscribe.js',), ld=SEO.guides_index([(g['title'], guide_path(g['id'])) for g in GUIDES]))
+
+
+def guides():
+    """One page per guide: its own address, title, description and structured data, so each question can be found in a search."""
+    import re
+    from datetime import date
+    from guides_data import GUIDES, PAGES, SEARCH_TITLE, UPDATED, guide_path
+    by_id = {g['id']: g for g in GUIDES}
+    assert set(by_id) == set(PAGES), 'every guide needs an address in guides_data.PAGES'
+    d = date.fromisoformat(UPDATED)
+    for g in GUIDES:
+        path = guide_path(g['id'])
+        _, desc, related = PAGES[g['id']]
+        ctx = Ctx(path)
+        u = ctx.url
+
+        def link(m):
+            t = m.group(1)
+            return u(guide_path(t[6:])) if t.startswith('guide:') else u(t)
+        # on its own page the guide's sections sit directly under the title, so they are h2, not h4
+        text = re.sub(r'<(/?)h4>', r'<\1h2>', re.sub(r'\{\{([^}]*)\}\}', link, g['body']))
+        more = ''.join(f'''<li><a href="{u(guide_path(r))}"><b>{by_id[r]['title']}</b><span>{PAGES[r][1]}</span><small>{by_id[r]['mins']}</small></a></li>''' for r in related)
+        body = f'''
+<header class="subhero"><div class="wrap">
+  <p class="eyebrow"><a href="{u('resources')}">Resources</a></p>
+  <h1>{g['title']}</h1>
+  <p class="lede">{g['mins']} &middot; Updated {d.day} {d:%B %Y}</p>
+</div></header>
+
+<section>
+  <div class="wrap narrow"><article class="guide-body guide-page">{text}</article></div>
+</section>
+<section class="tight" style="padding-top:0">
+  <div class="wrap narrow"><h2 class="guide-more">Read next</h2><ul class="guide-list">{more}</ul>
+  <p style="margin-top:20px"><a href="{u('resources')}">All guides</a></p></div>
+</section>
+{cta_band(ctx, 'Want this applied to your own situation?', 'A free 20-minute intro call is the quickest way to find out where to focus.')}
+'''
+        page(path, SEARCH_TITLE.get(PAGES[g['id']][0], g['title']), desc, body, ctx, ld=SEO.guide(path, g['title'], desc, UPDATED))
 
 
 # ---------------------------------------------------------------- book
@@ -1671,10 +1714,10 @@ def not_found():
 
 def build_all():
     not_found()
-    home(); how_it_works(); services(); academy(); ai(); pricing(); ai_case_practice(); ai_start(); ai_stories(); ai_fit_interview(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); book(); legal_pages(); thank_you()
+    home(); how_it_works(); services(); academy(); ai(); pricing(); ai_case_practice(); ai_start(); ai_stories(); ai_fit_interview(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); guides(); book(); legal_pages(); thank_you()
     root_files()
     return ['', 'how-it-works', 'expert', 'academy', 'ai', 'pricing', 'ai/case-practice', 'ai/case-practice/start', 'ai/stories', 'ai/fit-interview', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', 'book',
-            'privacy', 'terms', 'refunds', 'cookies', 'thank-you', '404']
+            'privacy', 'terms', 'refunds', 'cookies', 'thank-you', '404'] + _guide_paths()
 
 
 def root_files():
@@ -1684,9 +1727,11 @@ def root_files():
     # everything changed today is ignored. Update a page's date when you change what it says.
     pages_ = [('', '2026-12-05'), ('how-it-works/', '2026-12-05'), ('expert/', '2026-12-05'),
               ('academy/', '2026-12-17'), ('ai/', '2026-12-17'), ('pricing/', '2026-12-17'), ('coaches/', '2026-12-05'),
-              ('about/', '2026-12-05'), ('resources/', '2026-11-25'), ('book/', '2026-12-05'),
+              ('about/', '2026-12-05'), ('resources/', '2026-12-30'), ('book/', '2026-12-05'),
               ('privacy/', '2026-11-25'), ('terms/', '2026-12-17'), ('refunds/', '2026-12-17'),
               ('cookies/', '2026-11-25')]
+    from guides_data import PAGES, UPDATED, guide_path
+    pages_ += [(guide_path(i) + '/', UPDATED) for i in PAGES]
     urls = ''.join(f'  <url><loc>https://{C.DOMAIN}/{p}</loc><lastmod>{d}</lastmod></url>\n' for p, d in pages_)
     files = {
         'CNAME': C.DOMAIN + '\n',
