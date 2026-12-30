@@ -1071,7 +1071,6 @@ def ai_learn():
     </div>
     <h2 class="lp-sub" style="margin-top:44px">What you will cover</h2>
     <ul class="lp-topics">{topics_html}</ul>
-    <p class="muted small">The course is being released module by module. What is open today is listed once you sign in.</p>
   </div>
 </section>
 <section class="tight">
