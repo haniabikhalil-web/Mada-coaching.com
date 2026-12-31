@@ -134,7 +134,14 @@ async function run(browser, port) {
   // Product pages: the hero button lands on the prices, and on a phone the slim bar shows up only between the places that already have a price.
   for (const [page, zone, to] of [['/academy/', '#pricing', '?plan=academy90'], ['/ai/', '#pricing', '#pricing'], ['/expert/', '#services', '#services']]) {
     const v = await visit(browser, port, page, { mobile: true });
-    const bar = v.p.locator('[data-buy-bar]'), at = async sel => { await v.p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), sel); await v.p.waitForTimeout(350); };
+    const bar = v.p.locator('[data-buy-bar]'), at = async sel => {
+      // Pictures load as the page scrolls and push things down, so scroll again until the place stays in view, then let the bar settle.
+      for (let n = 0, still = 0; n < 20 && still < 3; n++) {
+        const y = await v.p.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 80) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); return false; } return true; }, sel);
+        still = y ? still + 1 : 0;
+        await v.p.waitForTimeout(150);
+      }
+    };
     check('phone bar', `${page}: hidden at the top`, !(await bar.isVisible()));
     const y = await v.p.evaluate(s => document.querySelector(s).getBoundingClientRect().top / innerHeight, zone);
     check('phone bar', `${page}: the prices start within one screen of the top`, y <= 1.05, y);
