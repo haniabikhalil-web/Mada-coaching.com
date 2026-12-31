@@ -277,8 +277,13 @@ def how_it_works():
     <div class="split">
       <div class="reveal"><p class="eyebrow">Between sessions</p>
         <h2>Keep learning and practising on your own</h2></div>
-      <div class="reveal"><p><b>Mada Academy</b> teaches you how to solve cases, with lessons, videos, marked exercises and case maths drills.</p>
-        <p><b>Mada AI Interviews</b> puts it into practice: realistic case and fit interviews with a scored report after each one, and a free readiness check.</p>
+      <div class="reveal">
+        <table class="two-way"><thead><tr><th scope="col"><span class="sr-only">Compare</span></th><th scope="col">Mada Academy</th><th scope="col">Mada AI Interviews</th></tr></thead>
+        <tbody><tr><th scope="row">For</th><td>Learning how to solve cases</td><td>Doing it in interview conditions</td></tr>
+        <tr><th scope="row">With</th><td>Lessons, videos, exercises and maths drills</td><td>Spoken case and fit interviews, and your stories</td></tr>
+        <tr><th scope="row">AI is your</th><td>Tutor</td><td>Interviewer, story coach and scorer</td></tr>
+        <tr><th scope="row">You see</th><td>How much of the course you have mastered</td><td>How you perform, and how ready you are</td></tr></tbody></table>
+        <p>They work on their own, and better together: your interview report names the lessons that cover what cost you marks.</p>
         <div class="btn-row" style="margin-top:24px"><a class="btn btn-light" href="{u('academy')}">Mada Academy</a><a class="btn btn-ghost" href="{u('ai')}">Mada AI Interviews</a></div></div>
     </div>
   </div>
@@ -547,6 +552,16 @@ def solo_card(ctx, pid, more):
 </article>'''
 
 
+LOOP = (('Learn', 'Study a topic in Mada Academy.'), ('Practise', 'Take a case on it in Mada AI Interviews.'),
+        ('Find the gap', 'Your report shows what cost you marks.'), ('Fix it', 'It names the lessons to revisit. Then take another case.'))
+
+
+def loop_strip():
+    """Why the two products are worth more together, on the pricing page only. The homepage tells the same story in its own section."""
+    steps = ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in LOOP)
+    return f'<div class="loop"><p class="loop-h">Why the two work better together</p><ol>{steps}</ol></div>'
+
+
 def plan_compare():
     """All five side by side. Reads PR.COMPARE, which lists only what works today. Closed until asked for, so the cards stay the first thing read."""
     def cell(v, pid):
@@ -625,7 +640,7 @@ def _pass_faq(ctx, extra=()):
     ac, iv, es, pr, co = (PR.PASSES[k] for k in PR.COMPARE_COLS)
     add = PR.ADDONS
     qs = [
-        ('Should I buy one product or a bundle?', f'{ac["name"]} (${ac["price"]}) teaches you how to solve cases. {iv["name"]} (${iv["price"]}) lets you practise interviews out loud and scores them. The {es["name"]} (${es["price"]}) is both together, for ${PR.apart("essential90") - es["price"]} less than buying them apart.'),
+        ('Should I buy one product or a bundle?', f'{ac["name"]} (${ac["price"]}) is for learning: lessons, videos, exercises, case maths and Nour as your tutor. {iv["name"]} (${iv["price"]}) is for practising: spoken interviews, scored reports and your stories, with Nour as your story coach. The {es["name"]} (${es["price"]}) is both together, for ${PR.apart("essential90") - es["price"]} less than buying them apart.'),
         ('What does Pro add to Essential?', f'{pr["interviews"]} interviews instead of {es["interviews"]}, {PR.hours(pr["nour_minutes"])} with Nour instead of {PR.hours(es["nour_minutes"])}, an improvement plan in every report, your progress by skill and how you compare with other candidates.'),
         ('How long does access last?', 'Everything bought online lasts 90 days from the day you pay. It ends on the date shown in My Mada and does not renew. Your reports and stories stay in your account afterwards.'),
         ('What counts as an AI interview?', 'One interview you have started and spoken in, case or fit, including if you leave early. Each scored interview comes with a report at no extra cost. If the call does not connect, or something fails on our side, you get the interview back. You can start up to 3 in 24 hours.'),
@@ -662,6 +677,7 @@ def pricing():
 <section class="pr-sec bg-mist" id="bundles" data-pricing-section="bundles"><div class="wrap">
   <div class="section-head"><h2>Preparation bundles</h2><p class="lede">Essential and Pro combine Mada Academy and Mada AI Interviews. Complete adds Mada Experts.</p></div>
   {plan_cards(ctx)}
+  {loop_strip()}
   {plan_compare()}
   {free_start_banner(ctx)}
 </div></section>
@@ -740,7 +756,7 @@ def ai():
     prep_vis = f'<p class="mai-q">Tell me about a time you led through a setback.</p><div class="mai-tabs" aria-hidden="true">{lengths}</div><dl class="mai-star">{star}</dl>'
     guide = u('resources') + '#guide-how-to-build-a-star-story-bank'
     prepare = stage('prepare', 'doc', 'Prepare', 'Craft Your Stories', prep_vis, 'Turn what you have done into fit interview answers that hold up to follow-ups.',
-                    ['Guided questions from Nour until your own part is clear', 'A full story and shorter versions of it', 'Saved stories you can edit and return to'],
+                    ['Guided questions from Nour until your own part is clear', 'A full story and shorter versions of it', 'My Stories keeps every answer, ready to edit'],
                     'First story free, then with Mada AI Interviews' if stories else 'Not open yet. Our guide is free to read today.',
                     (btn('Build a story', u('ai/stories'), 'fit_card', True) + btn('Read the story guide', guide, 'story_guide'))
                     if stories else btn('Read the story guide', guide, 'story_guide', True),
@@ -763,7 +779,7 @@ def ai():
     improve_vis = f'<ul class="mai-score">{rows}</ul><p class="mai-line"><b>Personalised next steps</b> Clear, actionable recommendations for each improvement area.</p>'
     improve = stage('improve', 'chart', 'Improve', 'Performance &amp; Feedback', improve_vis,
                     'See how you did and what to work on.',
-                    ['A scorecard with evidence for every skill', 'What you missed, and a stronger answer', 'With Pro: an improvement plan and your progress by skill'],
+                    ['A scorecard with evidence for every skill', 'A stronger answer, and the Academy lessons that cover the gap', 'With Pro: an improvement plan and your progress by skill'],
                     'A report after each completed, scored interview',
                     btn('Open my reports', u('ai/reports'), 'reports_card', True) + btn('Go to My Mada', u('ai/account'), 'account_card'))
 
@@ -1007,7 +1023,7 @@ def academy():
              ['Step-by-step calculations on screen', f'Case walkthroughs that stop and ask you {A.CHECKPOINTS} questions', 'Captions throughout', 'Rewatch any part at any time'], wt),
             ('chat', 'Talk with Nour', 'Your own consulting tutor.',
              'A conversational tutor who explains a concept another way, works through an example with you and pushes back on loose reasoning.',
-             ['Speak or type', 'Context from the lesson you are on', 'Hints in steps, never the answer first', 'Practise a mini case out loud'], tk)]
+             ['Speak or type', 'Context from the lesson you are on', 'Hints in steps, never the answer first', 'Works through business problems with you'], tk)]
     ways_html = ''.join(
         f'''<article class="ac-way reveal">
   <div class="ac-way-top">{icon(ic)}<h3>{title}</h3></div>
@@ -1058,8 +1074,12 @@ def academy():
       <p>The five complete case walkthroughs pause at {A.CHECKPOINTS} points and put the question to you: work out the profit bridge, size the market, give the recommendation. Answer it, then the video plays the model answer.</p></article>
     <article class="ac-do-card reveal">{icon('chart')}<h3>Exhibits to read</h3>
       <p>Charts and tables are drawn into the lessons themselves, so reading an exhibit is practised where it is taught rather than described in the abstract.</p></article>
-    <article class="ac-do-card reveal">{icon('mic')}<h3>A mini case out loud</h3>
-      <p>Finish the foundations and the Mini Case Challenge opens: a short case worked in stages, from clarifying questions to a recommendation.</p></article>
+    <article class="ac-do-card reveal">{icon('doc')}<h3>Assessments that find the gaps</h3>
+      <p>Finish the foundations and the Mini Case Challenge opens: a short case worked in stages, from clarifying questions to a recommendation. It scores each foundation skill, so you can see what to revisit.</p></article>
+    <article class="ac-do-card reveal">{icon('bolt')}<h3>Case maths drills</h3>
+      <p>Timed questions on percentages, growth, margins, breakeven, payback and market sizing, at three levels, with a worked solution after each.</p></article>
+    <article class="ac-do-card reveal">{icon('check') if 'check' in ICONS else icon('target')}<h3>Progress you can see</h3>
+      <p>Lessons completed, exercise results and how far you are through each module, in one place.</p></article>
   </div>
 </div></section>'''
 
@@ -1205,7 +1225,7 @@ def product_catalog(u):
              text='Upload your CV and get structured feedback on what consulting recruiters look for.'),
         dict(id='academy', kind='product', name='Mada Academy', icon='cap', status=status(C.LEARN_LIVE), href=u('ai/learn'),
              cta='Open Mada Academy', price=f'${C.ACADEMY_PRICE_USD}, or in a bundle',
-             text='Structured lessons and exercises to learn case solving step by step, with Talk with Nour, your AI coach, in every lesson.'),
+             text='Learn case solving step by step: lessons, videos and exercises, with Nour as your tutor.'),
         (dict(id='fit', kind='product', name='Fit Interview', icon='fit', status='live', href=u('ai/fit-interview'), cta='Start a fit interview',
               price='In Mada AI Interviews',
               text='Put your preparation to the test with a realistic AI interviewer and a detailed report.')

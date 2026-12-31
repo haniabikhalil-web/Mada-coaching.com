@@ -2,7 +2,7 @@
 // locked Academy lesson, a second behavioural story, or a purchase whose interviews or Nour time have run out. It is never opened on page
 // load and never while an interview is running (MadaUpgrade.hold). No countdowns, no fake scarcity.
 //
-//   MadaUpgrade.open({ context: 'free_report' | 'pro_report' | 'academy_lesson' | 'second_story' | 'allowance', kind: 'interviews' | 'nour', auto: true })
+//   MadaUpgrade.open({ context: 'free_report' | 'pro_report' | 'academy_lesson' | 'academy_from_report' | 'second_story' | 'allowance', kind: 'interviews' | 'nour', auto: true })
 //     auto:true is for a moment the page chose (the report appeared): shown once per context per browser session.
 //     auto omitted is for a click on a locked thing: always shown.
 //   MadaUpgrade.hold(true) while an interview is in progress, hold(false) afterwards.
@@ -31,6 +31,7 @@
   var COPY = {
     free_report: ['Ready for more practice?', 'Your free interview is done and your report is saved. Carry on with 15 more, each with a report, or take the full Academy with them. 90 days, one payment, no renewal.'],
     academy_lesson: ['This lesson is in the full Academy.', 'The first ' + P.free.academyLessons + ' lessons are free. Mada Academy opens every module, video and marked exercise. The passes add mock interviews.'],
+    academy_from_report: ['Study what cost you marks.', 'The lessons in your report are part of Mada Academy, with the videos and exercises that go with them. Your interviews and reports stay as they are.'],
     second_story: ['Add more stories to your story bank.', 'Your first story is free. Mada AI Interviews lets you build and refine more with Nour, and use them in fit interviews.'],
     pro_report: ['See what to fix first.', 'The Pro Pass adds an improvement plan to each report, with your priorities in order and an exercise for each, and shows your progress by skill. It opens the full version of the reports you already have.'],
     allowance_interviews: ['You have used your mock interviews.', 'Everything else you have stays open. You can add more interviews.'],

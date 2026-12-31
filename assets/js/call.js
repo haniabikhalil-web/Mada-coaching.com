@@ -748,7 +748,7 @@
         if (r.status === 401) return expire('Your session expired. Sign in again to see your report; it has also been emailed to you.');
         return r.json().then(function (j) {
           if (j.status === 'ready') {
-            window.MadaReport.render(j.report, app, undefined, j.difficulty, undefined, j.debrief, j.depth);
+            window.MadaReport.render(j.report, app, undefined, j.difficulty, j.study, j.debrief, j.depth);
             if (wasFree) {
               // The first (free) report is on screen. Offer more, once, a moment after the person has seen it.
               ev('free_interview_completed', { context: 'case' }); ev('free_report_viewed', { context: 'case' });

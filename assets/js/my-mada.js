@@ -463,7 +463,7 @@
       if (maths.error) failed('your Case Math Mastery');
       else if (mOn) {
         var pr = mathsProgress();
-        practice.push(tile(P('maths'), { owned: true, pill: 'Active', pillCls: 'good',
+        learning.push(tile(P('maths'), { owned: true, pill: 'Active', pillCls: 'good',
           text: pr ? pr.n + ' questions answered, ' + pr.pct + '% correct.' : undefined, note: renewal(maths.data),
           cta: { text: 'Open Case Math Mastery', href: MATHS_URL }, manage: maths.data.renewsOn ? portal('/functions/v1/maths-access') : null }));
       } else {
@@ -501,8 +501,8 @@
     if (paidAddon) app.appendChild(el('p', 'rp-notice', 'Payment received. Your add-on appears in your plan within a minute. If you do not see it, refresh this page.'));
     if (/[?&]canceled=1\b/.test(location.search)) app.appendChild(el('p', 'rp-notice', 'Checkout was cancelled. You have not been charged.'));
     if (planPanelEl) app.appendChild(planPanelEl);
-    if (learning.length) app.appendChild(group('My learning', learning));
-    if (practice.length) app.appendChild(group('My practice', practice));
+    if (learning.length) app.appendChild(group('Mada Academy: learn', learning));
+    if (practice.length) app.appendChild(group('Mada AI Interviews: practise', practice));
     if (!learning.length && !practice.length) {
       var empty = el('div', 'mm-empty');
       empty.appendChild(el('h2', null, 'Nothing active yet.'));

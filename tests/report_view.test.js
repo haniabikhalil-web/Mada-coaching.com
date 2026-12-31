@@ -143,6 +143,17 @@ server.listen(0, async () => {
   }, Object.assign({}, REPORT, { competencies: REPORT.competencies.filter(c => c.coaching !== 'poison') }));
   check('an Academy report keeps every score and coaching point, has a next step and one Pro card; a Pro report has no such card', std, { skills: 4, coaching: 9, next: true, card: 1, proCard: 0 });
 
+  // The lessons a report recommends: the same for everyone, and labelled when the Academy is not included.
+  const loop = await page.evaluate(r => {
+    const lesson = (key, open) => ({ key, title: 'Lesson ' + key, module: 'Profitability Cases', minutes: 10, open });
+    const study = open => [{ skill: 'problem_solving', label: 'Problem solving', score: 2, lessons: [lesson('m2', true), lesson('pf-structure', open)], video: { id: 'wv-17', title: 'A tree' }, nour: 'Hi' }];
+    const draw = open => { const root = document.createElement('div'); document.body.appendChild(root); window.MadaReport.render(r, root, undefined, undefined, study(open), undefined, 'standard'); const b = root.querySelector('.rp-study');
+      return { lessons: b.querySelectorAll('.rp-study-l a').length, label: (b.textContent.match(/in Mada Academy/g) || []).length, offer: b.querySelectorAll('button').length, extras: b.querySelectorAll('.rp-study-b a').length, again: /Practise again/.test(b.textContent) }; };
+    return [draw(false), draw(true)];
+  }, Object.assign({}, REPORT, { competencies: REPORT.competencies.filter(c => c.coaching !== 'poison') }));
+  check('without the Academy: the same lessons, labelled, with one quiet offer; with it: the video and Nour too', loop,
+    [{ lessons: 2, label: 1, offer: 1, extras: 0, again: true }, { lessons: 2, label: 0, offer: 0, extras: 2, again: true }]);
+
   if (got.threw) { console.log('  FAIL render threw: ' + got.threw); fail.push('render threw'); }
   else {
     check('every skill is drawn', got.skills,

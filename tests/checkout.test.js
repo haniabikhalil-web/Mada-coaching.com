@@ -237,8 +237,8 @@ async function addons(browser, port) {
 // ---- The upgrade dialog (free report, locked lesson, second story, allowance used up)
 async function dialog(browser, port) {
   // What each moment offers must open the thing the person just asked for.
-  const NEEDS = { academy_lesson: 'academy', second_story: 'stories', free_report: 'mocks', pro_report: 'mocks' };
-  const WANT = { academy_lesson: ['academy90', 'essential90', 'pro90'], second_story: ['interviews90', 'essential90', 'pro90'], free_report: ['interviews90', 'essential90', 'pro90'], pro_report: ['pro90', 'complete90'] };
+  const NEEDS = { academy_lesson: 'academy', academy_from_report: 'academy', second_story: 'stories', free_report: 'mocks', pro_report: 'mocks' };
+  const WANT = { academy_lesson: ['academy90', 'essential90', 'pro90'], academy_from_report: ['academy90', 'essential90', 'pro90'], second_story: ['interviews90', 'essential90', 'pro90'], free_report: ['interviews90', 'essential90', 'pro90'], pro_report: ['pro90', 'complete90'] };
   for (const [context, ids] of Object.entries(WANT)) {
     check('dialog', `${context}: everything offered opens it`, ids.every(id => PASSES.find(p => p.id === id).opens.includes(NEEDS[context])));
     for (const id of ids) {

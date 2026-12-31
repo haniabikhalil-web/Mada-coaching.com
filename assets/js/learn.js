@@ -332,11 +332,11 @@
     asec.appendChild(el('p', 'ln-note', 'The Final Assessment is the last module, in Stage 5. No score here describes overall interview readiness.'));
     app.appendChild(asec);
 
-    var more = el('section', 'ln-section'); more.setAttribute('aria-label', 'Practise more');
-    more.appendChild(add(el('div', 'ln-sec-head'), el('h2', 'ln-h2', 'Practise more')));
+    var more = el('section', 'ln-section'); more.setAttribute('aria-label', 'Put it to work');
+    more.appendChild(add(el('div', 'ln-sec-head'), el('h2', 'ln-h2', 'Put it to work')));
     var mg = el('div', 'm-nav-grid m-nav-pair ln-next-grid');
-    mg.appendChild(window.MadaUI.navCard({ icon: 'maths', title: 'Strengthen your calculations', text: 'Timed case-math drills with worked solutions.', cta: 'Open Case Math Mastery', href: MATHS }));
-    mg.appendChild(window.MadaUI.navCard({ icon: 'interview', title: 'Apply it in an interview', text: 'Speak a full case aloud with an AI interviewer and get a report.', cta: 'Practise a case interview', href: START }));
+    mg.appendChild(window.MadaUI.navCard({ icon: 'maths', title: 'Strengthen your calculations', text: 'Timed case maths drills with worked solutions, part of Mada Academy.', cta: 'Open Case Math Mastery', href: MATHS }));
+    mg.appendChild(window.MadaUI.navCard({ icon: 'interview', title: 'Apply it in an interview', text: 'Speak a full case aloud with an AI interviewer and get a report.' + practiceNote(), cta: 'Practise a case interview', href: START }));
     add(more, mg); app.appendChild(more);
 
     if (r) app.appendChild(readinessCard(dash.readiness, dash.mini.result));
@@ -462,19 +462,21 @@
     sec.appendChild(g);
     return sec;
   }
+  // Practice interviews are a separate product. Said only when the server says this learner does not have them.
+  function practiceNote() { return dash && dash.interviews === false ? ' It is part of Mada AI Interviews, where everyone\u2019s first interview is free.' : ''; }
   // End of a written lesson.
   function lessonNext(key, place, openChat) {
     var cards = [];
     var vids = videosFor(key);
     var v = vids.filter(function (x) { return !videoDone(x); })[0] || vids[0];
-    if (v) cards.push(stepCard('play', 'See it in action', v.title + (v.locked ? ' (included in every pass)' : ''), v.locked ? 'See prices' : 'Watch the video', function (b) { openWatch(v, b); }));
+    if (v) cards.push(stepCard('play', 'See it in action', v.title + (v.locked ? ' (part of full Academy access)' : ''), v.locked ? 'See prices' : 'Watch the video', function (b) { openWatch(v, b); }));
     var inf = infoFor(key) || {};
     var struggling = inf.attempted && !inf.completed;
     cards.push(stepCard('chat', 'Put your knowledge to the test', struggling ? 'Stuck on an exercise? Work through the idea with Nour, one step at a time.' : 'Apply this lesson to a business problem and get coached on your thinking.', 'Practise with Nour', openChat));
     var next = place && place.next ? infoFor(place.next) : null;
-    if (next) cards.push(stepCard('arrow', 'Keep learning', next.title + (next.locked ? ' (included in every pass)' : ''), next.locked ? 'See prices' : 'Next lesson', function () { if (next.locked) seeAcademy(); else openModule(next.key); }));
+    if (next) cards.push(stepCard('arrow', 'Keep learning', next.title + (next.locked ? ' (part of full Academy access)' : ''), next.locked ? 'See prices' : 'Next lesson', function () { if (next.locked) seeAcademy(); else openModule(next.key); }));
     else {
-      cards.push(stepCard('interview', 'Apply it in an interview', 'You have reached the end of the module. Speak a full case aloud and get a report.', 'Practise a case interview', null, START));
+      cards.push(stepCard('interview', 'Apply it in an interview', 'You have reached the end of the module. Speak a full case aloud and get a report.' + practiceNote(), 'Practise a case interview', null, START));
       cards.push(stepCard('coach', 'Learn with an expert', 'Check your approach with an experienced consulting coach.', 'Work with a Mada coach', null, EXPERT));
     }
     var weak = weakAreas();
@@ -1328,6 +1330,7 @@
     if (m.practice && m.practice.length && app.getAttribute('data-start')) {
       var pc = el('div', 'card ln-practice');
       pc.appendChild(el('h3', null, 'Practise this in a case interview'));
+      if (practiceNote()) pc.appendChild(el('p', 'muted small', 'These cases are in Mada AI Interviews, which is separate from the Academy. Everyone\u2019s first interview is free.'));
       var pl = el('ul');
       m.practice.forEach(function (c) { var li = el('li'); var a = el('a', null, c.title); a.href = app.getAttribute('data-start') + '?case=' + encodeURIComponent(c.id); li.appendChild(a); pl.appendChild(li); });
       pc.appendChild(pl); read.appendChild(pc);
@@ -1553,7 +1556,7 @@
         if (!r.ok) {
           var code = r.json && r.json.error && r.json.error.code;
           if (code === 'trial_used') return trialUsed(key);
-          if (code === 'locked') { coachScreen(key, 'This lesson is part of full access', 'Lessons 1 and 2 are free. The rest come with Mada Academy or any pass.'); if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'academy_lesson' }); return; }
+          if (code === 'locked') { coachScreen(key, 'This lesson is part of full access', 'Lessons 1 and 2 are free. The rest come with full Academy access.'); if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'academy_lesson' }); return; }
           if (code === 'monthly_cap') return monthlyCapScreen(key, errText(r));
           if (code === 'pass_minutes_used') return passMinutesUsed(key);
           if (code === 'fair_use' || code === 'call_in_progress') return coachScreen(key, code === 'fair_use' ? 'That is enough talking for today' : 'A call is already in progress', errText(r), code === 'call_in_progress' ? { label: 'Try again', go: function () { coachBegin(key); } } : null);

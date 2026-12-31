@@ -39,6 +39,11 @@ window.MadaPricing = {
   "stories": 1
  },
  "offers": {
+  "academy_from_report": [
+   "academy90",
+   "essential90",
+   "pro90"
+  ],
   "academy_lesson": [
    "academy90",
    "essential90",

@@ -42,6 +42,7 @@ REPLACED = {'pass30': 'essential90', 'pass90': 'pro90', 'coach90': 'complete90',
 # What the upgrade dialog offers, by the moment it opens at: never something that would not open the thing the person just asked for.
 OFFERS = {
     'academy_lesson': ('academy90', 'essential90', 'pro90'),
+    'academy_from_report': ('academy90', 'essential90', 'pro90'),
     'second_story': ('interviews90', 'essential90', 'pro90'),
     'free_report': ('interviews90', 'essential90', 'pro90'),
     'pro_report': ('pro90', 'complete90'),
@@ -71,7 +72,8 @@ COMPARE = (
     ('Case maths drills', True, False, True, True, True),
     ('AI mock interviews, case or fit', False, '15', '15', '40', '40'),
     ('Scored report after each interview', False, True, True, True, True),
-    ('Craft Your Stories', False, True, True, True, True),
+    ('Lessons to study, named in each report', False, True, True, True, True),
+    ('Craft Your Stories and your story library', False, True, True, True, True),
     ('Live voice with Nour', '1 hour', '1 hour', '2 hours', '4 hours', '4 hours'),
     ('Score history across your interviews', False, True, True, True, True),
     ('Improvement plan in each report', False, False, False, True, True),

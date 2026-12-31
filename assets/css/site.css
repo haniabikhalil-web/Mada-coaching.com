@@ -2821,6 +2821,17 @@ body.um-open{overflow:hidden}
 .pr-sec .section-head h2{margin-bottom:10px}
 
 .pr-next{padding-top:0}
+.loop{margin:24px 0 0;padding:24px 26px;border-radius:var(--radius);background:var(--navy);color:var(--on-navy)}
+.loop-h{margin:0 0 16px;font-weight:600;font-size:17px;color:#fff}
+.loop ol{list-style:none;counter-reset:loop;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;margin:0;padding:0}
+.loop li{counter-increment:loop;margin:0;font-size:15px;line-height:1.45}
+.loop li b{display:block;margin-bottom:3px;color:#fff;font-size:16px}
+.loop li b::before{content:counter(loop) ". ";color:var(--dawn)}
+.two-way{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15.5px}
+.two-way th,.two-way td{padding:12px 14px 12px 0;border-top:1px solid var(--navy-line);text-align:left;vertical-align:top;line-height:1.45}
+.two-way thead th{border-top:0;color:#fff;font-family:var(--display);font-size:17px}
+.two-way tbody th{font-weight:600;color:#fff;white-space:nowrap}
+.rp-study-n{margin:14px 0 0;font-size:15px;color:var(--stone)}
 .bundle-note{margin:8px 0 0;font-size:14.5px}
 .px-journey-buy .plan-price,.solo-buy .plan-price{margin:0;font-family:var(--display);font-weight:700;line-height:1}
 
@@ -2913,6 +2924,9 @@ body.um-open{overflow:hidden}
 @media (max-width:640px){
   .pr-sec{padding:56px 0}
   .pr-next{padding-top:0}
+  .loop{padding:22px 20px}
+  .loop ol{grid-template-columns:minmax(0,1fr);gap:14px}
+  .two-way{font-size:14.5px}
   .pr-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:26px}
   .pr-nav a{padding:13px 14px}
   .plans-three .plan{padding:28px 22px 24px}
