@@ -205,7 +205,7 @@
             straight && !!st && !has);   // not when their account could not be read: they might be owed the upgrade price
         });
       }
-      if (freeNow && !paidReturn) return setup('Your first AI interview is free: a short case of about 12 minutes. No payment needed.');
+      if (freeNow && !paidReturn) return setup();
       // Paid from the fit interview page: go back there.
       if (paidReturn && (b.pass || b.credits > 0)) {
         var back = null;
@@ -460,14 +460,51 @@
     return wrap;
   }
 
+  // The free first interview is always the same one: Tatiana, the Private Jet case, easier (the server decides it, interview/free_case.ts).
+  // Everything else is shown locked, and a press on it explains that it comes with a pass.
+  function freeChoices(form) {
+    function lock() { if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'free_choice' }); }
+    function fixed(title, name, role, desc, img) {
+      var wrap = el('div', 'pk'); wrap.appendChild(el('h4', 'pk-title', title));
+      var c = el('div', 'pk-card is-on fr-card');
+      if (img) { var av = el('span', 'pk-avatar'), im = el('img'); im.src = '/assets/img/interviewers/' + img + '.jpg'; im.alt = ''; im.width = 560; im.height = 469; av.appendChild(im); c.appendChild(av); }
+      var t = el('span', 'pk-text'); t.appendChild(el('strong', null, name));
+      if (role) t.appendChild(el('span', 'pk-role', role));
+      t.appendChild(el('span', 'pk-desc', desc)); c.appendChild(t); wrap.appendChild(c);
+      form.appendChild(wrap); return wrap;
+    }
+    function locked(wrap, items, label) {
+      var row = el('div', 'fr-locked'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', label);
+      items.forEach(function (it) {
+        var b = el('button', 'fr-lock' + (it.img ? ' has-img' : '')); b.type = 'button'; b.setAttribute('aria-label', it.name + ', comes with a pass');
+        if (it.img) { var im = el('img'); im.src = '/assets/img/interviewers/' + it.img + '.jpg'; im.alt = ''; im.width = 560; im.height = 469; im.loading = 'lazy'; b.appendChild(im); }
+        b.appendChild(el('span', null, it.name));
+        if (window.MadaUI) b.appendChild(window.MadaUI.icon('lock', 'fr-ic'));
+        b.addEventListener('click', lock); row.appendChild(b);
+      });
+      wrap.appendChild(row);
+    }
+    var t = INTERVIEWERS[0];
+    interviewer = t.id;
+    locked(fixed('Your interviewer', t.name, t.title, 'Calm and direct. She will guide you a little more than usual today.', t.img), INTERVIEWERS.slice(1), 'Interviewers that come with a pass');
+    fixed('Your case', 'The Private Jet Dilemma', 'Investment decision', 'A large energy company thinks it spends too much on travel. Should it buy its own private jets?');
+    locked(fixed('Your level', 'Easier', '', 'More guidance and a slower pace.'), DIFFICULTIES.filter(function (d) { return d.id !== 'easier'; }), 'Levels that come with a pass');
+    var p = MP.passes.essential90, u = el('p', 'fr-more');
+    u.appendChild(document.createTextNode('Want to choose the interviewer, the case and the level? '));
+    var b = el('button', 'um-link', p ? 'See the ' + p.name + ', $' + p.price : 'See the passes'); b.type = 'button'; b.addEventListener('click', lock);
+    u.appendChild(b); form.appendChild(u);
+  }
+
   function setup(msg) {
     hold(false);
     clear();
-    var chosenI = 'victoria', chosenC = 'random', chosenD = 'standard';
+    var chosenI = 'victoria', chosenC = 'random', chosenD = 'standard', free = freeNow;
+    if (free) { chosenC = 'investment'; chosenD = 'easier'; chosenMode = 'type'; }
     if (chosenMode === null) chosenMode = wantsCase ? 'library' : 'type';
     if (wantsCase) libraryCase = wantsCase;
     var form = el('form', 'rp-form rp-wide card');
-    form.appendChild(el('h3', null, 'Set up your AI interview'));
+    form.appendChild(el('h3', null, free ? 'Your free interview' : 'Set up your AI interview'));
+    if (free) form.appendChild(el('p', 'fr-intro', 'One short case, about 12 minutes, then a scored report. No payment needed.' + (wantsCase ? ' The case you picked comes with a pass.' : '')));
     if (msg) form.appendChild(el('p', 'rp-notice', msg));
     var slotI = el('div'), slotC = el('div'), slotD = el('div');
     var note = el('p', 'muted');
@@ -485,7 +522,7 @@
         });
         slotC.appendChild(tabs);
       }
-      note.textContent = (chosenMode === 'library' ? 'Choose a case above, then start.' : 'You will get a case of this type at random.') + ' You need a quiet place and a microphone. ' + (freeNow ? 'The free interview takes about 12 minutes and ends at 15.' : 'Allow about 25 minutes; the interview ends automatically at 25.');
+      note.textContent = (chosenMode === 'library' ? 'Choose a case above, then start.' : 'You will get a case of this type at random.') + ' You need a quiet place and a microphone. Allow about 25 minutes; the interview ends automatically at 25.';
       if (chosenMode !== 'library' || !L) {
         slotC.appendChild(picker('2. Choose a case type', CASE_TYPES, chosenC, function (id) { chosenC = id; drawCases(); }, false));
         return;
@@ -506,8 +543,8 @@
       drawCases();
       slotD.appendChild(difficultySlider('3. Choose a difficulty', chosenD, function (id) { chosenD = id; draw(); }));
     }
-    draw();
-    form.appendChild(slotI); form.appendChild(slotC); form.appendChild(slotD);
+    if (free) { freeChoices(form); note.textContent = 'You need a quiet place and a microphone. The call ends automatically at 15 minutes.'; }
+    else { draw(); form.appendChild(slotI); form.appendChild(slotC); form.appendChild(slotD); }
     form.appendChild(note);
 
     // "Before you start": every disclosure stays, folded into an accordion that is closed by default. The consent checkbox sits
@@ -559,7 +596,7 @@
         caseId = picked.id; type = picked.type;
       }
       btn.disabled = true;
-      wantsCase = null; try { sessionStorage.removeItem('mada_case'); } catch (e2) {}
+      if (!free) { wantsCase = null; try { sessionStorage.removeItem('mada_case'); } catch (e2) {} }
       start(type, chosenD, caseId);
     });
     app.appendChild(form);
@@ -641,6 +678,7 @@
 
   function connect(s) {
     clear();
+    if (s.interviewer) interviewer = s.interviewer;   // the free interview: the server says who it is
     var stage = el('div', 'call-stage call-grid');
     var orbWrap = el('div', 'orb-wrap');
     var orb = el('div', 'orb is-connecting');
@@ -783,7 +821,7 @@
         var fired = {};
         var CHECKS = [
           { at: 300, text: 'About 5 minutes left. Start moving toward your recommendation.',
-            tell: 'TIME CHECK: about five minutes remain; the call ends automatically at ' + END + '. At your next natural pause, tell the candidate in one short sentence that you are close to time, then carry on with the case (pose the extension if you have not yet, or go to the standard closing). Do not ask for a recommendation now: the standard closing asks for it once, and if the candidate has already given a complete recommendation you do not ask again.' },
+            tell: 'TIME CHECK: about five minutes remain; the call ends automatically at ' + END + '. At your next natural pause, tell the candidate in one short sentence that you are close to time, ' + (wasFree ? 'finish the step you are on and go to the standard closing. There is no extension.' : 'then carry on with the case (pose the extension if you have not yet, or go to the standard closing).') + ' Do not ask for a recommendation now: the standard closing asks for it once, and if the candidate has already given a complete recommendation you do not ask again.' },
           { at: 120, text: '2 minutes left. Wrap up with your recommendation.',
             tell: 'TIME CHECK: two minutes remain. Go to the standard closing now. If the candidate has already given a recommendation with its rationale, key risks and next steps, do not ask for it again: say "Thank you, that covers it." and close. If one element is missing, ask only for that element, once.' },
           { at: 60, text: '1 minute left. The interview ends automatically at ' + END + '.',

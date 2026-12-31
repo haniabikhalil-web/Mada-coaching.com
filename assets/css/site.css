@@ -3053,3 +3053,16 @@ body.um-open{overflow:hidden}
   .co-order .checks{margin-bottom:10px;font-size:14.5px}
   .co-order .checks li{margin:5px 0}
 }
+
+/* The free first interview: one fixed choice, the rest locked (call.js, freeChoices) */
+.fr-intro{margin:0}
+.fr-card{cursor:default;align-items:center;max-width:560px}
+.fr-card .pk-avatar{width:72px;height:72px}
+.fr-card .pk-avatar img{object-fit:cover}
+.fr-locked{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fr-lock{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px dashed #C9CEDF;border-radius:99px;background:var(--mist);color:var(--stone);font:inherit;font-size:14px;cursor:pointer}
+.fr-lock.has-img{padding-left:6px}
+.fr-lock img{width:32px;height:32px;border-radius:50%;object-fit:cover;filter:grayscale(1);opacity:.75}
+.fr-lock .fr-ic,.fr-lock .fr-ic svg{width:16px;height:16px;flex:none}
+.fr-lock:hover,.fr-lock:focus-visible{border-color:var(--cobalt);color:var(--navy)}
+.fr-more{margin:0;font-size:15px}

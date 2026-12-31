@@ -49,7 +49,13 @@ window.MadaPricing = {
    "essential90",
    "pro90"
   ],
+  "free_choice": [
+   "essential90"
+  ],
   "free_report": [
+   "essential90"
+  ],
+  "pass_ended": [
    "essential90",
    "pro90",
    "complete90"

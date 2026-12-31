@@ -2,7 +2,7 @@
 // locked Academy lesson, a second behavioural story, or a purchase whose interviews or Nour time have run out. It is never opened on page
 // load and never while an interview is running (MadaUpgrade.hold). No countdowns, no fake scarcity.
 //
-//   MadaUpgrade.open({ context: 'free_report' | 'pro_report' | 'academy_lesson' | 'academy_from_report' | 'second_story' | 'allowance', kind: 'interviews' | 'nour', auto: true })
+//   MadaUpgrade.open({ context: 'free_report' | 'free_choice' | 'pro_report' | 'academy_lesson' | 'academy_from_report' | 'second_story' | 'allowance', kind: 'interviews' | 'nour', auto: true })
 //     auto:true is for a moment the page chose (the report appeared): shown once per context per browser session.
 //     auto omitted is for a click on a locked thing: always shown.
 //   MadaUpgrade.hold(true) while an interview is in progress, hold(false) afterwards.
@@ -29,7 +29,8 @@
   }
 
   var COPY = {
-    free_report: ['Ready for more practice?', 'Your free interview is done and your report is saved. The Essential Pass has 15 more, each with a report, and the full Academy. 90 days, one payment, no renewal.'],
+    free_report: ['Ready for more practice?', 'Your free interview is done and your report is saved. With the Essential Pass you choose the interviewer, the case and the level: ' + P.passes.essential90.interviews + ' more interviews, each with a report, and the full Academy. 90 days, one payment, no renewal.'],
+    free_choice: ['Choose your own interview with a pass.', 'The free interview is one short case with Tatiana. The Essential Pass opens every interviewer, case type and level, fit interviews and the full Academy.'],
     academy_lesson: ['This lesson is in the full Academy.', 'The first ' + P.free.academyLessons + ' lessons are free. Mada Academy opens every module, video and marked exercise. The Essential Pass adds AI interviews.'],
     academy_from_report: ['Study what cost you marks.', 'The lessons in your report are part of Mada Academy, with the videos and exercises that go with them. Your interviews and reports stay as they are.'],
     second_story: ['Add more stories to your story bank.', 'Your first story is free. Every pass lets you build and refine more with Nour, and use them in fit interviews.'],
@@ -80,7 +81,7 @@
     }).then(null, function () { btn.disabled = false; trouble(); note.textContent = 'Could not reach the service. You have not been charged. Please try again.'; });
   }
 
-  function planRow(dialog, id, context, note) {
+  function planRow(dialog, id, context, note, alone) {
     var p = P.passes[id];
     var row = el('div', 'um-plan' + (id === P.recommended ? ' is-rec' : ''));
     var info = el('div', 'um-plan-info');
@@ -94,7 +95,7 @@
     if (p.coachSessions) bits.push(p.coachSessions + ' expert coaching sessions');
     info.appendChild(el('span', null, bits.join(' \u00b7 ')));
     var price = el('div', 'um-price'); price.appendChild(el('b', null, usd(p.price))); price.appendChild(el('small', null, p.days + ' days, one payment'));
-    var b = el('button', 'btn ' + (id === P.recommended ? 'btn-primary' : 'btn-ghost') + ' btn-sm', p.cta); b.type = 'button';
+    var b = el('button', 'btn ' + (alone || id === P.recommended ? 'btn-primary' : 'btn-ghost') + ' btn-sm', p.cta); b.type = 'button';
     var up = null;
     b.addEventListener('click', function () { buy(dialog, id, 'pass', b, note, context, !!up); });
     // Someone with a pass running pays the difference. Filled in when the server answers; until then the ordinary price stands.
@@ -160,7 +161,7 @@
 
     function showPasses() {
       var rows = {};
-      ((P.offers || {})[allowance ? (opts.kind === 'nour' ? 'academy_lesson' : 'free_report') : context] || P.order).forEach(function (id) { rows[id] = planRow(dialog, id, context, note); list.appendChild(rows[id]); });
+      ((P.offers || {})[allowance ? (opts.kind === 'nour' ? 'academy_lesson' : 'pass_ended') : context] || P.order).forEach(function (id, i, all) { rows[id] = planRow(dialog, id, context, note, all.length === 1); list.appendChild(rows[id]); });
       session().then(function (s) { return s ? call(s, { action: 'status' }).then(function (r) { return r.ok ? r.json() : null; }) : null; })
         .then(function (st) { ((st && st.upgrades) || []).forEach(function (u) { if (rows[u.plan]) rows[u.plan].setUpgrade(u); }); }, function () {});
       var more = el('a', 'um-link', 'Compare everything'); more.href = pricingUrl(); list.parentNode.insertBefore(more, note);

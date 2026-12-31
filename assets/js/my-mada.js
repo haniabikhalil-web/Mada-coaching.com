@@ -487,7 +487,7 @@
         cta: { text: 'Start a practice interview', href: START } }));
     } else if (!passOn && credits !== null && bal.data && bal.data.free_first) {
       practice.push(tile(P('case'), { owned: true, pill: 'First one free', pillCls: 'good',
-        text: 'Your first AI case interview is free. Choose an interviewer and a case, speak for about 12 minutes and get a scored report.',
+        text: 'Your first AI case interview is free: a short case with Tatiana, about 12 minutes, with a scored report.',
         cta: { text: 'Start your free interview', href: START } }));
     } else if (!passOn && credits !== null) {
       ex.case = true;
