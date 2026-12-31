@@ -294,6 +294,27 @@ async function newBuyer(browser, port) {
     const b = v.seen.bodies.find(x => x.interviewer) || {};
     check('free interview', 'asks for Tatiana, an investment case and easier', b.interviewer === 'victoria' && b.case_type === 'investment' && b.difficulty === 'easier' && !b.case_id && b.consent === true, b);
     await v.done();
+    // From consent to the report, with a stand-in for the voice call.
+    const report = { product: 'case', title: 'The Private Jet Dilemma', disclaimer: 'd', overall: 3, assessed: 3, total: 5, notices: [], strengths: ['s'], improvements: ['i'], practice_plan: [], next_practice_action: 'Redo the payback.',
+      competencies: ['structuring', 'quantitative_skills', 'communication'].map(id => ({ id, label: id, score: 3, rationale: 'r', evidence: null, coaching: null })), milestones: [] };
+    const j = await visit(browser, port, START, { freeFirst: true, fn: fn => fn === 'interview-start' ? { body: { session_id: 's1', token: 't', dynamic_variables: {}, max_seconds: 900, interviewer: 'victoria' } }
+      : fn === 'interview-status' ? { body: { status: 'ready', report, depth: 'standard', difficulty: 'easier', study: [], debrief: null } } : null });
+    await j.p.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = () => Promise.resolve({ getTracks: () => [] });
+      window.MadaVoice = { Conversation: { startSession: o => { const c = { endSession: () => { o.onDisconnect(); return Promise.resolve(); }, setMicMuted() {}, getInputVolume: () => 0, getOutputVolume: () => 0, sendContextualUpdate() {} }; setTimeout(() => o.onConnect(), 50); return Promise.resolve(c); } } };
+    });
+    await j.p.locator('#call-app input[type=checkbox]').check();
+    await j.p.locator('#call-app button[type=submit]').click(); await j.p.waitForTimeout(1500);
+    const ct = await text(j.p, '#call-app');
+    check('free interview', 'the call is with Tatiana and ends by 15 minutes', /Tatiana/.test(ct) && /1[45]:\d\d/.test(ct) && !/25:00/.test(ct), ct);
+    await j.p.locator('.call-btn-end').click();
+    await j.p.waitForSelector('.rp', { timeout: 15000 }).catch(() => {});
+    check('free interview', 'the report shows the improvement plan as included in Pro', await j.p.locator('.rp-pro').count() === 1 && /Included in Pro/i.test(await text(j.p, '.rp-pro')), await text(j.p, '#call-app'));
+    await j.p.waitForSelector('.um-plan', { timeout: 8000 }).catch(() => {});
+    check('free interview', 'then the Essential Pass is suggested, and only that', await j.p.locator('.um-plan').count() === 1 && /Essential Pass/.test(await text(j.p, '.um-plan')));
+    check('free interview', 'no script error from start to report', j.seen.errors.length === 0, j.seen.errors);
+    if (process.env.SHOT) { await j.p.locator('.um-later').click(); await j.p.locator('.rp-pro').scrollIntoViewIfNeeded(); await j.p.screenshot({ path: process.env.SHOT }); }
+    await j.done();
     // Someone with a pass still chooses everything.
     const paid = await visit(browser, port, START, { pass: RUNNING });
     const pt = await text(paid.p, '#call-app');

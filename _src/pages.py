@@ -1396,7 +1396,7 @@ def ai_start():
 '''
     page('ai/case-practice/start', 'Start a case interview',
          'Sign in to My Mada, choose your interviewer, case type and difficulty, and start a spoken AI case interview.',
-         body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/upgrade-modal.js', 'js/mada-ui.js', 'js/vendor/elevenlabs-client.js', 'js/ai-session.js', 'js/case-library.js', 'js/report-view.js', 'js/call.js'))
+         body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/upgrade-modal.js', 'js/mada-ui.js', 'js/vendor/elevenlabs-client.js', 'js/ai-session.js', 'js/case-library.js', 'js/report-insights.js', 'js/report-view.js', 'js/call.js'))
 
 
 # ---------------------------------------------------------------- coaches
