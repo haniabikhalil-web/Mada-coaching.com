@@ -3,7 +3,7 @@
   "currency": "usd",
   "passes": [
     {"id": "essential90", "price_usd": 99, "days": 90, "interviews": 15, "nour_minutes": 120, "coach_sessions": 0, "depth": "standard", "opens": ["academy", "maths", "mocks", "stories"], "on_sale": true},
-    {"id": "pro90", "price_usd": 199, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 0, "depth": "advanced", "opens": ["academy", "maths", "mocks", "stories"], "on_sale": false},
+    {"id": "pro90", "price_usd": 199, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 0, "depth": "advanced", "opens": ["academy", "maths", "mocks", "stories"], "on_sale": true},
     {"id": "complete90", "price_usd": 499, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 2, "depth": "advanced", "opens": ["academy", "maths", "mocks", "stories"], "on_sale": true},
     {"id": "academy90", "price_usd": 59, "days": 90, "interviews": 0, "nour_minutes": 60, "coach_sessions": 0, "depth": "standard", "opens": ["academy", "maths"], "on_sale": true}
   ],

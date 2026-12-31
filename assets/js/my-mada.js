@@ -250,6 +250,21 @@
     });
     return box;
   }
+  // Straight after paying: what opened, until when, and one button into it.
+  function welcomeIn(d) {
+    try { sessionStorage.removeItem('mada_checkout'); } catch (e) {}
+    var p = MP.passes[d.plan], name = (p && p.name) || d.planName || 'Your pass', learnOnly = d.open && !d.open.mocks;
+    var box = el('div', 'mm-paid'); box.setAttribute('role', 'status');
+    box.appendChild(el('p', 'co-k', 'Payment received'));
+    box.appendChild(el('h2', null, name + ' is open'));
+    box.appendChild(el('p', null, 'Your access is open until ' + fmtDate(d.expiresAt) + '. ' + (learnOnly ? 'Every lesson, video and exercise is ready, and so are the case maths drills.'
+      : 'Your interviews, your stories and the whole of Mada Academy are ready.') + (d.coach && d.coach.left > 0 ? ' Ask for your expert sessions below when you want them.' : '')));
+    var row = el('div', 'btn-row');
+    row.appendChild(link(learnOnly ? 'Start learning' : 'Start an interview', learnOnly ? app.getAttribute('data-learn') : START, 'btn btn-primary'));
+    if (!learnOnly) row.appendChild(link('Go to Mada Academy', app.getAttribute('data-learn'), 'btn btn-ghost'));
+    box.appendChild(row);
+    return box;
+  }
   // Moving up at the difference. The server works out the price from what was really paid; nothing is shown when there is nothing to move up to.
   function upgradeBlock(d) {
     var list = (d.upgrades || []).filter(function (u) { return MP.passes[u.plan]; });
@@ -433,7 +448,8 @@
     var learning = [], practice = [], more = [], notes = [];
     var flash = /[?&]canceled=1\b/.test(location.search) ? 'Checkout was cancelled. You have not been charged.'
       : paidAddon ? 'Payment received. Your add-on is added within a minute. If it is not here after a refresh, email hello@mada-coaching.com.'
-      : paidPass && prep && prep.ok && prep.data && prep.data.active ? 'Payment received. Your access is open.' : '';
+      : '';
+    if (paidPass && prep && prep.ok && prep.data && prep.data.active) app.appendChild(welcomeIn(prep.data));
     if (flash) { var fl = el('p', 'rp-notice', flash); fl.setAttribute('role', 'status'); app.appendChild(fl); }
     var failed = function (what) { notes.push('We could not load ' + what + ' just now. Refresh in a minute.'); };
 

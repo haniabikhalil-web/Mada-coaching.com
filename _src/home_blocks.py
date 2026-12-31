@@ -36,7 +36,7 @@ def pillars(u, icon, arrow):
          'ai', 'Explore Mada AI Interviews', f'In every pass, from ${C.ESSENTIAL_PRICE_USD}. First interview free.'),
         ('people', 'Mada Experts', 'Advance your career.', 'One-to-one sessions with consultants who have interviewed candidates for real.',
          ['<b>Position:</b> CV, LinkedIn and target firms', '<b>Connect:</b> networking and applications', '<b>Land:</b> interviews and offers', '<b>Progress:</b> mentorship and career moves'],
-         'expert', 'Explore Mada Experts', 'From $50. Start with a free intro call.'),
+         'expert', 'Explore Mada Experts', 'Sessions from $100, mentorship $50/month. Free intro call.'),
     ]
     html = ''.join(f'''<article class="hp-card reveal">
   <div class="hp-card-top">{icon(ic)}<div><h3>{name}</h3><p class="hp-verb">{line}</p></div></div>

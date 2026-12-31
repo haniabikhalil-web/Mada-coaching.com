@@ -114,8 +114,9 @@ async function run(browser, port) {
   for (const from of Object.keys(SOLD)) {
     const v = await visit(browser, port, from);
     const got = await v.p.evaluate(() => [...document.querySelectorAll('[data-plan-cta]')].map(a => [a.dataset.planCta, new URL(a.href).pathname + new URL(a.href).search]));
-    check('entry', `${from} has one buy button for each of ${SOLD[from].join(', ')}, each to the checkout page`,
-      got.length === SOLD[from].length && SOLD[from].every(id => got.some(g => g[0] === id && g[1] === `${START}?plan=${id}`)), got);
+    check('entry', `${from} has a buy button for each of ${SOLD[from].join(', ')} and nothing else, each to its own checkout`,
+      SOLD[from].every(id => got.some(g => g[0] === id)) && got.every(g => SOLD[from].includes(g[0]) && g[1] === `${START}?plan=${g[0]}`), got);
+    check('entry', `${from}: nothing scrolls sideways`, await v.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const shown = await v.p.evaluate(() => [...document.querySelectorAll('[data-plan]')].map(c => [c.dataset.plan, (c.querySelector('.plan-price') || {}).textContent]));
     check('entry', `${from} shows each at the price that is charged`, SOLD[from].every(id => shown.some(s => s[0] === id && s[1] === '$' + PASSES.find(p => p.id === id).price_usd)), shown);
     for (const x of SOON) {
@@ -130,13 +131,45 @@ async function run(browser, port) {
     await v.done();
   }
 
+  // Product pages: the hero button lands on the prices, and on a phone the slim bar shows up only between the places that already have a price.
+  for (const [page, zone, to] of [['/academy/', '#pricing', '?plan=academy90'], ['/ai/', '#pricing', '#pricing'], ['/expert/', '#services', '#services']]) {
+    const v = await visit(browser, port, page, { mobile: true });
+    const bar = v.p.locator('[data-buy-bar]'), at = async sel => {
+      // Pictures load as the page scrolls and push things down, so scroll again until the place stays in view, then let the bar settle.
+      for (let n = 0, still = 0; n < 20 && still < 3; n++) {
+        const y = await v.p.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 80) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); return false; } return true; }, sel);
+        still = y ? still + 1 : 0;
+        await v.p.waitForTimeout(150);
+      }
+    };
+    check('phone bar', `${page}: hidden at the top`, !(await bar.isVisible()));
+    const y = await v.p.evaluate(s => document.querySelector(s).getBoundingClientRect().top / innerHeight, zone);
+    check('phone bar', `${page}: the prices start within one screen of the top`, y <= 1.05, y);
+    const mid = { '/academy/': '#curriculum .section-head', '/ai/': '#compare h2', '/expert/': '.journey' }[page];
+    await at(mid);
+    check('phone bar', `${page}: there in the middle of the page, with a way to buy`, await bar.isVisible() && (await bar.locator('a').getAttribute('href')).endsWith(to));
+    await at('.recap .btn');
+    check('phone bar', `${page}: gone again at the recap, where there is already a button`, !(await bar.isVisible()));
+    check('phone bar', `${page}: no script error`, v.seen.errors.length === 0, v.seen.errors);
+    await v.done();
+    const d = await visit(browser, port, page);
+    await d.p.evaluate(s => document.querySelector(s).scrollIntoView({ behavior: 'instant' }), mid); await d.p.waitForTimeout(350);
+    check('phone bar', `${page}: never on a computer`, !(await d.p.locator('[data-buy-bar]').isVisible()));
+    await d.done();
+  }
+  {
+    const v = await visit(browser, port, '/expert/');
+    const got = await v.p.evaluate(() => [...document.querySelectorAll('#services a[href*="tidycal.com"], #full-journey a[href*="tidycal.com"]')].map(a => [a.href.split('/').pop(), a.innerText.trim()]));
+    check('experts', 'every service and package can be booked, once, on its own page', got.length === 7 && new Set(got.map(g => g[0])).size === 7, got);
+    check('experts', 'the button says what it does: a session, a package or a subscription', got.every(([k, t]) => t === (k === 'mentorship' ? 'Subscribe' : /pack|journey/.test(k) ? 'Book Package' : 'Book a Session')), got);
+    await v.done();
+  }
+
   // Links to the passes sold before 31 Dec 2026 are still in emails and shared messages: each must open today's nearest pass.
   for (const [old, now] of [['pass30', 'essential90'], ['pass90', SOON.length ? 'essential90' : 'pro90'], ['coach90', 'complete90'], ['unlimited90', SOON.length ? 'essential90' : 'pro90']]) {
     const v = await visit(browser, port, `${START}?plan=${old}`);
-    const i = 0;   // what was asked for is always the first card
-    const cards = v.p.locator('.call-pay-plans .card');
-    const chosen = await cards.count() > i && /Your choice/i.test(await cards.nth(i).innerText());
-    if (chosen) { await cards.nth(i).locator('button').click(); await v.p.waitForTimeout(400); }
+    const chosen = await firstBuy(v.p).count() === 1 && await firstBuy(v.p).getAttribute('data-pay') === now;
+    if (chosen) { await firstBuy(v.p).click(); await v.p.waitForTimeout(400); }
     check('old link', `?plan=${old} opens ${now}, and buys ${now}`, chosen && v.seen.checkouts.join() === now && !!v.seen.stripe, v.seen);
     await v.done();
   }
@@ -145,17 +178,13 @@ async function run(browser, port) {
     const where = mobile ? 'mobile' : 'desktop';
     for (const pass of PASSES) {
       const v = await visit(browser, port, `${START}?plan=${pass.id}`, { mobile });
-      const cards = await v.p.evaluate(() => [...document.querySelectorAll('.call-pay-plans .card')].map(c => {
-        const b = c.querySelector('button'), r = b && b.getBoundingClientRect();
-        return { price: (c.querySelector('.pp-price') || {}).innerText || '', btn: !!(r && r.width > 40 && r.height > 20), chosen: /Your choice/i.test(c.innerText) };
-      }));
-      check(where, `${pass.id}: all ${PASSES.length} plan cards are on the page with a button that can be pressed`, cards.length === PASSES.length && cards.every(c => c.btn), cards);
-      const i = 0;   // the plan chosen is always the first card
-      check(where, `${pass.id}: shows $${pass.price_usd} and is marked as the plan chosen`, !!cards[i] && cards[i].price.startsWith('$' + pass.price_usd) && cards[i].chosen, cards[i]);
-      if (cards[i]) {
-        await v.p.locator('.call-pay-plans .card button').nth(i).click();
-        await v.p.waitForTimeout(400);
-      }
+      const o = await seenOrder(v.p), b = await firstBuy(v.p).boundingBox().catch(() => null);
+      check(where, `${pass.id}: the order shows its name, $${pass.price_usd}, 90 days and what is included`, named(o, pass) && o.price.startsWith('$' + pass.price_usd) && /90 days/.test(o.price) && o.lines >= 3 && /No automatic renewal/.test(o.text), o);
+      check(where, `${pass.id}: one button, big enough to press, and no second choice to make`, !!b && b.width > 40 && b.height > 20 && await v.p.locator('[data-pay]').count() === 1 && await v.p.locator('.call-pay-plans').count() === 0, b);
+      check(where, `${pass.id}: the page is titled with the product, not "Your AI interview"`, named({ name: await text(v.p, '#cs-title') }, pass) && named({ name: await v.p.title() }, pass, true), await v.p.title());
+      check(where, `${pass.id}: a signed-in buyer is not sent to Stripe before pressing`, v.seen.checkouts.length === 0, v.seen.checkouts);
+      await firstBuy(v.p).click();
+      await v.p.waitForTimeout(400);
       check(where, `${pass.id}: pressing it asks the server for ${pass.id}, once, and goes to Stripe`, v.seen.checkouts.join() === pass.id && !!v.seen.stripe, v.seen);
       check(where, `${pass.id}: no script error`, v.seen.errors.length === 0, v.seen.errors);
       await v.done();
@@ -170,21 +199,58 @@ async function run(browser, port) {
   await neverBlank(browser, port);
 }
 
-const firstBuy = p => p.locator('.call-pay-plans .card button').first();
+// One product, one button. Where several are offered (someone out of interviews who has picked nothing) it is the first of them.
+const firstBuy = p => p.locator('[data-pay], .call-pay-plans .card button').first();
+const NAMES = { academy90: 'Mada Academy', essential90: 'Essential Pass', pro90: 'Pro Pass', complete90: 'Complete Pass' };
+const named = (o, pass, loose) => loose ? o.name.includes(NAMES[pass.id]) : o.name === NAMES[pass.id];
+const seenOrder = p => p.evaluate(() => { const o = document.querySelector('.co-order'), t = s => { const n = o && o.querySelector(s); return n ? n.innerText.trim() : ''; }; return { name: t('h2'), price: t('.co-price'), lines: o ? o.querySelectorAll('li').length : 0, text: o ? o.innerText : '' }; });
 
 // ---- Someone new: email, code, and the plan they chose is still waiting for them
 async function newBuyer(browser, port) {
-  const v = await visit(browser, port, `${START}?plan=essential90`, { signedIn: false, freeFirst: true });
-  await v.p.fill('#call-app input[type=email]', 'new@example.com');
-  await v.p.click('#call-app button[type=submit]');
-  await v.p.waitForSelector('#call-app input[autocomplete=one-time-code]');
-  await v.p.fill('#call-app input[autocomplete=one-time-code]', '123456');
-  await v.p.click('#call-app button[type=submit]');
-  await v.p.waitForTimeout(600);
-  check('sign-up', 'a new buyer signs up and lands on the plan they chose, not on the free interview', /Your choice/i.test(await text(v.p, '.call-pay-plans .card')), await text(v.p, '#call-app'));
-  await firstBuy(v.p).click(); await v.p.waitForTimeout(400);
-  check('sign-up', 'and can go on to Stripe', v.seen.checkouts.join() === 'essential90' && !!v.seen.stripe, v.seen);
-  await v.done();
+  // The whole way in, for every product: they always see what they are buying, and they never choose or press "pay" twice.
+  for (const pass of PASSES) for (const mobile of [false, true]) {
+    const who = `${pass.id} on ${mobile ? 'a phone' : 'a computer'}`;
+    const v = await visit(browser, port, `${START}?plan=${pass.id}`, { signedIn: false, freeFirst: true, mobile });
+    const o1 = await seenOrder(v.p), h1 = await text(v.p, '#call-app h3');
+    check('sign-up', `${who}: the sign-in says what it is for and shows the order`, h1.includes('Create your account to access') && h1.includes(NAMES[pass.id]) && named(o1, pass) && o1.price.startsWith('$' + pass.price_usd), { h1, o1 });
+    await v.p.fill('#call-app input[type=email]', 'new@example.com');
+    await v.p.click('#call-app button[type=submit]');
+    await v.p.waitForSelector('#call-app input[autocomplete=one-time-code]');
+    check('sign-up', `${who}: the order is still there while they enter the code`, named(await seenOrder(v.p), pass));
+    await v.p.fill('#call-app input[autocomplete=one-time-code]', '123456');
+    await v.p.click('#call-app button[type=submit]');
+    await v.p.waitForTimeout(900);
+    check('sign-up', `${who}: signing in goes straight on to Stripe for ${pass.id}, once, with nothing else to press`, v.seen.checkouts.join() === pass.id && !!v.seen.stripe, v.seen);
+    check('sign-up', `${who}: no script error`, v.seen.errors.length === 0, v.seen.errors);
+    await v.done();
+  }
+  {
+    // A wrong code keeps the order and offers a new code. Signing in with an account that already has a pass stops for a look first.
+    const code = async (v, reply) => {
+      if (reply) await v.p.route('**/auth/v1/verify', r => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }) : r.fulfill({ status: reply, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
+      await v.p.fill('#call-app input[type=email]', 'new@example.com'); await v.p.click('#call-app button[type=submit]');
+      await v.p.waitForSelector('#call-app input[autocomplete=one-time-code]');
+      await v.p.fill('#call-app input[autocomplete=one-time-code]', '000000'); await v.p.click('#call-app button[type=submit]'); await v.p.waitForTimeout(700);
+    };
+    let v = await visit(browser, port, `${START}?plan=academy90`, { signedIn: false });
+    await code(v, 403);
+    check('sign-up', 'a wrong code: says so, keeps the order, and nothing is asked of Stripe', /did not work/.test(await text(v.p, '#call-app')) && (await seenOrder(v.p)).name === 'Mada Academy' && v.seen.checkouts.length === 0);
+    await v.p.click('#call-app button:has-text("Send a new code")'); await v.p.waitForTimeout(300);
+    check('sign-up', 'a new code can be sent without typing the email again', v.seen.otp === 2 && /sent a new code to new@example.com/.test(await text(v.p, '#call-app')), v.seen.otp);
+    await v.done();
+    v = await visit(browser, port, `${START}?plan=essential90`, { signedIn: false, pass: ONLY_ACADEMY });
+    await code(v);
+    check('sign-up', 'someone who turns out to have a pass is shown the upgrade, not sent to pay the full price', v.seen.checkouts.length === 0 && /Upgrade for \$40/.test(await text(v.p, '#call-app')), v.seen.checkouts);
+    await v.done();
+    v = await visit(browser, port, `${START}?plan=essential90`, { signedIn: false, fn: (fn, b) => fn === 'prep-access' && b.action === 'status' ? { status: 500, body: {} } : null });
+    await code(v);
+    check('sign-up', 'the account cannot be read after signing in: the order waits for a press, so nobody owed an upgrade is sent to the full price', v.seen.checkouts.length === 0 && await firstBuy(v.p).isEnabled(), v.seen.checkouts);
+    await v.done();
+    v = await visit(browser, port, `${START}?plan=academy90`, { signedIn: false, fn: (fn, b) => fn === 'prep-access' && b.action === 'checkout' ? { status: 502, body: {} } : null });
+    await code(v);
+    check('sign-up', 'the payment page does not open after signing in: nothing was charged, the order is there, and it can be pressed again', /not been charged/i.test(await text(v.p, '#call-app')) && (await seenOrder(v.p)).name === 'Mada Academy' && await firstBuy(v.p).isEnabled());
+    await v.done();
+  }
 
   // Someone who only wants to start an interview is never offered a product that has none.
   const x = await visit(browser, port, START, { fn: fn => fn === 'interview-start' ? { status: 402, body: { error: { code: 'payment_required', message: 'x' } } } : null });
@@ -210,13 +276,24 @@ async function returns(browser, port) {
   let v = await visit(browser, port, '/pricing/?canceled=1', {});
   check('cancelled', 'a cancelled pass checkout says nothing was charged, and the plans are there', /not been charged/i.test(await text(v.p, '.plan-cancel')) && await v.p.locator('[data-plan-cta]').count() >= PASSES.length);
   await v.done();
+  v = await visit(browser, port, `${START}?plan=academy90`, {});
+  await firstBuy(v.p).click(); await v.p.waitForTimeout(400);
+  await v.p.goto(`${LIVE || 'http://127.0.0.1:' + port}/pricing/?canceled=1`); await v.p.waitForTimeout(300);
+  check('cancelled', 'and offers the way back to the product they were buying', /Go back to Mada Academy, \$59/.test(await text(v.p, '.plan-cancel')) && await v.p.locator(`.plan-cancel a[href$="?plan=academy90"]`).count() === 1, await text(v.p, '.plan-cancel'));
+  await v.done();
+  for (const [pass, name, go] of [[ONLY_ACADEMY, 'Mada Academy', '/ai/learn/'], [ESSENTIAL, 'Essential Pass', '/ai/case-practice/start/']]) {
+    v = await visit(browser, port, '/ai/account/?pass=1', { pass });
+    const t = await text(v.p, '.mm-paid'), href = await v.p.locator('.mm-paid a.btn-primary').getAttribute('href').catch(() => '');
+    check('paid', `${name}: says the payment arrived, that it is open, until when, and leads into it`, t.includes('Payment received') && t.includes(name + ' is open') && /2027/.test(t) && new URL(href, 'https://x/ai/account/').pathname === go, { t, href });
+    await v.done();
+  }
   v = await visit(browser, port, '/ai/account/?canceled=1', { pass: RUNNING });
   check('cancelled', 'a cancelled add-on checkout says nothing was charged', /not been charged/i.test(await text(v.p, '#account-app')));
   await v.done();
   v = await visit(browser, port, '/ai/account/?pass=1', { pass: RUNNING, passAfter: 2, wait: 1000 });
   check('paid', 'while the payment is confirmed the page says so', /Confirming your payment/i.test(await text(v.p, '#account-app')));
   await v.p.waitForSelector('.mm-plan', { timeout: 15000 }).catch(() => {});
-  check('paid', 'then the pass appears with its interviews, without a refresh', /37 left of 40/.test(await text(v.p, '.mm-plan')) && /Your access is open/.test(await text(v.p, '#account-app')), await text(v.p, '#account-app'));
+  check('paid', 'then the pass appears with its interviews, without a refresh', /37 left of 40/.test(await text(v.p, '.mm-plan')) && /Pro Pass is open/.test(await text(v.p, '.mm-paid')), await text(v.p, '#account-app'));
   await v.done();
   v = await visit(browser, port, '/ai/account/?pass=1', { signedIn: false });
   check('paid', 'a buyer who comes back signed out is told the payment was received', /Payment received/i.test(await text(v.p, '#account-app')));
@@ -285,13 +362,13 @@ async function dialog(browser, port) {
     check('upgrade', 'My Mada: Academy to Essential asks for the upgrade and goes to Stripe', bodies(v).length === 1 && bodies(v)[0].plan === 'essential90' && bodies(v)[0].upgrade === true && !!v.seen.stripe, bodies(v));
     await v.done();
     v = await visit(browser, port, `${START}?plan=essential90`, { pass: ONLY_ACADEMY });
-    const card = v.p.locator('.call-pay-plans .card').first(), t = await card.innerText();
+    const t = (await seenOrder(v.p)).text;
     check('upgrade', 'checkout: shows $40 instead of $99, and the end date', /\$40/.test(t) && /instead of \$99/.test(t) && /still ends on/.test(t), t);
-    await card.locator('button.btn').click(); await v.p.waitForTimeout(400);
+    await firstBuy(v.p).click(); await v.p.waitForTimeout(400);
     check('upgrade', 'checkout: and asks for the upgrade', bodies(v).length === 1 && bodies(v)[0].upgrade === true && !!v.seen.stripe, bodies(v));
     await v.done();
     v = await visit(browser, port, `${START}?plan=essential90`, { pass: ONLY_ACADEMY });
-    await v.p.locator('.call-pay-plans .card').first().locator('button.um-link').click(); await v.p.waitForTimeout(400);
+    await v.p.locator('.co-pay button.um-link').click(); await v.p.waitForTimeout(400);
     check('upgrade', 'checkout: buying it new at the full price is still possible', bodies(v).length === 1 && !bodies(v)[0].upgrade && !!v.seen.stripe, bodies(v));
     await v.done();
     v = await visit(browser, port, '/ai/account/', { pass: ESSENTIAL });
@@ -346,7 +423,7 @@ async function failures(browser, port) {
 // ---- No signed-in page may end up blank, whatever fails
 async function neverBlank(browser, port) {
   // The buy buttons removed on purpose: the safety net must catch it even if every other test were gone.
-  let v = await visit(browser, port, `${START}?plan=complete90`, { edit: ['**/js/call.js*', s => s.replace('wrapEl.appendChild(grid);', '')], wait: 2600 });
+  let v = await visit(browser, port, `${START}?plan=complete90`, { edit: ['**/js/call.js*', s => s.replace('wrapEl.appendChild(grid);', '').replace('box.appendChild(b);', '')], wait: 2600 });
   check('safety net', 'a checkout page with no buttons: the visitor gets a message and Try again, and the team is told',
     /did not load properly/i.test(await text(v.p, '#call-app')) && v.seen.reports.includes('checkout_empty'), { text: await text(v.p, '#call-app'), reports: v.seen.reports });
   await v.done();

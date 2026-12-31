@@ -17,10 +17,10 @@ CURRENCY = 'USD'
 # Three products (Mada Academy, Mada AI Interviews, Mada Experts) and what can be bought: Mada Academy on its own, or a pass with both online products.
 # Mada AI Interviews is not sold alone (Hani, 31 Dec 2026).
 #
-# PRO_ON_SALE: the Pro Pass is shown as coming soon until its remaining features are built. To open it, set this to True together with
+# PRO_ON_SALE: on sale since 31 Dec 2026 (Hani), listing only what works. False shows it as coming soon. Change it together with
 # PRO_ON_SALE in the backend (interview/prep.ts) and "on_sale" in both copies of pricing_contract.json: the badge, the buttons, the saving
 # on Complete and the upgrade dialog all follow from it.
-PRO_ON_SALE = False
+PRO_ON_SALE = True
 # id: price, access days, interviews, Nour live voice minutes, expert coaching sessions.
 # opens: academy and maths are Mada Academy; mocks and stories are Mada AI Interviews. The server decides access (mada-ai, interview/prep.ts).
 # depth: how far reports and progress go. The server decides it too (interview/depth.ts); both are here so the pages can describe them.
@@ -67,27 +67,51 @@ COACH_CANCEL_NOTICE_HOURS = 24
 # The free start. Nothing is charged and nothing is asked for beyond an account.
 FREE = dict(interviews=1, reports=1, academy_lessons=2, stories=1)
 
-# Everything side by side, in the order it is read. SOON marks what is being built: it is drawn as "Soon", never as a tick.
-# (what, Academy, Essential, Pro, Complete). True and False are drawn as a tick and a dash.
+# Everything side by side, in the order it is read, under short headings. SOON marks what is being built: it is drawn as "Soon", never as a tick,
+# and those rows disappear when the Pro Pass goes on sale, because a pass on sale only lists what works.
+# (heading, ((what, Academy, Essential, Pro, Complete), ...)). True and False are drawn as a tick and a dash.
 SOON = 'soon'
 COMPARE_COLS = ('academy90', 'essential90', 'pro90', 'complete90')
 COMPARE = (
-    ('Access', *('90 days',) * 4),
-    ('Every Academy lesson, video and exercise', True, True, True, True),
-    ('Case maths drills', True, True, True, True),
-    ('AI mock interviews, case or fit', False, '15', '40', '40'),
-    ('Scored report after each interview', False, True, True, True),
-    ('Lessons to study, named in each report', False, True, True, True),
-    ('Craft Your Stories and your story library', False, True, True, True),
-    ('Live voice with Nour', '1 hour', '2 hours', '4 hours', '4 hours'),
-    ('Score history across your interviews', False, True, True, True),
-    ('Improvement plan in each report', False, False, True, True),
-    ('Progress by skill, and which case to practise next', False, False, True, True),
-    ('Interview review, moment by moment', False, False, SOON, SOON),
-    ('Retry a weak moment', False, False, SOON, SOON),
-    ('How you compare with other candidates', False, False, SOON, SOON),
-    ('One-to-one expert sessions', False, False, False, '2'),
+    ('Access and payment', (
+        ('Access', *('90 days',) * 4),
+        ('Payment', *('Once',) * 4))),
+    ('Learn, with Mada Academy', (
+        ('Every lesson, video and exercise', True, True, True, True),
+        ('Case maths drills', True, True, True, True),
+        ('Live voice with Nour', '1 hour', '2 hours', '4 hours', '4 hours'))),
+    ('Practise, with Mada AI Interviews', (
+        ('AI mock interviews, case or fit', False, '15', '40', '40'),
+        ('Craft Your Stories and your story library', False, True, True, True))),
+    ('Improve, from your reports', (
+        ('Scored report after each interview', False, True, True, True),
+        ('Lessons to study, named in each report', False, True, True, True),
+        ('Score history across your interviews', False, True, True, True),
+        ('Improvement plan in each report', False, False, True, True),
+        ('Progress by skill, and which case to practise next', False, False, True, True),
+        *(() if PRO_ON_SALE else (
+            ('Interview review, moment by moment', False, False, SOON, SOON),
+            ('Retry a weak moment', False, False, SOON, SOON),
+            ('How you compare with other candidates', False, False, SOON, SOON))))),
+    ('Get coached, with Mada Experts', (
+        ('One-to-one expert sessions, 60 minutes', False, False, False, '2'),)),
 )
+# The same facts in a few words, for the compact offers under each product page's hero. (label, Academy, Essential, Pro, Complete); None: not included.
+FACTS = (
+    ('Mada Academy', 'Everything', 'Everything', 'Everything', 'Everything'),
+    ('AI interviews', None, '15', '40', '40'),
+    ('Reports', None, 'Scored', 'Detailed, with a plan', 'Detailed, with a plan'),
+    ('Voice with Nour', '1 hour', '2 hours', '4 hours', '4 hours'),
+    ('Expert sessions', None, None, None, '2'),
+)
+# What a pass leaves out, said on its card so nobody finds out after paying.
+NOT_INCLUDED = {
+    'academy90': 'AI interviews, Craft Your Stories and expert sessions.',
+    'essential90': 'Improvement plans, progress by skill and expert sessions.',
+    'pro90': 'Expert sessions.',
+    'complete90': None,
+}
+PAY_NOTE = 'One payment for 90 days. No automatic renewal.'
 
 
 def hours(minutes):
@@ -131,7 +155,7 @@ def js_data():
     return dict(
         currency=CURRENCY,
         passes={k: dict(name=v['name'], short=v['short'], price=v['price'], days=v['days'], interviews=v['interviews'],
-                        nourMinutes=v['nour_minutes'], coachSessions=v['coach_sessions'], depth=v['depth'], opens=list(v['opens']), cta=v['cta'], lines=list(v['lines']), onSale=on_sale(v)) for k, v in PASSES.items()},
+                        nourMinutes=v['nour_minutes'], coachSessions=v['coach_sessions'], depth=v['depth'], left=NOT_INCLUDED[k], opens=list(v['opens']), cta=v['cta'], lines=list(v['lines']), onSale=on_sale(v)) for k, v in PASSES.items()},
         order=[p['id'] for p in pass_list() if on_sale(p)],
         recommended=next(p['id'] for p in pass_list() if p.get('recommended')),
         replaced=REPLACED,

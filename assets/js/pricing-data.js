@@ -41,26 +41,32 @@ window.MadaPricing = {
  "offers": {
   "academy_from_report": [
    "academy90",
-   "essential90"
+   "essential90",
+   "pro90"
   ],
   "academy_lesson": [
    "academy90",
-   "essential90"
+   "essential90",
+   "pro90"
   ],
   "free_report": [
    "essential90",
+   "pro90",
    "complete90"
   ],
   "pro_report": [
+   "pro90",
    "complete90"
   ],
   "second_story": [
    "essential90",
+   "pro90",
    "complete90"
   ]
  },
  "order": [
   "essential90",
+  "pro90",
   "complete90",
   "academy90"
  ],
@@ -71,6 +77,7 @@ window.MadaPricing = {
    "days": 90,
    "depth": "standard",
    "interviews": 0,
+   "left": "AI interviews, Craft Your Stories and expert sessions.",
    "lines": [
     "Every lesson, video and marked exercise.",
     "Case maths drills.",
@@ -92,6 +99,7 @@ window.MadaPricing = {
    "days": 90,
    "depth": "advanced",
    "interviews": 40,
+   "left": null,
    "lines": [
     "Full Mada Academy, with case maths drills, and Craft Your Stories.",
     "40 AI mock interviews, with a detailed report for each.",
@@ -117,6 +125,7 @@ window.MadaPricing = {
    "days": 90,
    "depth": "standard",
    "interviews": 15,
+   "left": "Improvement plans, progress by skill and expert sessions.",
    "lines": [
     "Full Mada Academy, with case maths drills.",
     "15 AI mock interviews, case or fit, with a report for each.",
@@ -140,6 +149,7 @@ window.MadaPricing = {
    "days": 90,
    "depth": "advanced",
    "interviews": 40,
+   "left": "Expert sessions.",
    "lines": [
     "Everything in the Essential Pass.",
     "40 AI mock interviews in total, with a detailed report for each.",
@@ -148,7 +158,7 @@ window.MadaPricing = {
    ],
    "name": "Pro Pass",
    "nourMinutes": 240,
-   "onSale": false,
+   "onSale": true,
    "opens": [
     "academy",
     "maths",
@@ -159,11 +169,11 @@ window.MadaPricing = {
    "short": "Pro"
   }
  },
- "recommended": "essential90",
+ "recommended": "pro90",
  "replaced": {
   "coach90": "complete90",
   "pass30": "essential90",
-  "pass90": "essential90",
-  "unlimited90": "essential90"
+  "pass90": "pro90",
+  "unlimited90": "pro90"
  }
 };
