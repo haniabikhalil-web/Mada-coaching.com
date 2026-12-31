@@ -41,26 +41,32 @@ window.MadaPricing = {
  "offers": {
   "academy_from_report": [
    "academy90",
-   "essential90"
+   "essential90",
+   "pro90"
   ],
   "academy_lesson": [
    "academy90",
-   "essential90"
+   "essential90",
+   "pro90"
   ],
   "free_report": [
    "essential90",
+   "pro90",
    "complete90"
   ],
   "pro_report": [
+   "pro90",
    "complete90"
   ],
   "second_story": [
    "essential90",
+   "pro90",
    "complete90"
   ]
  },
  "order": [
   "essential90",
+  "pro90",
   "complete90",
   "academy90"
  ],
@@ -152,7 +158,7 @@ window.MadaPricing = {
    ],
    "name": "Pro Pass",
    "nourMinutes": 240,
-   "onSale": false,
+   "onSale": true,
    "opens": [
     "academy",
     "maths",
@@ -163,11 +169,11 @@ window.MadaPricing = {
    "short": "Pro"
   }
  },
- "recommended": "essential90",
+ "recommended": "pro90",
  "replaced": {
   "coach90": "complete90",
   "pass30": "essential90",
-  "pass90": "essential90",
-  "unlimited90": "essential90"
+  "pass90": "pro90",
+  "unlimited90": "pro90"
  }
 };

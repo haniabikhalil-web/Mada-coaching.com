@@ -17,10 +17,10 @@ CURRENCY = 'USD'
 # Three products (Mada Academy, Mada AI Interviews, Mada Experts) and what can be bought: Mada Academy on its own, or a pass with both online products.
 # Mada AI Interviews is not sold alone (Hani, 31 Dec 2026).
 #
-# PRO_ON_SALE: the Pro Pass is shown as coming soon until its remaining features are built. To open it, set this to True together with
+# PRO_ON_SALE: on sale since 31 Dec 2026 (Hani), listing only what works. False shows it as coming soon. Change it together with
 # PRO_ON_SALE in the backend (interview/prep.ts) and "on_sale" in both copies of pricing_contract.json: the badge, the buttons, the saving
 # on Complete and the upgrade dialog all follow from it.
-PRO_ON_SALE = False
+PRO_ON_SALE = True
 # id: price, access days, interviews, Nour live voice minutes, expert coaching sessions.
 # opens: academy and maths are Mada Academy; mocks and stories are Mada AI Interviews. The server decides access (mada-ai, interview/prep.ts).
 # depth: how far reports and progress go. The server decides it too (interview/depth.ts); both are here so the pages can describe them.
