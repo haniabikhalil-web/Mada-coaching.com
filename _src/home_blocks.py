@@ -38,15 +38,15 @@ def pillars(u, icon, arrow):
     <a class="hp-st-link" href="{u(page)}">{cta} {arrow}</a></div></li>''' for i, (verb, name, d, page, cta) in enumerate(stages))
     ai_card = f'''<article class="hp-card hp-card-ai reveal">
   <div class="hp-card-top">{icon('mic')}<div><h3>Mada AI</h3><p class="hp-verb">Learn, prepare, practise, improve</p></div></div>
-  <p class="hp-lead">One preparation in four stages. Start with a free readiness assessment, a free first interview and the first two Academy lessons. One Mada AI Prep Pass, from ${C.PREP30_PRICE_USD} and with no renewal, opens all four stages.</p>
+  <p class="hp-lead">One preparation in four stages. Start with a free readiness assessment, a free first interview and the first two Academy lessons. One pass, from ${C.ACADEMY_PRICE_USD} for 90 days and with no renewal, opens all four stages.</p>
   <ol class="hp-stages">{rows}</ol>
-  <div class="btn-row hp-ai-cta"><a class="btn btn-primary" href="{u('ai')}">Explore Mada AI {arrow}</a><a class="btn btn-ghost" href="{u('pricing')}">See Prep Pass plans</a></div>
+  <div class="btn-row hp-ai-cta"><a class="btn btn-primary" href="{u('ai')}">Explore Mada AI {arrow}</a><a class="btn btn-ghost" href="{u('pricing')}">See plans and prices</a></div>
 </article>'''
     expert_card = f'''<article class="hp-card reveal">
   <div class="hp-card-top">{icon('people')}<div><h3>Mada Experts</h3><p class="hp-verb">Refine</p></div></div>
   <p class="hp-lead">Work with consultants who have interviewed candidates for real, at whatever point you need a person rather than a tool.</p>
   <ul class="hp-list">{''.join(f'<li>{b}</li>' for b in ['Career positioning', 'Networking and applications', 'Interview and offer preparation', 'Mentorship and career moves'])}</ul>
-  <div class="hp-ai-cta hp-x-cta"><a class="btn btn-primary" href="{u('expert')}">Explore Mada Experts {arrow}</a></div>
+  <div class="btn-row hp-ai-cta hp-x-cta"><a class="btn btn-primary" href="{u('expert')}">Explore Mada Experts {arrow}</a><a class="btn btn-ghost" href="{u('pricing#bundles')}" data-lp="home_bundle">Combine with Mada AI</a></div>
 </article>'''
     return f'''<section id="pillars"><div class="wrap">
   <div class="section-head reveal"><p class="eyebrow">Two ways Mada supports you</p><h2 class="h2-lines"><span>Everything you need.</span><span>One connected platform.</span></h2>

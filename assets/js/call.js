@@ -23,10 +23,12 @@
   var KEY = app.getAttribute('data-key');
   // Prices and allowances come from window.MadaPricing (pricing-data.js, generated from _src/pricing.py); the server charges its own figures.
   var MP = window.MadaPricing || { passes: {}, addons: {} };
-  var COACH_LIVE = !!MP.passes.coach90;
   var CAP_MIN = 25, CAP_SECS = CAP_MIN * 60; // matches the Max conversation duration on every ElevenLabs interviewer
   // A buy button on the site links here with ?plan=. It survives sign-in and is used once. ?subscribe=1 is an old link.
-  var wantsPlan = (/[?&]plan=(pass30|pass90|coach90)\b/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? 'pass90' : '');
+  // An old link or email may still name a pass that is no longer sold: it leads to the one that took its place.
+  var asked = (/[?&]plan=([a-z0-9_]{1,30})/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? 'pro90' : '');
+  var wantsPlan = (MP.replaced || {})[asked] || asked;
+  if (!MP.passes[wantsPlan]) wantsPlan = MP.order ? '' : asked;
   var paidReturn = /[?&]paid=1/.test(location.search);
   var freeNow = false;   // this candidate's next interview is the free short one
   var wasFree = false;   // the interview that is running, or has just run, was the free one
@@ -138,7 +140,7 @@
       freeNow = !!(b.free && !b.pass && b.credits === 0);
       if (wantsPlan && !paidReturn) {
         var chosen = wantsPlan; wantsPlan = '';
-        return payScreen(b.pass ? 'You already have an active plan, so check My Mada before you pay again. If you buy a Prep Pass now it starts today, and any unused days and interviews on your current pass carry over.' : undefined, chosen);
+        return payScreen(b.pass ? 'You already have an active plan, so check My Mada before you pay again. If you buy a pass now it starts today, and any unused days and interviews on your current pass carry over.' : undefined, chosen);
       }
       if (freeNow && !paidReturn) return setup('Your first AI interview is free: a short case of about 12 minutes. No payment needed.');
       // Paid from the fit interview page: go back there.
@@ -158,7 +160,7 @@
     });
   }
 
-  // Opens a Stripe-hosted page: one interview (interview-checkout) or a Prep Pass (prep-access).
+  // Opens a Stripe-hosted page: one interview (interview-checkout) or a pass (prep-access).
   function pay(plan, btn, msgEl) {
     btn.disabled = true; btn.setAttribute('data-paying', '1'); msgEl.textContent = 'Opening the secure payment page\u2026';
     function stopped(text) { btn.disabled = false; btn.removeAttribute('data-paying'); msgEl.textContent = text; trouble('checkout_failed'); }
@@ -184,7 +186,7 @@
     var grid = el('div', 'call-pay-grid call-pay-plans');
     var note = el('p', 'call-note');
     note.setAttribute('role', 'status');
-    var best = chosen || 'pass90';
+    var best = MP.passes[chosen] ? chosen : 'pro90';
 
     function hoursOf(min) { var h = min / 60; h = h === Math.floor(h) ? h : Math.round(h * 10) / 10; return h + (h === 1 ? ' hour' : ' hours'); }
     function card(id) {
@@ -199,6 +201,7 @@
       [p.interviews + ' AI mock interviews, case or fit, with a report for each.',
        hoursOf(p.nourMinutes) + ' of live voice with Nour.',
        'Full Mada Academy, story coaching and case maths drills.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
+      if (p.depth === 'advanced') ul.appendChild(el('li', null, 'An improvement plan in every report, and your progress by skill.'));
       if (p.coachSessions) ul.appendChild(el('li', null, p.coachSessions + ' one-to-one expert coaching sessions. Request them from My Mada after paying.'));
       c.appendChild(ul);
       var b = el('button', 'btn ' + (id === best ? 'btn-primary' : 'btn-outline'), p.cta); b.type = 'button';
@@ -207,8 +210,7 @@
       grid.appendChild(c);
     }
 
-    ['pass30', 'pass90'].forEach(card);
-    if (COACH_LIVE) card('coach90');
+    (MP.order || []).forEach(card);
     if (!grid.children.length) {
       // The price list did not load. Say so and offer a way on: a payment page with nothing to press is the one thing it must never be.
       trouble('plans_missing');
@@ -515,7 +517,7 @@
       return r.json().then(function (j) {
         if (!r.ok) {
           var code = j && j.error && j.error.code;
-          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'Get a Prep Pass to start an interview.');
+          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'Get a Mada AI pass to start an interview.');
           if (code === 'pass_interviews_used' || code === 'pass_minutes_used') {
             hold(false); ev('interview_allowance_exhausted', { kind: 'interviews' });
             setup(j.error.message);
@@ -747,7 +749,7 @@
         if (r.status === 401) return expire('Your session expired. Sign in again to see your report; it has also been emailed to you.');
         return r.json().then(function (j) {
           if (j.status === 'ready') {
-            window.MadaReport.render(j.report, app, undefined, j.difficulty, undefined, j.debrief);
+            window.MadaReport.render(j.report, app, undefined, j.difficulty, undefined, j.debrief, j.depth);
             if (wasFree) {
               // The first (free) report is on screen. Offer more, once, a moment after the person has seen it.
               ev('free_interview_completed', { context: 'case' }); ev('free_report_viewed', { context: 'case' });

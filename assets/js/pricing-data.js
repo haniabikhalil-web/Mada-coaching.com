@@ -38,36 +38,50 @@ window.MadaPricing = {
   "interviews": 1,
   "stories": 1
  },
+ "order": [
+  "academy90",
+  "pro90",
+  "pro_coach90"
+ ],
  "passes": {
-  "coach90": {
-   "coachSessions": 2,
-   "cta": "Get Expert Support",
-   "days": 90,
-   "interviews": 40,
-   "name": "Prep Pass + Coach",
-   "nourMinutes": 240,
-   "price": 499,
-   "short": "Prep Pass + Coach"
-  },
-  "pass30": {
+  "academy90": {
    "coachSessions": 0,
-   "cta": "Get 30-Day Access",
-   "days": 30,
+   "cta": "Get the Academy Pass",
+   "days": 90,
+   "depth": "standard",
    "interviews": 15,
-   "name": "30-Day Prep Pass",
+   "name": "Academy Pass",
    "nourMinutes": 120,
    "price": 99,
-   "short": "30-Day"
+   "short": "Academy"
   },
-  "pass90": {
+  "pro90": {
    "coachSessions": 0,
-   "cta": "Get 90-Day Access",
+   "cta": "Get the Pro Pass",
    "days": 90,
+   "depth": "advanced",
    "interviews": 40,
-   "name": "90-Day Prep Pass",
+   "name": "Pro Pass",
    "nourMinutes": 240,
    "price": 199,
-   "short": "90-Day"
+   "short": "Pro"
+  },
+  "pro_coach90": {
+   "coachSessions": 2,
+   "cta": "Get Pro + Expert Coaching",
+   "days": 90,
+   "depth": "advanced",
+   "interviews": 40,
+   "name": "Pro Pass + Expert Coaching",
+   "nourMinutes": 240,
+   "price": 499,
+   "short": "Pro + Expert Coaching"
   }
+ },
+ "replaced": {
+  "coach90": "pro_coach90",
+  "pass30": "academy90",
+  "pass90": "pro90",
+  "unlimited90": "pro90"
  }
 };

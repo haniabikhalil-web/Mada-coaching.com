@@ -30,13 +30,13 @@
   }
   function locked(text) {
     var box = el('div', 'fit-note');
-    add(box, el('p', null, text), link('See Prep Pass plans', PRICING, 'btn btn-primary btn-sm'));
+    add(box, el('p', null, text), link('See the passes', PRICING, 'btn btn-primary btn-sm'));
     return box;
   }
   function oops(r, into) {
     if (r.code === 'academy_required') {
       into.appendChild(locked(r.message));
-      // A second story (or a locked guide) was asked for: say what a Prep Pass adds, in the shared dialog.
+      // A second story (or a locked guide) was asked for: say what a pass adds, in the shared dialog.
       if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'second_story' });
       return;
     }
@@ -78,8 +78,8 @@
     root.appendChild(intro);
     if (!data.access.full) {
       root.appendChild(locked(data.access.free_stories_left > 0
-        ? 'Your first story with Nour is free, with two question guides. A Prep Pass opens every guide and more stories.'
-        : 'You have used your free story. A Prep Pass opens every question guide and more stories. Your story stays here either way.'));
+        ? 'Your first story with Nour is free, with two question guides. A pass opens every guide and more stories.'
+        : 'You have used your free story. A pass opens every question guide and more stories. Your story stays here either way.'));
     }
     var tabs = el('div', 'lib-tabs fit-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Sections');
     [['stories', 'My stories'], ['guides', 'Questions and guides'], ['progress', 'My progress']].forEach(function (t) {
@@ -173,7 +173,7 @@
         var text = el('div');
         add(text, el('strong', null, q.label), el('p', 'muted small', q.ask));
         var acts = el('div', 'fit-actions');
-        add(acts, btn(q.open ? 'Read the guide' : 'Guide (Prep Pass)', 'btn btn-ghost btn-sm', function () { guide(q.id); }),
+        add(acts, btn(q.open ? 'Read the guide' : 'Guide (with a pass)', 'btn btn-ghost btn-sm', function () { guide(q.id); }),
           btn('Craft with Nour', 'btn btn-primary btn-sm', function (b) { start(q.id, null, b); }));
         add(row, text, acts);
         list.appendChild(row);

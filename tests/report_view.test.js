@@ -132,6 +132,17 @@ server.listen(0, async () => {
   }, REPORT);
   check('a panel the candidate opened stays open when the benchmarks arrive', kept.after, kept.before);
 
+  // A report earned on an Academy Pass: complete scores and coaching, one next step, and a card that says what Pro adds.
+  const std = await page.evaluate(r => {
+    const draw = (rep, depth) => { const root = document.createElement('div'); document.body.appendChild(root); window.MadaReport.render(rep, root, undefined, undefined, undefined, undefined, depth); return root; };
+    const plan = [{ focus: 'Structure', why: 'w', exercise: 'e', competency: 'structuring' }];
+    const a = draw(Object.assign({}, r, { practice_plan: [], next_practice_action: 'Do one market sizing case.' }), 'standard');
+    const b = draw(Object.assign({}, r, { practice_plan: plan, next_practice_action: 'x' }), 'advanced');
+    const has = (n, t) => n.textContent.indexOf(t) >= 0;
+    return { skills: a.querySelectorAll('.rp-comp').length, coaching: a.querySelectorAll('.rp-ci').length, next: has(a, 'Do one market sizing case.'), card: a.querySelectorAll('.rp-pro').length, proCard: b.querySelectorAll('.rp-pro').length };
+  }, Object.assign({}, REPORT, { competencies: REPORT.competencies.filter(c => c.coaching !== 'poison') }));
+  check('an Academy report keeps every score and coaching point, has a next step and one Pro card; a Pro report has no such card', std, { skills: 4, coaching: 9, next: true, card: 1, proCard: 0 });
+
   if (got.threw) { console.log('  FAIL render threw: ' + got.threw); fail.push('render threw'); }
   else {
     check('every skill is drawn', got.skills,

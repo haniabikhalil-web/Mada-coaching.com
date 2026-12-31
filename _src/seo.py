@@ -63,7 +63,7 @@ def breadcrumb(path, name):
 
 
 def academy(modules, lessons, videos, exercises, price):
-    """A Course whose offer is the Mada AI Prep Pass (the Academy is not sold on its own). courseWorkload is the real figure the page quotes, not an estimate."""
+    """A Course whose offer is the Academy Pass, the lowest-priced pass that opens all of it. courseWorkload is the real figure the page quotes, not an estimate."""
     course = {
         '@type': 'Course',
         '@id': _url('academy/') + '#course',
@@ -84,8 +84,8 @@ def academy(modules, lessons, videos, exercises, price):
         },
         'offers': {
             '@type': 'Offer',
-            'name': 'Mada AI Prep Pass',
-            'description': 'One payment for 30 days of access to Mada AI, which includes Mada Academy. No automatic renewal.',
+            'name': 'Mada AI Academy Pass',
+            'description': 'One payment for 90 days: all of Mada Academy, AI mock interviews with reports, live voice with Nour and case maths drills. No automatic renewal.',
             'price': str(price),
             'priceCurrency': 'USD',
             'availability': 'https://schema.org/InStock',
@@ -117,7 +117,7 @@ def mada_ai(PR):
         'areaServed': 'Worldwide',
         'hasOfferCatalog': {
             '@type': 'OfferCatalog',
-            'name': 'Mada AI Prep Passes',
+            'name': 'Mada AI passes',
             'itemListElement': [offer(p, p['days']) for p in PR.pass_list()],
         },
     }
@@ -140,7 +140,7 @@ def experts(offers):
         'areaServed': 'Worldwide',
         'hasOfferCatalog': {
             '@type': 'OfferCatalog',
-            'name': 'Coaching sessions',
+            'name': 'Mada Experts services',
             'itemListElement': [
                 {'@type': 'Offer', 'name': name, 'price': str(price), 'priceCurrency': 'USD',
                  'description': desc}

@@ -146,7 +146,7 @@ def cta_band(ctx, title='Tell us where you are. We&rsquo;ll help you find the ne
 
 # ---------------------------------------------------------------- layout
 # Two pillars: Mada AI (Academy is its Learn stage) and Mada Experts.
-NAV = [('', 'Home'), ('ai', 'Mada AI'), ('expert', 'Coaching'), ('pricing', 'Pricing'),
+NAV = [('', 'Home'), ('ai', 'Mada AI'), ('expert', 'Mada Experts'), ('pricing', 'Pricing'),
        ('resources', 'Resources'), ('about', 'About')]
 
 def header(ctx):
@@ -194,13 +194,14 @@ def footer(ctx):
           <li><a href="{u('ai')}">Overview</a></li>
           <li><a href="{u('academy')}">Learn: Mada Academy</a></li>
           <li><a href="{u('academy')}#curriculum">Curriculum</a></li>
-          <li><a href="{u('pricing')}">Prep Pass plans</a></li>
+          <li><a href="{u('pricing#mada-ai')}">Academy and Pro passes</a></li>
           <li><a href="{u('ai/learn')}">Start free</a></li>
         </ul>
       </div>
       <div>
         <h4>Mada Experts</h4>
         <ul>
+          <li><a href="{u('expert')}">Overview</a></li>
           <li><a href="{u('expert#position')}">Position</a></li>
           <li><a href="{u('expert#connect')}">Connect</a></li>
           <li><a href="{u('expert#land')}">Land</a></li>

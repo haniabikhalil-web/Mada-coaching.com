@@ -2,7 +2,7 @@
 // locked Academy lesson, a second behavioural story, or a paid pass whose interviews or Nour time have run out. It is never opened on page
 // load and never while an interview is running (MadaUpgrade.hold). No countdowns, no fake scarcity.
 //
-//   MadaUpgrade.open({ context: 'free_report' | 'academy_lesson' | 'second_story' | 'allowance', kind: 'interviews' | 'nour', auto: true })
+//   MadaUpgrade.open({ context: 'free_report' | 'pro_report' | 'academy_lesson' | 'second_story' | 'allowance', kind: 'interviews' | 'nour', auto: true })
 //     auto:true is for a moment the page chose (the report appeared): shown once per context per browser session.
 //     auto omitted is for a click on a locked thing: always shown.
 //   MadaUpgrade.hold(true) while an interview is in progress, hold(false) afterwards.
@@ -29,9 +29,10 @@
   }
 
   var COPY = {
-    free_report: ['Ready for more practice?', 'Your free interview is done and your report is saved. A Prep Pass adds more mock interviews with a report for each, the full Academy and live voice with Nour. One payment, no renewal.'],
-    academy_lesson: ['This lesson is in the full Academy.', 'The first ' + P.free.academyLessons + ' lessons are free. Any Prep Pass opens every module, video and marked exercise, with mock interviews and live voice with Nour.'],
-    second_story: ['Add more stories to your story bank.', 'Your first story is free. A Prep Pass lets you build and refine more stories with Nour and use them in fit interviews.'],
+    free_report: ['Ready for more practice?', 'Your free interview is done and your report is saved. A pass adds more mock interviews with a report for each, the full Academy and live voice with Nour for 90 days. One payment, no renewal.'],
+    academy_lesson: ['This lesson is in the full Academy.', 'The first ' + P.free.academyLessons + ' lessons are free. Either pass opens every module, video and marked exercise, with mock interviews and live voice with Nour.'],
+    second_story: ['Add more stories to your story bank.', 'Your first story is free. A Mada AI pass lets you build and refine more stories with Nour and use them in fit interviews.'],
+    pro_report: ['See what to fix first.', 'The Pro Pass adds an improvement plan to each report, with your priorities in order and an exercise for each, and shows your progress by skill. It opens the full version of the reports you already have.'],
     allowance_interviews: ['You have used your mock interviews.', 'Your pass stays open for the Academy and written practice. You can add more interviews to it.'],
     allowance_nour: ['You have used your live voice time with Nour.', 'Your pass stays open for the Academy and written practice. You can add more time with Nour to it.']
   };
@@ -80,15 +81,16 @@
 
   function planRow(dialog, id, context, note) {
     var p = P.passes[id];
-    var row = el('div', 'um-plan' + (id === 'pass90' ? ' is-rec' : ''));
+    var row = el('div', 'um-plan' + (id === 'pro90' ? ' is-rec' : ''));
     var info = el('div', 'um-plan-info');
     var h = el('b', null, p.name); info.appendChild(h);
-    if (id === 'pass90') info.appendChild(el('em', null, 'Recommended'));
+    if (id === 'pro90') info.appendChild(el('em', null, 'Recommended'));
     var bits = [p.interviews + ' AI mock interviews', hours(p.nourMinutes) + ' with Nour', 'full Academy'];
+    if (p.depth === 'advanced') bits.push('improvement plan and progress by skill');
     if (p.coachSessions) bits.push(p.coachSessions + ' expert coaching sessions');
     info.appendChild(el('span', null, bits.join(' \u00b7 ')));
     var price = el('div', 'um-price'); price.appendChild(el('b', null, usd(p.price))); price.appendChild(el('small', null, p.days + ' days, one payment'));
-    var b = el('button', 'btn ' + (id === 'pass90' ? 'btn-primary' : 'btn-ghost') + ' btn-sm', p.cta); b.type = 'button';
+    var b = el('button', 'btn ' + (id === 'pro90' ? 'btn-primary' : 'btn-ghost') + ' btn-sm', p.cta); b.type = 'button';
     b.addEventListener('click', function () { buy(dialog, id, 'pass', b, note, context); });
     row.appendChild(info); row.appendChild(price); row.appendChild(b);
     return row;
@@ -146,8 +148,8 @@
     document.addEventListener('keydown', dialog._key, true);
 
     function showPasses() {
-      ['pass30', 'pass90', 'coach90'].forEach(function (id) { list.appendChild(planRow(dialog, id, context, note)); });
-      var more = el('a', 'um-link', 'Compare the plans'); more.href = pricingUrl(); list.parentNode.insertBefore(more, note);
+      (context === 'pro_report' ? P.order.filter(function (id) { return P.passes[id].depth === 'advanced'; }) : P.order).forEach(function (id) { list.appendChild(planRow(dialog, id, context, note)); });
+      var more = el('a', 'um-link', 'Compare the passes'); more.href = pricingUrl(); list.parentNode.insertBefore(more, note);
     }
 
     document.body.appendChild(dialog); document.body.classList.add('um-open'); openNow = dialog;
@@ -176,7 +178,7 @@
           c.appendChild(b); list.appendChild(c);
         }
       } else {
-        text.textContent = st && st.active ? 'There is nothing to add to your pass right now. You can start a new pass at any time; unused time and interviews carry over.' : 'Your pass has ended. A new Prep Pass brings your unused time and interviews with it.';
+        text.textContent = st && st.active ? 'There is nothing to add to your pass right now. You can start a new pass at any time; unused time and interviews carry over.' : 'Your pass has ended. A new pass brings your unused time and interviews with it.';
         showPasses();
       }
     }).then(null, function () { while (list.firstChild) list.removeChild(list.firstChild); showPasses(); });

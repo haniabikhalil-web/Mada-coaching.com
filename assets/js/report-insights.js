@@ -168,7 +168,7 @@
     box.appendChild(legend(series));
     if (hasOthers) {
       box.appendChild(el('p', 'muted', 'Other candidates: the average of ' + ins.others.candidates + ' people who took a Mada AI case interview. Each person counts once.'));
-    } else if (ins) {
+    } else if (ins && ins.depth !== 'standard') {
       box.appendChild(el('p', 'muted', 'The comparison with other candidates appears once enough people have taken an interview, so no one can be identified.'));
     }
     return box;
@@ -233,6 +233,13 @@
     if (ins.others.available) tiles.appendChild(tile('Other candidates', fmt(ins.others.overall), 'average of ' + ins.others.candidates));
     root.appendChild(tiles);
 
+    // An Academy Pass keeps the score history and the case types; the skill-by-skill view is Pro's.
+    if (ins.depth === 'standard') {
+      root.appendChild(coverage(ins));
+      root.appendChild(proCard('progress'));
+      return root;
+    }
+
     // Spider: first vs average of new cases vs others.
     var by = me.by_competency;
     var axes = by.map(function (c) { return { label: c.label, short: SHORT[c.id] }; });
@@ -255,5 +262,21 @@
     return root;
   }
 
-  window.MadaInsights = { INFO: INFO, explain: explain, guide: guide, spider: spider, reportPanel: reportPanel, benchLine: benchLine, progress: progress, nextFocusCard: nextFocusCard, othersMap: othersMap };
+  // Shown to someone on an Academy Pass (the server sent the standard view). Says once, plainly, what the same page holds with Pro.
+  function proCard(where) {
+    var c = el('div', 'card rp-pro');
+    c.appendChild(el('span', 'tag', 'With the Pro Pass'));
+    c.appendChild(el('h3', null, where === 'progress' ? 'See which skills are moving' : 'Turn this report into a plan'));
+    c.appendChild(el('p', null, where === 'progress'
+      ? 'Pro shows your progress skill by skill, how you compare with other candidates, and which type of case to practise next.'
+      : 'Pro adds your priorities in order, with an exercise for each, and shows your progress by skill. It opens them for this report too.'));
+    var b = el('button', 'btn btn-ghost btn-sm', 'See what Pro adds'); b.type = 'button';
+    b.addEventListener('click', function () {
+      if (!window.MadaUpgrade || !window.MadaUpgrade.open({ context: 'pro_report' })) location.href = '../../pricing/#mada-ai';
+    });
+    c.appendChild(b);
+    return c;
+  }
+
+  window.MadaInsights = { INFO: INFO, explain: explain, guide: guide, spider: spider, reportPanel: reportPanel, benchLine: benchLine, progress: progress, nextFocusCard: nextFocusCard, othersMap: othersMap, proCard: proCard };
 })();

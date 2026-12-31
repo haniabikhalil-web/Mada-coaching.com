@@ -204,7 +204,7 @@
     };
   }
   function renewal(d) { return d && d.renewsOn ? (d.cancelsAtPeriodEnd ? 'Ends on ' : 'Renews on ') + fmtDate(d.renewsOn) + '.' : ''; }
-  // ---------------------------------------------------------------- Prep Pass plan panel
+  // ---------------------------------------------------------------- the pass panel
   var MP = window.MadaPricing || { passes: {}, addons: {}, coachSessionValidDays: 180, coachCancelNoticeHours: 24 };
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function minsText(m) { m = Math.max(0, Math.floor(m || 0)); var h = Math.floor(m / 60), r = m % 60; return h ? (r ? h + ' h ' + r + ' min' : h + (h === 1 ? ' hour' : ' hours')) : r + ' min'; }
@@ -287,7 +287,7 @@
   function planPanel(d, active) {
     var panel = el('section', 'card mm-plan'); panel.setAttribute('aria-labelledby', 'mm-plan-h');
     var head = el('header', 'mm-plan-head');
-    var l = el('div'); l.appendChild(el('p', 'mm-plan-tag', 'My Prep Pass'));
+    var l = el('div'); l.appendChild(el('p', 'mm-plan-tag', 'My pass'));
     var h = el('h2', null, active ? d.planName : (d.lastPass ? d.lastPass.planName : 'Expert coaching')); h.id = 'mm-plan-h'; l.appendChild(h);
     head.appendChild(l);
     var days = active ? Math.max(1, Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000)) : 0;
@@ -320,7 +320,8 @@
     var acts = el('div', 'mm-plan-acts');
     if (active && !interviewsOut) acts.appendChild(link('Start an interview', START, 'btn btn-primary btn-sm'));
     if (active) acts.appendChild(link('Continue learning', ACADEMY, 'btn btn-ghost btn-sm'));
-    if (!active) acts.appendChild(link('Get a new Prep Pass', app.getAttribute('data-pricing') || '../../pricing/', 'btn btn-ghost btn-sm'));
+    if (active && d.depth === 'standard') acts.appendChild(link('See what Pro adds', (app.getAttribute('data-pricing') || '../../pricing/') + '#mada-ai', 'btn btn-ghost btn-sm'));
+    if (!active) acts.appendChild(link('Get a new pass', app.getAttribute('data-pricing') || '../../pricing/', 'btn btn-ghost btn-sm'));
     panel.appendChild(acts);
 
     var cb = coachBlock(d); if (cb) panel.appendChild(cb);
@@ -391,16 +392,16 @@
     var learning = [], practice = [], more = [], notes = [];
     var flash = /[?&]canceled=1\b/.test(location.search) ? 'Checkout was cancelled. You have not been charged.'
       : paidAddon ? 'Payment received. Your add-on is added to your pass within a minute. If it is not here after a refresh, email hello@mada-coaching.com.'
-      : paidPass && prep && prep.ok && prep.data && prep.data.active ? 'Payment received. Your Prep Pass is active.' : '';
+      : paidPass && prep && prep.ok && prep.data && prep.data.active ? 'Payment received. Your pass is active.' : '';
     if (flash) { var fl = el('p', 'rp-notice', flash); fl.setAttribute('role', 'status'); app.appendChild(fl); }
     var failed = function (what) { notes.push('We could not load ' + what + ' just now. Refresh in a minute.'); };
 
     var ex = {};   // Explore more tiles by catalog id; the order they appear in is set once, below
 
-    // Prep Pass: shown as one plan panel at the top (usage, actions, add-ons), not as a tile among the others.
+    // The pass: shown as one plan panel at the top (usage, actions, add-ons), not as a tile among the others.
     var prepOn = !!(prep && prep.ok && prep.data && prep.data.active);
     var planPanelEl = null;
-    if (prep && prep.error) failed('your Prep Pass');
+    if (prep && prep.error) failed('your pass');
     else if (prep && prep.ok && prep.data && (prepOn || (prep.data.coach && prep.data.coach.left > 0) || (prep.data.coachSessions && prep.data.coachSessions.length))) planPanelEl = planPanel(prep.data, prepOn);
     else if (paidPass) {
       try { if (window.MadaSafety) window.MadaSafety.problem('pass_not_arrived'); } catch (e) {}

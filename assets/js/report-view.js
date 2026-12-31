@@ -166,7 +166,7 @@
     printState = [];
   });
 
-  function render(r, mount, ins, level, study, debrief) {
+  function render(r, mount, ins, level, study, debrief, depth) {
     // Fit interview reports have their own shape and are drawn by fit-report.js.
     if (r && r.kind === 'fit_v1') {
       if (window.MadaFitReport) return window.MadaFitReport.render(r, mount);
@@ -296,6 +296,7 @@
       next.appendChild(el('p', null, r.next_practice_action));
       root.appendChild(next);
     }
+    if (depth === 'standard' && MI) root.appendChild(MI.proCard('report'));
     if (study && study.length) root.appendChild(studyCard(study));
     if (debrief && window.MadaLibrary) root.appendChild(window.MadaLibrary.debrief(debrief));
     if (MI && ins) { var nf = MI.nextFocusCard(ins); if (nf) root.appendChild(nf); }

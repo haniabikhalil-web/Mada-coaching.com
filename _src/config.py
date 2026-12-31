@@ -2,7 +2,7 @@
 
 DOMAIN = 'mada-coaching.com'
 EMAIL = 'hello@mada-coaching.com'
-VERSION = '194'   # bump to force browsers to reload CSS/JS after changes
+VERSION = '195'   # bump to force browsers to reload CSS/JS after changes
 
 GA_ID = 'G-0JW66CX0T1'   # Google Analytics 4 measurement ID
 
@@ -28,22 +28,21 @@ BOOKING = {
 AI_PRACTICE_LIVE = True
 AI_PRACTICE_PRICE_USD = 19   # one AI interview. Must match SINGLE_INTERVIEW_CENTS in mada-ai.
 FREE_FIRST_LIVE = True      # The first AI case interview is free (one per account, limited places per day). Set False to hide the free-interview wording; also set the FREE_FIRST_DAILY_LIMIT secret to 0.
-# Mada AI Prep Passes: one payment, no renewal. The figures live in _src/pricing.py (the only place they are typed) and are tested against
+# Mada AI passes (Academy, Pro, Pro + Expert Coaching): one payment, 90 days, no renewal. The figures live in _src/pricing.py (the only place they are typed) and are tested against
 # the backend's PREP_PLANS (mada-ai, interview/prep.ts) by tests/pricing_contract_test.py. The server charges and grants its own.
 import pricing as _PR
-PREP30_PRICE_USD = _PR.PASSES['pass30']['price']
-PREP90_PRICE_USD = _PR.PASSES['pass90']['price']
-PREP_COACH_PRICE_USD = _PR.PASSES['coach90']['price']
+ACADEMY_PRICE_USD = _PR.PASSES['academy90']['price']
+PRO_PRICE_USD = _PR.PASSES['pro90']['price']
 PREP_COACH_LIVE = True     # The coach bundle: coaches agreed the rate (17 Dec). Turn off together with COACH_BUNDLE_ON_SALE in mada-ai.
 # Retired 20 Dec 2026: the Unlimited Prep Pass and the single $19 interview are no longer sold (mada-ai: UNLIMITED_ON_SALE and SINGLE_INTERVIEW_ON_SALE are false).
 # AI_PRACTICE_PRICE_USD stays only so older code that formats it keeps building; nothing on the site offers it.
 
 # Mada AI maths drills (ai/maths/). While MATHS_PAID_LIVE is False the page is the open, free practice page (unlinked,
 # hidden from search). Flip to True only after the backend is deployed and the Stripe price, webhook events and
-# customer portal are set up and tested: then visitors sign in; the drills are included in the Prep Pass.
+# customer portal are set up and tested: then visitors sign in; the drills are included in every Mada AI pass.
 MATHS_PAID_LIVE = True
 
-# Mada AI Introduction to Case Solving (ai/learn/). Modules 1 and 2 are free with sign-in; the rest is included in the Prep Pass.
+# Mada AI Introduction to Case Solving (ai/learn/). Modules 1 and 2 are free with sign-in; the rest is included in every Mada AI pass.
 # Flip to True only after the learn-state and learn-tutor functions and the learn_* migration are deployed.
 LEARN_LIVE = True      # the course works at /ai/learn/ (noindex, not in the sitemap)
 READINESS_LIVE = True     # the assessment works at /ai/readiness/ (noindex, not in the sitemap)
