@@ -29,6 +29,10 @@
   var asked = (/[?&]plan=([a-z0-9_]{1,30})/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? (window.MadaPricing || {}).recommended || '' : '');
   var wantsPlan = (MP.replaced || {})[asked] || asked;
   if (!MP.passes[wantsPlan]) wantsPlan = MP.order ? '' : asked;
+  // What is being bought. It stays set through sign-in, the emailed code, a mistake or an expired session, so the buyer always sees it
+  // (order(), below) and is never asked to choose again. Empty for someone who only came to start an interview.
+  var buying = MP.passes[wantsPlan] ? wantsPlan : '';
+  var goStraight = false;   // set once by a sign-in made on this page: go on to Stripe without another press
   var paidReturn = /[?&]paid=1/.test(location.search);
   var freeNow = false;   // this candidate's next interview is the free short one
   var wasFree = false;   // the interview that is running, or has just run, was the free one
@@ -81,45 +85,97 @@
   }
 
   // ---------------------------------------------------------------- 1. sign in
-  function signInForm(msg) {
+  // What is being bought, beside every step of buying it. `up`: moving up at the difference (the server's figure).
+  function order(id, up) {
+    var p = MP.passes[id], box = el('aside', 'co-order');
+    box.setAttribute('aria-label', 'Your order');
+    box.appendChild(el('p', 'co-k', up ? 'Your upgrade' : 'Your order'));
+    box.appendChild(el('h2', null, p.name));
+    var price = el('p', 'co-price', up ? usd(up.priceCents) : '$' + p.price);
+    price.appendChild(el('small', null, up ? ' instead of $' + p.price : ' for ' + p.days + ' days'));
+    box.appendChild(price);
+    box.appendChild(el('p', 'co-terms', up ? 'One payment. Your access still ends on ' + day(up.expiresAt) + '.' : 'One payment. No automatic renewal.'));
+    var ul = el('ul', 'checks');
+    (p.lines || []).forEach(function (t) { ul.appendChild(el('li', null, t)); });   // written once, in _src/pricing.py
+    box.appendChild(ul);
+    var other = el('a', 'co-other', 'Compare with the other options'); other.href = '../../../pricing/#compare-all';
+    box.appendChild(other);
+    return box;
+  }
+  // The order and the step they are on, side by side. Without an order the step stands alone, as it does for a free interview.
+  function step(node, up) {
     clear();
+    if (!buying) { app.appendChild(node); return; }
+    heading(buying);
+    var grid = el('div', 'co-grid');
+    grid.appendChild(node); grid.appendChild(order(buying, up));
+    app.appendChild(grid);
+  }
+  function heading(id) {
+    var h1 = document.getElementById('cs-title'), lede = document.getElementById('cs-lede'), p = MP.passes[id];
+    if (!p || !h1) return;
+    h1.textContent = p.name; document.title = 'Checkout: ' + p.name + ' | Mada Coaching';
+    var eb = h1.parentNode.querySelector('.eyebrow'); if (eb) eb.textContent = 'Checkout';
+    if (lede) lede.textContent = token ? 'Check your order, then pay on Stripe\u2019s secure page.' : 'Sign in, then pay on Stripe\u2019s secure page.';
+  }
+  function usd(cents) { return '$' + (cents / 100).toFixed(cents % 100 ? 2 : 0); }
+  function theName(id) { var n = MP.passes[id].name; return (/^Mada /.test(n) ? '' : 'the ') + n; }
+
+  function sendCode() {
+    return post('/auth/v1/otp', { email: email, create_user: true, data: (function () { try { var t = localStorage.getItem('mada_touch'); return t ? { src: t } : undefined; } catch (e) { return undefined; } })() });
+  }
+  function signInForm(msg) {
     var form = el('form', 'rp-form card');
-    form.appendChild(el('h3', null, 'Sign in to My Mada'));
-    form.appendChild(el('p', 'muted', msg || 'Your interviews, reports and subscriptions live in My Mada. Enter your email and we will send you a one-time code. New here? This creates your account.'));
-    var input = el('input'); input.type = 'email'; input.required = true; input.autocomplete = 'email'; input.placeholder = 'you@example.com';
+    if (buying) form.appendChild(el('p', 'co-k', 'Step 1 of 2'));
+    form.appendChild(el('h3', null, buying ? 'Create your account to access ' + theName(buying) : 'Sign in to My Mada'));
+    form.appendChild(el('p', msg && buying ? 'rp-notice' : 'muted', msg || (buying ? 'We will email you a one-time code. No password needed. Already have an account? Use the same email.'
+      : 'Your interviews and reports live in My Mada. Enter your email and we will send you a one-time code. New here? This creates your account.')));
+    var input = el('input'); input.type = 'email'; input.required = true; input.autocomplete = 'email'; input.placeholder = 'you@example.com'; input.value = email;
     input.setAttribute('aria-label', 'Email address');
     var btn = el('button', 'btn btn-primary', 'Email me a code'); btn.type = 'submit';
     form.appendChild(input); form.appendChild(btn);
+    if (buying) form.appendChild(el('p', 'co-next', 'Next: payment by card on Stripe\u2019s secure page. Nothing is charged before that.'));
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       btn.disabled = true;
       email = input.value.trim();
-      post('/auth/v1/otp', { email: email, create_user: true, data: (function () { try { var t = localStorage.getItem('mada_touch'); return t ? { src: t } : undefined; } catch (e) { return undefined; } })() }).then(function (r) {
+      sendCode().then(function (r) {
         if (r.status === 429) { signInForm('Please wait a minute before asking for another code, then try again.'); return; }
         if (!r.ok) throw new Error();
         codeForm();
       }, function () { signInForm('Could not reach the sign-in service. Try again.'); }).catch(function () { signInForm('Could not send a code. Check the email address and try again.'); });
     });
-    app.appendChild(form);
+    step(form);
   }
 
-  function codeForm() {
-    clear();
+  function codeForm(msg) {
     var form = el('form', 'rp-form card');
+    if (buying) form.appendChild(el('p', 'co-k', 'Step 1 of 2'));
     form.appendChild(el('h3', null, 'Enter your code'));
-    form.appendChild(el('p', 'muted', 'We emailed a code to ' + email + '.'));
+    form.appendChild(el('p', msg ? 'rp-notice' : 'muted', msg || 'We emailed a code to ' + email + '. It can take a minute, so check your spam folder too.'));
     var input = el('input'); input.type = 'text'; input.inputMode = 'numeric'; input.required = true; input.autocomplete = 'one-time-code';
     input.setAttribute('aria-label', 'One-time code');
-    var btn = el('button', 'btn btn-primary', 'Continue'); btn.type = 'submit';
+    var btn = el('button', 'btn btn-primary', buying ? 'Continue to payment' : 'Continue'); btn.type = 'submit';
     form.appendChild(input); form.appendChild(btn);
+    var help = el('p', 'co-next'), again = el('button', 'um-link', 'Send a new code'), change = el('button', 'um-link', 'Use a different email');
+    again.type = change.type = 'button';
+    again.addEventListener('click', function () {
+      again.disabled = true;
+      sendCode().then(function (r) { codeForm(r.ok ? 'We sent a new code to ' + email + '. Only the newest code works.' : r.status === 429 ? 'Please wait a minute before asking for another code.' : 'Could not send a new code. Try again in a minute.'); },
+        function () { codeForm('Could not reach the sign-in service. Try again.'); });
+    });
+    change.addEventListener('click', function () { signInForm(); });
+    help.appendChild(again); help.appendChild(change); form.appendChild(help);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       btn.disabled = true;
       post('/auth/v1/verify', { type: 'email', email: email, token: input.value.trim() }).then(function (r) {
         return r.ok ? r.json() : Promise.reject();
-      }).then(function (j) { token = j.access_token; saveSession(j.refresh_token, j.expires_in); gate(); }, function () { signInForm('That code did not work. Request a new one.'); });
+      }).then(function (j) { token = j.access_token; saveSession(j.refresh_token, j.expires_in); goStraight = !!buying; wantsPlan = buying || wantsPlan; gate(); },
+        function () { codeForm('That code did not work. Check it, or send a new one.'); });
     });
-    app.appendChild(form);
+    step(form);
+    try { input.focus(); } catch (e) {}
   }
 
   // ---------------------------------------------------------------- 2. pay
@@ -139,12 +195,13 @@
       if (!b) return signInForm('Your session expired. Sign in again.');
       freeNow = !!(b.free && !b.pass && b.credits === 0);
       if (wantsPlan && !paidReturn) {
-        var chosen = wantsPlan; wantsPlan = '';
-        // Someone with a pass running may move up at the difference. If that cannot be read, the ordinary prices are shown: never a blocked page.
+        var chosen = wantsPlan, straight = goStraight; wantsPlan = ''; goStraight = false;
+        // Someone with a pass running may move up at the difference. If that cannot be read, the ordinary price is shown: never a blocked page.
         return post('/functions/v1/prep-access', { action: 'status' }, token, 12000).then(function (r) { return r.ok ? r.json() : null; }).then(null, function () { return null; }).then(function (st) {
-          var ups = {}; ((st && st.upgrades) || []).forEach(function (u) { ups[u.plan] = u; });
-          payScreen(ups[chosen] ? 'You already have ' + passName(st) + '. Move up by paying the difference: your end date stays the same.'
-            : b.pass || (st && st.active) ? 'You already have an active plan, so check My Mada before you pay again. If you buy a pass now it starts today, and any unused days and interviews on your current pass carry over.' : undefined, chosen, ups);
+          if (!MP.passes[chosen]) return payScreen(undefined, chosen);
+          var up = ((st && st.upgrades) || []).filter(function (u) { return u.plan === chosen; })[0], has = b.pass || (st && st.active);
+          reviewScreen(chosen, up, up ? 'You already have ' + passName(st) + '. Move up by paying the difference: your end date stays the same.'
+            : has ? 'You already have an active plan, so check My Mada before you pay again. If you buy this now it starts today, and any unused days and interviews on your current pass carry over.' : undefined, straight && !has);
         });
       }
       if (freeNow && !paidReturn) return setup('Your first AI interview is free: a short case of about 12 minutes. No payment needed.');
@@ -175,7 +232,7 @@
     post(path, body, token, 25000).then(function (r) {
       if (r.status === 401) return expire('Your session expired. Sign in again.');
       return r.json().then(null, function () { return {}; }).then(function (j) {
-        if (r.ok && j.url && j.url.indexOf('https://') === 0) { if (window.MadaEvent) window.MadaEvent('checkout_started', { plan: plan, context: 'checkout_page' }); location.href = j.url; return; }
+        if (r.ok && j.url && j.url.indexOf('https://') === 0) { if (window.MadaEvent) window.MadaEvent('checkout_started', { plan: plan, context: 'checkout_page' }); try { sessionStorage.setItem('mada_checkout', plan); } catch (e) {} location.href = j.url; return; }
         var code = j && j.error && j.error.code;
         if (code === 'already_has_credit') return gate();
         stopped('We could not open the payment page. You have not been charged. Please try again, or email hello@mada-coaching.com and we will help.');
@@ -186,7 +243,36 @@
   function passName(st) { var p = st && MP.passes[st.plan]; return p ? (/^Mada /.test(p.name) ? '' : 'the ') + p.name : 'a pass'; }
   function day(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); }
 
-  // The purchase page. `chosen` is the plan the person clicked on the site; `ups` what moving up to each pass costs them, if anything.
+  // One product, one button: what was chosen on the site, never a second choice. Straight after signing in (`auto`) it goes on to Stripe by
+  // itself; the button is there for someone who was already signed in, who came back, or whose payment page did not open.
+  function reviewScreen(id, up, msg, auto) {
+    hold(false);
+    buying = id;
+    var box = el('div', 'card co-pay call-pay'), p = MP.passes[id];
+    box.appendChild(el('p', 'co-k', auto ? 'Step 2 of 2' : 'Payment'));
+    box.appendChild(el('h3', null, up ? 'Upgrade to ' + theName(id) : 'Pay for ' + theName(id)));
+    if (msg) box.appendChild(el('p', 'rp-notice', msg));
+    box.appendChild(el('p', 'muted', 'Signed in as ' + (email || 'your Mada account') + '. Your access opens on this account as soon as the payment is confirmed.'));
+    var note = el('p', 'call-note'); note.setAttribute('role', 'status');
+    var b = el('button', 'btn btn-primary', up ? 'Upgrade for ' + usd(up.priceCents) : 'Pay $' + p.price + ' securely'); b.type = 'button'; b.setAttribute('data-pay', id);
+    b.addEventListener('click', function () { ev('paid_package_selected', { plan: id, context: 'checkout_page' }); pay(id, b, note, !!up); });
+    box.appendChild(b);
+    if (up) {
+      var full = el('button', 'um-link', 'Or buy it new for $' + p.price + ' and add ' + p.days + ' days'); full.type = 'button';
+      full.addEventListener('click', function () { pay(id, full, note); });
+      box.appendChild(full);
+    }
+    box.appendChild(note);
+    var noCode = up || p.coachSessions > 0;
+    var fine = el('p', 'co-next', 'You pay by card on Stripe\u2019s page, and we never see your card details. ' + (noCode ? 'Discount codes do not apply here. ' : 'Have a discount code? Enter it there before you pay. '));
+    var t = el('a', null, 'Terms'); t.href = app.getAttribute('data-terms') || '../../terms/'; t.target = '_blank'; t.rel = 'noopener'; fine.appendChild(t);
+    box.appendChild(fine);
+    step(box, up);
+    if (auto) { ev('paid_package_selected', { plan: id, context: 'after_sign_in' }); pay(id, b, note, false); }
+  }
+
+  // Several passes to choose from: only for someone who came to start an interview, has none left and has not picked anything yet.
+  // `chosen` is only ever passed by an old path; `ups` is what moving up to each pass costs them, if anything.
   function payScreen(msg, chosen, ups) {
     ups = ups || {};
     hold(false);
@@ -204,7 +290,7 @@
       var c = el('div', 'card' + (id === best ? ' call-pay-best' : ''));
       if (id === best) c.appendChild(el('span', 'badge rise', chosen ? 'Your choice' : 'Recommended'));
       c.appendChild(el('h3', null, p.name));
-      var up = ups[id], usd = function (cents) { return '$' + (cents / 100).toFixed(cents % 100 ? 2 : 0); };
+      var up = ups[id];
       c.appendChild(el('p', 'pp-sub', up ? 'Upgrade. Your access still ends on ' + day(up.expiresAt) + '.' : 'One payment. No renewal.'));
       var pr = el('p', 'pp-price', up ? usd(up.priceCents) : '$' + p.price); pr.appendChild(el('small', null, up ? ' instead of $' + p.price : ' for ' + p.days + ' days')); c.appendChild(pr);
       var ul = el('ul', 'checks');
@@ -224,8 +310,7 @@
     // What they chose comes first, then the rest. Someone who came to start an interview is shown only what includes interviews.
     var known = MP.passes[chosen], ids = (MP.order || []).filter(function (id) { return id !== chosen && (known || MP.passes[id].interviews > 0); });
     (known ? [chosen] : []).concat(ids).forEach(card);
-    var h1 = document.getElementById('cs-title'), lede = document.getElementById('cs-lede');
-    if (known && h1 && lede) { h1.textContent = known.name; var eb = h1.parentNode.querySelector('.eyebrow'); if (eb) eb.textContent = 'Checkout'; lede.textContent = 'Check your choice, then pay on Stripe\u2019s secure page.'; }
+    if (known) heading(chosen);
     if (!grid.children.length) {
       // The price list did not load. Say so and offer a way on: a payment page with nothing to press is the one thing it must never be.
       trouble('plans_missing');

@@ -5,7 +5,7 @@ import html as _html
 from build import (ICONS, Ctx, page, icon, faq, cta_band, intro_btn, book_href, waitlist_href, mailto, C)
 import seo as SEO
 import pricing as PR
-from data import (CASES_ADVERTISED, STAGES, FULL_JOURNEY, AI_TOOLS, HANI, COACHES, TESTIMONIALS, SEGMENTS, PRINCIPLES, faq_full)
+from data import (CASES_ADVERTISED, STAGES, FULL_JOURNEY, BOOKING_FEE, PACKAGE_VALID, AI_TOOLS, HANI, COACHES, TESTIMONIALS, SEGMENTS, PRINCIPLES, faq_full)
 
 
 # ---------------------------------------------------------------- shared blocks
@@ -304,64 +304,37 @@ def book_btn(key, label, text, cls='btn-light', track='book'):
             f'{text}</a>')
 
 
-def svc_row(ctx, svc, rise=False, stage=None, stage_anchor=False):
-    """One coaching offering. Price and booking sit together in a compact footer, not in a tall coloured panel."""
-    inc_items = svc.get('includes', [])
-    inc = f'<ul class="checks cols">{"".join(f"<li>{x}</li>" for x in inc_items)}</ul>' if inc_items else ''
-    label = svc['name'].split(' <span')[0].replace('&amp;', '&')
-    cta = svc.get('cta', 'Book')
-    plain = re.sub(r'<[^>]+>', '', label).strip()
-    btns = book_btn(svc['key'], plain, cta, 'btn-primary')
+def ex_price(amount, per='', pays='One payment', cls='ex-price'):
+    """A Mada Experts price, always with how often it is paid and the booking fee beside it."""
+    return (f'<div class="{cls}"><p class="ex-amt">{amount}{f"<small>{per}</small>" if per else ""}</p>'
+            f'<p class="ex-fee">{BOOKING_FEE}</p><p class="ex-pays">{pays}</p></div>')
+
+
+def ex_row(svc, stage, first):
+    """One service in the list: what it is and who it is for, what is included, then price and booking. Nothing has to be opened or swiped."""
+    name = plain(svc['name'])
+    jump = f'<span class="svc-anchor" id="{stage["id"]}" aria-hidden="true"></span>' if first else ''
+    inc = ''.join(f'<li>{x}</li>' for x in svc['includes'])
     pkg = ''
     if svc.get('package'):
         k, pname, pprice = svc['package']
-        btns += book_btn(k, pname, f'{pname} &middot; {pprice}', 'btn-ghost btn-sm', 'book_package')
-        pkg = f'<span class="svc-pkg">or {pname} <b>{pprice}</b></span>'
-    r = ' rise' if rise else ''
-    tag = (f'<p class="svc-stage"><span class="svc-stage-n">{stage["num"]}</span>{stage["name"]}</p>' if stage else '')
-    anchor = f' data-stage="{stage["id"]}"' if stage else ''
-    jump = f'<span class="svc-anchor" id="{stage["id"]}" aria-hidden="true"></span>' if stage_anchor else ''
-    return f'''<div class="svc-card{r} reveal" id="{svc['key']}"{anchor}>{jump}
-  <div class="svc-main">
-    {tag}
-    <div class="svc-head"><h3>{svc['name']}</h3></div>
-    <p class="svc-fmt">{svc['format']}</p>
-    <p class="outcome">{svc['outcome']}</p>
-    {inc}
-    <details class="svc-more"><summary>More about this session</summary>
-      <p class="desc">{svc['desc']}</p>
-      <p class="svc-best"><b>Best for</b> {svc['best']}</p>
-    </details>
-  </div>
-  <div class="svc-foot">
-    <span class="svc-amt">{svc['expert']}</span>{pkg}
-    <span class="svc-btns">{btns}</span>
-  </div>
-</div>'''
-
-
-def svc_card(ctx, svc, rise=False, stage=None, stage_anchor=False):
-    """One coaching service as a fixed-width card in the scrolling row. Every card uses the same six rows, so the stage tag,
-    title, outcome, list, best-for box and price line up across the whole row whatever the card says."""
-    label = svc['name'].split(' <span')[0].replace('&amp;', '&')
-    plain_name = re.sub(r'<[^>]+>', '', label).strip()
-    cta = svc.get('cta', 'Book')
-    inc = ''.join(f'<li>{x}</li>' for x in svc.get('includes', []))
-    btns = book_btn(svc['key'], plain_name, cta, 'btn-primary')
-    pkg = ''
-    if svc.get('package'):
-        k, pname, pprice = svc['package']
-        pkg = book_btn(k, pname, f'{pname} &middot; {pprice}', 'btn-ghost', 'book_package')
-    jump = f'<span class="svc-anchor" id="{stage["id"]}" aria-hidden="true"></span>' if stage_anchor else ''
-    r = ' rise' if rise else ''
-    return f'''<article class="sv-card{r}" id="{svc['key']}" data-stage="{stage['id']}">{jump}
-  <p class="sv-stage"><span>{stage['num']}</span>{stage['name']}</p>
-  <div class="sv-title"><h3>{svc['name']}</h3><p class="sv-fmt">{svc['format']}</p></div>
-  <p class="sv-outcome">{svc['outcome']}</p>
-  <ul class="sv-list">{inc}</ul>
-  <p class="sv-best"><b>Best for</b>{svc['best']}</p>
-  <div class="sv-foot"><div class="sv-price"><b>{svc['expert']}</b></div><div class="sv-btns">{btns}{pkg}</div></div>
+        pkg = (f'<div class="ex-pkg"><div><h4>{pname}</h4><p>Four 60-minute sessions with feedback, and check-ins in between. {PACKAGE_VALID} of purchase.</p></div>'
+               f'{ex_price(pprice)}{book_btn(k, pname, "Book Package", "btn-ghost", "book_package")}</div>')
+    return f'''<article class="ex-row" id="{svc['key']}">{jump}
+  <div class="ex-what"><h3>{svc['name']}</h3><p class="ex-len">{svc['length']}, one to one, online</p><p class="ex-out">{svc['outcome']}</p><p class="ex-for"><b>For</b> {svc['best'][0].lower() + svc['best'][1:]}</p></div>
+  <ul class="ex-inc">{inc}</ul>
+  <div class="ex-buy">{ex_price(svc['expert'], svc.get('per', ''), svc['pays'])}{book_btn(svc['key'], name, svc['cta'], 'btn-primary')}</div>
+  {pkg}
 </article>'''
+
+
+def expert_list(ctx):
+    """Every one-to-one service under its step, then the package that covers them all. The steps at the top are links, so they work without a script."""
+    jump = ''.join(f'<a href="#{st["id"]}" data-lp="step_{st["id"]}"><span>{st["num"]}</span>{st["name"]}</a>' for st in STAGES)
+    groups = ''.join(
+        f'<section class="ex-stage" aria-labelledby="ex-{st["id"]}"><header><span class="px-n">{st["num"]}</span><div><h2 id="ex-{st["id"]}">{st["name"]}</h2><p>{STAGE_LINE[st["id"]]}</p></div></header>'
+        f'{"".join(ex_row(x, st, i == 0) for i, x in enumerate(st["services"]))}</section>' for st in STAGES)
+    return f'<nav class="ex-jump" aria-label="Jump to a step">{jump}<a href="#full-journey" data-lp="step_full_journey">The Full Journey</a></nav>{groups}'
 
 
 def plain(markup):
@@ -388,80 +361,62 @@ def expert_offers():
 def services():
     ctx = Ctx('expert')
     u = ctx.url
-    cards = []
-    for st in STAGES:
-        for i, x in enumerate(st['services']):
-            cards.append(svc_card(ctx, x, st['phase'] == 'rise', st, stage_anchor=(i == 0)))
-    tabs = ''.join(f'<button type="button" class="sv-tab{" is-on" if i == 0 else ""}" data-stage="{st["id"]}" aria-pressed="{"true" if i == 0 else "false"}"><span class="sv-tab-n">{st["num"]}</span>{st["name"]}</button>'
-                   for i, st in enumerate(STAGES))
-    chev_l = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    chev_r = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    carousel = f'''<div class="sv" data-sv>
-    <div class="sv-bar">
-      <div class="sv-tabs" role="group" aria-label="Jump to a step">{tabs}</div>
-      <div class="sv-arrows"><button type="button" class="sv-arrow" data-dir="-1" aria-label="Previous service">{chev_l}</button><button type="button" class="sv-arrow" data-dir="1" aria-label="Next service">{chev_r}</button></div>
-    </div>
-    <div class="sv-track" tabindex="0" role="region" aria-label="Mada Experts services, scroll sideways">{"".join(cards)}</div>
-    <p class="sv-hint">Swipe or use the arrows. Each step has its own services.</p>
-  </div>'''
     fj = FULL_JOURNEY
     fj_inc = ''.join(f'<li>{x}</li>' for x in fj['includes'])
+    lowest = min((x for st in STAGES for x in st['services'] if not x.get('per')), key=lambda x: int(x['expert'].lstrip('$')))
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada Experts</p>
   <h1>Expert guidance. At every stage of your career.</h1>
-  <p class="lede">Work one to one with experienced consultants, from your first application to your career once you are in.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="#services">See services and prices</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
+  <p class="lede">One-to-one sessions with experienced consultants and interviewers, from your first application to your career once you are in.</p>
+  <div class="btn-row" data-hero-cta><a class="btn btn-primary" href="#services" data-lp="explore_sessions">Explore &amp; Book Sessions</a>{intro_btn(ctx, 'btn-ghost', 'Book a Free Intro Call')}</div>
 </div></header>
 
-<section class="tight" style="padding-bottom:0">
-  <div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">Choose your step</p><h2>Four steps, one journey</h2></div>
-    {journey_block(ctx)}
+<section id="services" class="ex-sec bg-mist" data-buy-zone data-pricing-section="mada_experts">
+  <div class="wrap"><span id="coaching" class="svc-anchor" aria-hidden="true"></span>
+    <p class="ex-how">Choose a session, pick a time and pay by card on the booking page. We match you with a coach for your target firms and level. Prices are in US dollars, and the booking page adds a 1% fee. You can move or cancel up to 24 hours before.</p>
+    {expert_list(ctx)}
   </div>
 </section>
 
-<section id="full-journey" class="tight">
+<section id="full-journey" class="tight" data-buy-zone>
   <div class="wrap">
-    <div class="featured fj reveal">
+    <div class="featured fj">
       <div>
         <p class="eyebrow">The Full Journey</p>
         <h2>From your first application to your first day and beyond.</h2>
-        <p class="fj-lede">A complete coaching engagement covering career positioning, applications, networking, interview preparation, offer negotiation and post-offer mentorship, with the same coach throughout.</p>
+        <p class="fj-lede">Positioning, applications, networking, interviews and your offer, with the same coach throughout. For candidates who want the whole process handled as one engagement.</p>
         <ul class="checks">{fj_inc}</ul>
       </div>
       <div class="fj-buy">
         <p class="fj-amt">{fj['expert']}</p>
-        <p class="fj-k">One package, paid once</p>
-        {book_btn(fj['key'], 'The Full Journey', 'Start your full journey', 'btn-primary')}
-        {intro_btn(ctx, 'btn-ghost')}
+        <p class="fj-k">{BOOKING_FEE}</p>
+        <p class="fj-k">One payment. {PACKAGE_VALID} of purchase.</p>
+        {book_btn(fj['key'], 'The Full Journey', 'Book Package', 'btn-primary')}
       </div>
     </div>
   </div>
 </section>
 
-<section id="services" style="padding-top:8px">
-  <div class="wrap"><span id="coaching" class="svc-anchor" aria-hidden="true"></span>
-    {carousel}
-    <p class="muted small">Indicative USD prices. Multi-session packages are used within 6 months of purchase. See <a href="{u('terms')}">terms</a> and <a href="{u('refunds')}">cancellations and refunds</a>.</p>
-  </div>
-</section>
-
-<section class="bg-mist tight">
+<section class="tight">
   <div class="wrap">
-    <div class="xsell reveal">
+    <div class="section-head reveal"><h2>Four steps, one journey</h2><p class="lede">Not sure where you are? Start with the step that sounds most like you.</p></div>
+    {journey_block(ctx)}
+    <div class="xsell reveal" style="margin-top:40px">
       <div><h2>Keep improving between sessions</h2>
         <p class="muted">The Complete Pass brings Mada Academy, Mada AI Interviews and two expert sessions together for ${PR.complete()["price"]}.</p></div>
       <a class="btn btn-ghost" href="{u('pricing#bundles')}" data-lp="see_bundle">See the Complete Pass</a>
     </div>
+    <p class="muted small" style="margin-top:28px">See <a href="{u('terms')}">terms</a> and <a href="{u('refunds')}">cancellations and refunds</a>.</p>
   </div>
 </section>
-{cta_band(ctx, 'Not sure which service you need?', 'Tell us where you are on a free 20-minute call and we&rsquo;ll point you to the right starting step.', ('#services', 'See services and prices'))}
+{recap('Ready to work with a coach?', f'Single sessions from {lowest["expert"]}. Mentorship is $50 a month. The Full Journey is {fj["expert"]}. All plus a 1% booking fee.', '<a class="btn btn-light" href="#services" data-lp="explore_sessions_end">Explore &amp; Book Sessions</a>' + intro_btn(ctx, 'btn-ghost', 'Book a Free Intro Call'))}
+{buy_bar('Expert sessions', f'From {lowest["expert"]}, one to one', '#services', 'Book a Session')}
 '''
     page('expert', 'Mada Experts: consulting career coaching',
          'One-to-one coaching from experienced consultants: positioning and CV, applications, '
-         'interview and offer prep, and progression once in. From $50.',
-         body, ctx, extra_js=('js/services.js',), ld=SEO.experts(expert_offers()))
+         f'interview and offer prep, and mentorship. Sessions from {lowest["expert"]}.',
+         body, ctx, extra_js=('js/ai-landing.js', 'js/buy-bar.js'), ld=SEO.experts(expert_offers()))
 
 
 # ---------------------------------------------------------------- Mada AI
@@ -492,6 +447,69 @@ def _checks(items):
     return '<ul class="checks">' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
 
 
+def recap(title, text, actions):
+    """The last thing on a product page: what it costs, said once more, and the way to buy it."""
+    return f'''
+<section class="tight" data-buy-zone><div class="wrap">
+  <div class="cta-band recap"><h2>{title}</h2><p>{text}</p><div class="btn-row">{actions}</div><span class="sun" aria-hidden="true"></span></div>
+</div></section>'''
+
+
+def buy_bar(name, text, href, label, plan=''):
+    """Phones only: a slim bar with the price and one button, shown once the hero's own button has scrolled away and hidden wherever a
+    price is already on screen (assets/js/buy-bar.js). Hidden, not just off screen, so it is never tabbed into or read out by surprise."""
+    d = f' data-lp="bar_{plan}"' if plan else ' data-lp="bar_options"'
+    return (f'<div class="buy-bar" data-buy-bar hidden><p><b>{name}</b><span>{text}</span></p>'
+            f'<a class="btn btn-primary btn-sm" href="{href}"{d}>{label}</a></div>')
+
+
+def checkout_url(ctx, pid):
+    return f'{ctx.url("ai/case-practice/start")}?plan={pid}'
+
+
+def facts(pid):
+    """What a pass holds, in a few words each. Left-out items are named too, so the options can be compared without opening anything."""
+    col = PR.COMPARE_COLS.index(pid) + 1
+    return ''.join(f'<div{"" if r[col] else " class=off"}><dt>{r[0]}</dt><dd>{r[col] or "Not included"}</dd></div>' for r in PR.FACTS)
+
+
+def offers(ctx, ids, lead=''):
+    """The compact purchase section under a product page's hero: every option with its price, what it holds, how long it lasts and how it is paid.
+    lead: the id drawn wide, with its inclusions as a list (the Academy on its own page); the rest sit beside it as alternatives."""
+    out = ''
+    for p in (PR.PASSES[k] for k in ids):
+        pid, sold = p['id'], PR.on_sale(p)
+        best = pid == lead if lead else bool(p.get('recommended'))
+        badge = '' if lead and sold else '<span class="badge">Recommended</span>' if best else '' if sold else '<span class="badge badge-soon">Coming soon</span>'
+        what = _checks([a if not b else f'<b>{a}</b>, {b}' for a, b in PLAN_ROWS[pid]]) if pid == lead else f'<dl class="of-facts">{facts(pid)}</dl>'
+        out += (f'<article class="card of{" of-lead" if pid == lead else ""}{" plan-best" if best else "" if sold else " plan-soon"}" data-plan="{pid}">{badge}'
+                f'<h3>{p["name"]}</h3><p class="of-blurb">{p["blurb"]}</p>'
+                f'<p class="plan-price">${p["price"]}</p><p class="plan-note">One payment &middot; {p["days"]} days &middot; no renewal</p>'
+                f'{what}{_buy(ctx, p, "btn-primary" if best else "btn-ghost") if sold else _notify(p)}</article>')
+    return f'<div class="ofs{" ofs-lead" if lead else ""}" data-pricing-cards>{out}</div>{waitlist_cfg(ids)}'
+
+
+def waitlist_cfg(ids):
+    soon = any(not PR.on_sale(PR.PASSES[k]) for k in ids)
+    return f'<div id="waitlist-cfg" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY or ""}" hidden></div>' if soon else ''
+
+
+def offer_section(ctx, ids, heading, lede, lead='', foot=''):
+    return f'''<section class="of-sec bg-mist" id="pricing" data-buy-zone data-pricing-section="{ids[0]}"><div class="wrap">
+  <div class="section-head"><h2>{heading}</h2><p class="lede">{lede}</p></div>
+  {offers(ctx, ids, lead)}
+  <p class="of-foot">{foot}<a href="{ctx.url('pricing#compare-all')}" data-lp="compare_plans">Compare everything side by side</a></p>
+</div></section>'''
+
+
+def free_note(ctx, free, paid, pid):
+    """Under the hero of a page people use signed in (interviews, stories, maths): what is free, and what opens the rest.
+    Hidden for anyone already signed in on this browser, who sees their own allowance instead (assets/js/buy-bar.js)."""
+    p = PR.PASSES[pid]
+    return (f'<aside class="free-note" data-signed-out><p><b>Free</b> {free}</p><p><b>After that</b> {paid} '
+            f'<a href="{checkout_url(ctx, pid)}" data-lp="note_{pid}">{p["cta"]}, ${p["price"]}</a> or <a href="{ctx.url("pricing")}" data-lp="note_all">see all options</a>.</p></aside>')
+
+
 PLAN_ROWS = {
     'essential90': [('Full Mada Academy', 'every lesson, video and exercise, with case maths drills'),
                     ('15 AI mock interviews', 'case or fit, each with a scored report'),
@@ -501,8 +519,9 @@ PLAN_ROWS = {
     'pro90': [('Everything in Essential', 'with more practice and deeper feedback'),
               ('40 AI mock interviews in total', 'each with a detailed report'),
               ('Improvement plan and progress by skill', 'your priorities in order, with an exercise for each'),
-              ('Interview review, moment by moment', 'what went well, what cost you, and a stronger answer'),
-              ('Retry your weak moments', 'and see how you compare with other candidates')],
+              *([('4 hours live voice with Nour in total', 'your AI tutor and story coach')] if PR.PRO_ON_SALE else
+                [('Interview review, moment by moment', 'what went well, what cost you, and a stronger answer'),
+                 ('Retry your weak moments', 'and see how you compare with other candidates')])],
     'complete90': [('Everything in Essential', 'with 40 AI interviews and 4 hours with Nour in total'),
                    ('An improvement plan in every report', 'your priorities in order, with an exercise for each'),
                    ('Progress by skill', 'from your first interview to your latest'),
@@ -524,6 +543,11 @@ def _notify(p):
     return (f'<a class="btn btn-ghost" data-waitlist="pro-pass" data-tool-name="{p["name"]}" href="{waitlist_href(p["name"])}" data-lp="notify_{p["id"]}">Tell me when it opens</a>')
 
 
+def _left(pid):
+    x = PR.NOT_INCLUDED[pid]
+    return f'<p class="plan-left"><b>Not included</b> {x}</p>' if x else '<p class="plan-left"><b>Everything above, together</b> The Academy, AI interviews and expert sessions in one pass.</p>'
+
+
 def plan_cards(ctx, ids=PR.BUNDLES):
     """Cards side by side: the three passes on /pricing/ and /ai/, or the Academy next to the passes that include it."""
     cards = ''
@@ -539,11 +563,9 @@ def plan_cards(ctx, ids=PR.BUNDLES):
                   f'<h3>{p["name"]}</h3><p class="plan-blurb">{p["blurb"]}</p>'
                   f'<ul class="plan-parts" aria-label="Combines">{"".join(f"<li>{x}</li>" for x in parts)}</ul>'
                   f'<div class="plan-cost"><p class="plan-price">${p["price"]}</p><p class="plan-note">One payment &middot; {p["days"]} days &middot; does not renew</p>{save}</div>'
-                  f'<ul class="plan-rows">{rows}</ul>'
+                  f'<ul class="plan-rows">{rows}</ul>{_left(p["id"])}'
                   f'{_buy(ctx, p, "btn-primary" if best else "btn-ghost") if sold else _notify(p)}</article>')
-    soon = any(not PR.on_sale(PR.PASSES[k]) for k in ids)
-    cfg = f'<div id="waitlist-cfg" data-api="{C.SUPABASE_URL}" data-key="{C.SUPABASE_PUBLISHABLE_KEY or ""}" hidden></div>' if soon else ''
-    return f'<div class="plans plans-three" data-pricing-cards>{cards}</div>{cfg}'
+    return f'<div class="plans plans-three" data-pricing-cards>{cards}</div>{waitlist_cfg(ids)}'
 
 
 def solo_card(ctx, pid, more):
@@ -553,7 +575,7 @@ def solo_card(ctx, pid, more):
     return f'''<article class="solo" data-plan="{pid}">
   <ul class="solo-rows">{rows}</ul>
   <div class="solo-buy"><p class="plan-price">${p["price"]}</p><p class="plan-note">One payment &middot; {p["days"]} days &middot; does not renew</p>{_buy(ctx, p, "btn-ghost")}</div>
-  <p class="solo-more">{more}</p>
+  <p class="solo-more"><b>Not included</b> {PR.NOT_INCLUDED[pid]} {more}</p>
 </article>'''
 
 
@@ -568,21 +590,26 @@ def loop_strip():
 
 
 def plan_compare():
-    """All four side by side. Reads PR.COMPARE. Closed until asked for, so the cards stay the first thing read."""
+    """All four side by side, always open and in groups. Reads PR.COMPARE. On a phone each line becomes its own small row under the four names,
+    which stay in view, so nothing scrolls sideways."""
+    cols = PR.COMPARE_COLS
+
     def cell(v, pid):
         if v is True:
-            v = '<span class="pc-yes"><span class="sr-only">Yes</span></span>'
+            v = '<span class="pc-yes"><span class="sr-only">Included</span></span>'
         elif v is False:
             v = '<span class="pc-no"><span class="sr-only">Not included</span></span>'
         elif v == PR.SOON:
             v = '<span class="pc-soon">Soon</span>'
         return f'<td{" class=pc-best" if PR.PASSES[pid].get("recommended") else ""}>{v}</td>'
-    cols = PR.COMPARE_COLS
     head = ''.join(f'<th scope="col"{" class=pc-best" if PR.PASSES[k].get("recommended") else ""}>{PR.PASSES[k]["short"]}<small>{"$" + str(PR.PASSES[k]["price"]) if PR.on_sale(PR.PASSES[k]) else "Coming soon"}</small></th>' for k in cols)
-    rows = ''.join(f'<tr><th scope="row">{r[0]}</th>{"".join(cell(v, k) for v, k in zip(r[1:], cols))}</tr>' for r in PR.COMPARE)
-    return ('<details class="pc-wrap" id="compare-all"><summary>Compare everything side by side</summary>'
-            f'<div class="pc-scroll" tabindex="0" role="region" aria-label="Comparison table"><table class="pc"><thead><tr><th scope="col"><span class="sr-only">What is included</span></th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
-            '<p class="muted small">&ldquo;Soon&rdquo; means we are still building it. Choose on what is there today.</p></details>')
+    body = ''.join(
+        f'<tbody><tr class="pc-group"><th scope="rowgroup" colspan="{len(cols) + 1}">{group}</th></tr>'
+        + ''.join(f'<tr><th scope="row">{r[0]}</th>{"".join(cell(v, k) for v, k in zip(r[1:], cols))}</tr>' for r in rows) + '</tbody>'
+        for group, rows in PR.COMPARE)
+    soon = '' if PR.PRO_ON_SALE else '<p class="muted small">&ldquo;Soon&rdquo; means we are still building it. Choose on what is there today.</p>'
+    return (f'<div class="pc-wrap" id="compare-all"><h3 class="pc-h">Compare everything side by side</h3>'
+            f'<table class="pc"><thead><tr><th scope="col"><span class="sr-only">What is included</span></th>{head}</tr></thead>{body}</table>{soon}</div>')
 
 
 def free_start_banner(ctx):
@@ -594,33 +621,19 @@ def free_start_banner(ctx):
             f'<a class="btn btn-ghost" href="{start}" data-lp="plan_free">Try Mada for free</a></aside>')
 
 
-def pricing_section(ctx, ids, heading, lede, cls='bg-mist'):
-    """On a product's own page: what opens it, side by side, then the free start."""
-    c = PR.complete()
-    more = '' if c['id'] in ids else f'<b>Want a consultant&rsquo;s view as well?</b> The <a href="{ctx.url("pricing#bundles")}" data-lp="see_complete">{c["name"]}, ${c["price"]}</a>, includes {c["coach_sessions"]} one-to-one sessions. '
-    return f"""<section class="{cls}" id="pricing" data-pricing-section="{ids[0]}"><div class="wrap">
-  <div class="section-head mai-head"><h2>{heading}</h2><p class="lede">{lede}</p></div>
-  {plan_cards(ctx, ids)}
-  <p class="plan-more">{more}<a href="{ctx.url('pricing')}" data-lp="compare_plans">See all prices</a></p>
-  {free_start_banner(ctx)}
-</div></section>"""
-
-
 def _expert_item(svc):
-    """One Mada Experts service on the pricing page: what, how long, how much, book. The full description lives on the Mada Experts page."""
+    """One Mada Experts service on the pricing page: what, how long, how much, how it is paid, book. The full list is on the Mada Experts page."""
     name = plain(svc['name'])
-    per = ' <small>a month</small>' if svc['key'] == 'membership' else ''
     inc = ''.join(f'<li>{x}</li>' for x in svc['includes'][1:4])
     inc = f'<ul class="px-list">{inc}</ul>' if inc else f'<p class="px-line">{svc["outcome"]}</p>'
     pkg = ''
     if svc.get('package'):
         k, pname, pprice = svc['package']
-        pkg = (f'<div class="px-pkg"><span>{pname}<small>Used within 6 months</small></span><b>{pprice}</b>'
-               f'{book_btn(k, pname, "Book the package", "btn-ghost", "book_package")}</div>')
-    fmt = svc['format'].split(' &middot; or ')[0]
-    return (f'<div class="px-item"><div class="px-top"><h4>{svc["name"]}</h4><p class="px-price">{svc["expert"]}{per}</p></div>'
-            f'<p class="px-fmt">{fmt}</p>{inc}'
-            f'{book_btn(svc["key"], name, "Book", "btn-ghost")}{pkg}</div>')
+        pkg = (f'<div class="px-pkg"><span>{pname}<small>{PACKAGE_VALID}</small></span><p class="px-price">{pprice}<small>{BOOKING_FEE}</small></p>'
+               f'{book_btn(k, pname, "Book Package", "btn-ghost", "book_package")}</div>')
+    return (f'<div class="px-item"><div class="px-top"><h4>{svc["name"]}</h4><p class="px-price">{svc["expert"]}{svc.get("per", "")}<small>{BOOKING_FEE}</small></p></div>'
+            f'<p class="px-fmt">{svc["length"]}, one to one &middot; {svc["pays"]}</p>{inc}'
+            f'{book_btn(svc["key"], name, svc["cta"], "btn-ghost")}{pkg}</div>')
 
 
 STAGE_LINE = {
@@ -639,7 +652,7 @@ def expert_prices(ctx):
     return f'''<div class="px-grid">{stages}</div>
   <article class="px-journey" id="full-journey">
     <div><h3>The Full Journey</h3><p>One coach from your target list to your offer: a positioning session, a networking session, four interview sessions, an offer review and rehearsal, and a mentorship session once you have started.</p></div>
-    <div class="px-journey-buy"><p class="plan-price">{fj["expert"]}</p><p class="bundle-note">One package, paid once</p>{book_btn(fj["key"], "The Full Journey", "Start the Full Journey", "btn-primary")}</div>
+    <div class="px-journey-buy"><p class="plan-price">{fj["expert"]}</p><p class="bundle-note">{BOOKING_FEE}<br>One payment. {PACKAGE_VALID}.</p>{book_btn(fj["key"], "The Full Journey", "Book Package", "btn-primary")}</div>
   </article>
   <p class="px-how"><b>How booking works.</b> Choose a time, pay by card on the booking page, and we match you with a coach for your firms and level. The booking page adds a 1% fee to the price shown here. You can move or cancel up to 24 hours before. <a href="{ctx.url("expert")}">See what each service covers</a>.</p>'''
 
@@ -671,15 +684,15 @@ def pricing():
     """The commercial page for everything Mada sells: the bundles first, then each product on its own."""
     ctx = Ctx('pricing')
     ac, es, pr, co = (PR.PASSES[k] for k in PR.COMPARE_COLS)
-    lowest = min(int(x['expert'].lstrip('$')) for st in STAGES for x in st['services'])
+    lowest = min(int(x['expert'].lstrip('$')) for st in STAGES for x in st['services'] if not x.get('per'))
     nav = ''.join(f'<a href="#{k}" data-lp="jump_{k}"><b>{t}</b><span>{d}</span></a>' for k, t, d in (
-        ('bundles', 'Bundles', f'From ${es["price"]}'), ('academy', 'Academy only', f'${ac["price"]}'), ('experts', 'Experts', f'From ${lowest}')))
+        ('bundles', 'Passes', f'From ${es["price"]}, Academy and interviews'), ('academy', 'Academy only', f'${ac["price"]}, learning without interviews'), ('experts', 'Experts', f'Sessions from ${lowest}')))
     body = f"""
 <header class="subhero pr-hero"><div class="wrap">
   <h1>One pass to learn and practise.</h1>
   <p class="lede">Prices are in US dollars. Each pass is one payment for 90 days and never renews.</p>
   <nav class="pr-nav" aria-label="Pricing sections">{nav}</nav>
-  <p class="rp-notice plan-cancel" hidden>Checkout was cancelled. You have not been charged.</p>
+  <p class="rp-notice plan-cancel" role="status" data-checkout="{ctx.url('ai/case-practice/start')}" hidden>Checkout was cancelled. You have not been charged.</p>
 </div></header>
 
 <section class="pr-sec bg-mist" id="bundles" data-pricing-section="bundles"><div class="wrap">
@@ -727,7 +740,7 @@ def ai():
   <p class="eyebrow">Mada AI Interviews</p>
   <h1 class="h1-lines"><span>Practise the interview</span> <span>before you sit it.</span></h1>
   <p class="lede">Realistic {'case and fit ' if fit else 'case '}interviews out loud, with a scored report that shows what to work on next.</p>
-  <div class="btn-row" id="mai-actions"><a class="btn btn-primary" href="{start}" data-lp="free_interview">{cta}</a><a class="btn btn-ghost" href="#pricing" data-lp="see_prices">See prices</a></div>
+  <div class="btn-row" id="mai-actions" data-hero-cta><a class="btn btn-primary" href="#pricing" data-lp="get_access">Get Access</a><a class="btn btn-ghost" href="{start}" data-lp="free_interview">{cta}</a></div>
   <div class="mai-return" id="mai-return" data-api="{cfg_url}" data-key="{cfg_key}" data-account="{u('ai/account')}" data-start="{start}" hidden>
     <p class="mai-who"></p>
     <p class="mai-pass" hidden></p>
@@ -749,8 +762,8 @@ def ai():
                   + ''.join(f'<li><span>{n}</span><span class="mai-dots" role="img" aria-label="{x} out of 5">{"<i class=on></i>" * x}{"<i></i>" * (5 - x)}</span><b aria-hidden="true">{x}/5</b></li>'
                             for n, x in (('Applications', 4), ('Case interviews', 2), ('Fit interviews', 3))) + '</ul>')
     assess = stage('assess', 'gauge' if 'gauge' in ICONS else 'search', 'Assess', 'Readiness Assessment', assess_vis, 'Find out where you stand before you spend time anywhere.',
-                   ['Ten minutes, across applications, cases and fit', 'A personal plan for what to work on first', 'Updates as you complete interviews'],
-                   'Free, with an account',
+                   ['Ten minutes, across applications, cases and fit', 'Your full report straight away', 'Sign in if you want to save it and track your progress'],
+                   'Free. Full report without an account',
                    btn('Take the readiness check', u('ai/readiness'), 'assess_hero', True))
 
     lengths = ''.join(f'<span{" class=on" if i == 0 else ""}>{t}</span>' for i, t in enumerate(('Full story', '30 sec', '90 sec', '3 min')))
@@ -786,7 +799,7 @@ def ai():
                     'A report after each completed, scored interview',
                     btn('Open my reports', u('ai/reports'), 'reports_card', True) + btn('Go to My Mada', u('ai/account'), 'account_card'))
 
-    stages = f'''<section class="bg-mist" id="tools"><div class="wrap">
+    stages = f'''<section id="tools"><div class="wrap">
   <div class="section-head mai-head"><h2>Four steps, one interview.</h2></div>
   <div class="mai-stages">{assess}{prepare}{practise}{improve}</div>
 </div></section>'''
@@ -796,7 +809,7 @@ def ai():
                 ['Scores against a fixed rubric', 'You write one', 'You mark yourself', 'Yes'],
                 ['Middle East cases ready to use', 'You write the brief', 'Some', f'{CASES_ADVERTISED}+ cases'],
                 ['A consultant when you need one', 'No', 'Depends on the course', '1:1 coaching']]
-    why = f'''<section id="compare"><div class="wrap mai-split">
+    why = f'''<section class="bg-mist" id="compare"><div class="wrap mai-split">
   <div><h2>More than a chat window.</h2><p class="lede">The cases, interviewers and scoring are built for consulting interviews.</p></div>
   {_cmp_table(['What you need', 'General chatbot', 'Case book or course', 'Mada AI Interviews'], why_rows, 'What you need', 3)}
 </div></section>'''
@@ -816,20 +829,23 @@ def ai():
   <ul class="mai-coaches">{coaches}</ul>
 </div></section>'''
 
-    price = pricing_section(ctx, PR.BUNDLES, 'Choose your pass', 'Every pass includes Mada Academy as well. 90 days, one payment, no renewal.')
+    price = offer_section(ctx, PR.BUNDLES, 'Choose your pass', f'AI interviews come in a pass, with the whole of Mada Academy included. {PR.PAY_NOTE}',
+                          foot='Your first interview is free, so you can try one before you choose. ' if free_first else '')
 
-    closing = f'''<section class="tight mai-close"><div class="wrap">
-  <h2>{'Your first interview is free.' if free_first else 'Start practising.'}</h2>
-  <div class="btn-row"><a class="btn btn-primary" href="{start}" data-lp="practise_final">{cta}</a><a class="btn btn-ghost" href="{u('ai/readiness')}" data-lp="assess_final">Take the free readiness check</a></div>
-  <p class="mai-honest">AI scores are practice feedback. They can be wrong, and they are not a hiring decision.</p>
-</div></section>'''
+    es, co = PR.PASSES['essential90'], PR.PASSES['complete90']
+    closing = (recap('Ready to practise?', f'{es["name"]}: {es["interviews"]} interviews and Mada Academy for ${es["price"]}. {co["name"]}: {co["interviews"]} interviews and {co["coach_sessions"]} expert sessions for ${co["price"]}. {PR.PAY_NOTE}',
+                     f'<a class="btn btn-light" href="{checkout_url(ctx, es["id"])}" data-lp="recap_{es["id"]}" data-plan-cta="{es["id"]}">{es["cta"]}</a>'
+                     f'<a class="btn btn-ghost" href="{checkout_url(ctx, co["id"])}" data-lp="recap_{co["id"]}" data-plan-cta="{co["id"]}">{co["cta"]}</a>'
+                     f'<a class="btn-text" href="{start}" data-lp="practise_final">{cta}</a>')
+               + '<p class="mai-honest wrap">AI scores are practice feedback. They can be wrong, and they are not a hiring decision.</p>'
+               + buy_bar('AI Interviews and Academy', f'From ${es["price"]} for {es["days"]} days', '#pricing', 'Get Access'))
 
     data_faq = [('What happens to my recordings and reports?', f'The <a href="{u("privacy")}">privacy policy</a> explains what we store and why.')]
     page('ai', 'Mada AI Interviews: case and fit practice',
          f'Practise consulting {"case and fit" if fit else "case"} interviews out loud and get a scored report each time. '
          f'First interview free; 15 more in the Essential Pass, ${C.ESSENTIAL_PRICE_USD}.',
-         hero + stages + why + price + expert + _pass_faq(ctx, data_faq) + closing, ctx,
-         extra_js=('js/pricing-data.js', 'js/ai-session.js', 'js/ai-landing.js', 'js/waitlist.js'),
+         hero + price + stages + why + expert + _pass_faq(ctx, data_faq) + closing, ctx,
+         extra_js=('js/pricing-data.js', 'js/ai-session.js', 'js/ai-landing.js', 'js/waitlist.js', 'js/buy-bar.js'),
          ld=SEO.mada_ai(PR))
 
 
@@ -898,7 +914,7 @@ def fit_listed():
     return bool(C.FIT_PREP_LIVE and C.FIT_LISTED and C.SUPABASE_PUBLISHABLE_KEY)
 
 
-def _fit_page(path, title, eyebrow, heading, lede, app_html, scripts, description):
+def _fit_page(path, title, eyebrow, heading, lede, app_html, scripts, description, note=''):
     ctx = Ctx(path)
     body = f'''
 <header class="subhero"><div class="wrap">
@@ -908,11 +924,12 @@ def _fit_page(path, title, eyebrow, heading, lede, app_html, scripts, descriptio
 </div></header>
 <section>
   <div class="wrap narrow">
+    {note}
     {app_html}
   </div>
 </section>
 '''
-    page(path, title, description, body, ctx, noindex=True, extra_js=scripts)
+    page(path, title, description, body, ctx, noindex=True, extra_js=scripts + ('js/buy-bar.js',))
 
 
 def ai_stories():
@@ -927,7 +944,8 @@ def ai_stories():
     _fit_page('ai/stories', 'Craft Your Stories with Nour', 'Mada AI Interviews', 'Craft Your Stories with Nour',
               'Turn your experiences into compelling interview answers. Work with Nour to uncover your achievements, structure your stories and build confidence in what you want to say.',
               app, ('js/pricing-data.js', 'js/upgrade-modal.js', 'js/ai-session.js', 'js/fit-common.js', 'js/stories.js'),
-              'Build your consulting fit interview stories with Nour, your story coach.')
+              'Build your consulting fit interview stories with Nour, your story coach.',
+              free_note(Ctx('ai/stories'), 'Your first story with Nour, with two question guides.', 'every question guide, more stories, and AI interviews to use them in.', 'essential90'))
 
 
 def ai_fit_interview():
@@ -941,7 +959,8 @@ def ai_fit_interview():
     _fit_page('ai/fit-interview', 'Fit Interview', 'Mada AI Interviews', 'Fit Interview',
               'Put your preparation to the test. Practise with a realistic AI interviewer, tackle challenging follow-up questions and receive detailed, personalised performance feedback.',
               app, ('js/pricing-data.js', 'js/upgrade-modal.js', 'js/vendor/elevenlabs-client.js', 'js/ai-session.js', 'js/fit-common.js', 'js/fit-report.js', 'js/report-view.js', 'js/fit.js'),
-              'Practise a consulting fit interview with an AI interviewer and get an evidence-based report.')
+              'Practise a consulting fit interview with an AI interviewer and get an evidence-based report.',
+              free_note(Ctx('ai/fit-interview'), 'Your first AI interview, case or fit, with a report. Places are limited each day.', f'{PR.PASSES["essential90"]["interviews"]} interviews, each with a scored report, and Mada Academy.', 'essential90'))
 
 
 def ai_maths():
@@ -964,6 +983,7 @@ def ai_maths():
 </div></header>
 <section>
   <div class="wrap">
+    {free_note(ctx, 'Your first two Academy lessons.', 'case maths drills come with the whole of Mada Academy.', 'academy90') if gated else ''}
     <div id="maths-account"></div>
     <div id="maths-app"{attrs}><noscript><p>This page needs JavaScript.</p></noscript></div>
     {learn_footer(u)}
@@ -972,7 +992,7 @@ def ai_maths():
 '''
     page('ai/maths', 'Case Math Mastery',
          'Practise consulting case math with timed questions at three difficulty levels and worked solutions.',
-         body, ctx, noindex=True, extra_js=js)
+         body, ctx, noindex=True, extra_js=js + ('js/buy-bar.js',))
 
 
 # ---------------------------------------------------------------- Mada Academy: Introduction to Case Solving
@@ -990,7 +1010,7 @@ def academy():
   <p class="eyebrow">Mada Academy</p>
   <h1 class="h1-lines"><span>Master consulting.</span> <span>One lesson at a time.</span></h1>
   <p class="lede">Written lessons, animated videos, marked exercises, case maths drills and a tutor you can talk to.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="start">Start learning free {arrow}</a><a class="btn btn-ghost" href="#curriculum">Explore the curriculum {arrow}</a></div>
+  <div class="btn-row" data-hero-cta><a class="btn btn-primary" href="#pricing" data-lp="get_academy">Get Academy Access</a><a class="btn btn-ghost" href="{u('ai/learn')}" data-lp="start">Try for Free</a></div>
 </div></header>'''
 
     # ---- 2. What is actually in it. Verified counts only.
@@ -1097,7 +1117,8 @@ def academy():
 </div></section>'''
 
     # ---- 7. Pricing
-    pricing = pricing_section(ctx, ('academy90', 'essential90', 'pro90'), 'The Academy alone, or with interviews', 'The first two lessons are free with an account. Each option lasts 90 days: one payment, no renewal.')
+    pricing = offer_section(ctx, ('academy90', 'essential90', 'pro90'), 'Get Academy access', f'{PR.PAY_NOTE} Your first two lessons are free with an account, no card needed.', lead='academy90',
+                            foot='Want interviews as well? The passes include the whole Academy. ')
 
     # ---- 8. Where it sits next to the other two pillars
     cross = f'''<section class="tight"><div class="wrap">
@@ -1121,17 +1142,15 @@ def academy():
     tail = f'''<section class="bg-mist"><div class="wrap">
   <div class="section-head reveal"><h2>Questions</h2></div>
   <div class="faq reveal">{faq_html}</div>
-  <div class="cta-band reveal" style="margin-top:48px"><h2>Start with the fundamentals.</h2>
-    <p>The first two lessons are free. See how it teaches before you decide.</p>
-    <div class="btn-row"><a class="btn btn-light" href="{u('ai/learn')}" data-lp="start_end">Start learning {arrow}</a>{intro_btn(ctx, 'btn-ghost')}</div>
-    <span class="sun" aria-hidden="true"></span>
-  </div>
-</div></section>'''
+</div></section>
+{recap('Start with the fundamentals.', f'Mada Academy is ${price} for 90 days: every lesson, video and exercise, case maths drills and an hour with Nour. {PR.PAY_NOTE}',
+       f'<a class="btn btn-light" href="{checkout_url(ctx, "academy90")}" data-lp="recap_academy90" data-plan-cta="academy90">Get Mada Academy, ${price}</a><a class="btn btn-ghost" href="{u("ai/learn")}" data-lp="start_end">Try two lessons free</a>')}
+{buy_bar('Mada Academy', f'${price} for 90 days, paid once', checkout_url(ctx, 'academy90'), 'Get Access', 'academy90')}'''
 
     page('academy', 'Mada Academy: learn consulting case solving',
          f'A case-solving curriculum: {A.MODULES} modules, {A.LESSONS} lessons, {A.VIDEOS} videos, {A.EXERCISES} marked exercises and an AI tutor. '
          f'${price} for 90 days, first two lessons free.',
-         hero + strip + ways_sec + curriculum + doing + journey + pricing + cross + tail, ctx, extra_js=('js/waitlist.js',),
+         hero + pricing + strip + ways_sec + curriculum + doing + journey + cross + tail, ctx, extra_js=('js/ai-session.js', 'js/ai-landing.js', 'js/waitlist.js', 'js/buy-bar.js'),
          ld=SEO.academy(A.MODULES, A.LESSONS, A.VIDEOS, A.EXERCISES, price))
 
 
@@ -1191,7 +1210,7 @@ def ai_readiness():
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada AI Interviews</p>
   <h1>Mada Readiness Assessment</h1>
-  <p class="lede">Find out where you stand for consulting recruitment, what to improve first and how Mada can help, then track your progress.</p>
+  <p class="lede">Ten minutes on your applications, cases and fit interviews. Free, and you see your full report without creating an account. Sign in only if you want to save it.</p>
 </div></header>
 <section>
   <div class="wrap narrow">
@@ -1348,11 +1367,19 @@ def ai_start():
     u = ctx.url
     cfg_url = C.SUPABASE_URL if C.SUPABASE_PUBLISHABLE_KEY else ''
     cfg_key = C.SUPABASE_PUBLISHABLE_KEY or ''
+    names = {k: p['name'] for k, p in PR.PASSES.items() if PR.on_sale(p)}
+    names.update({old: names[new] for old, new in PR.REPLACED.items()})
+    # Someone who pressed "Get Mada Academy" must never see "Your AI interview", not even while the page loads.
+    first_paint = ('(function(){var n=' + json.dumps(names, separators=(',', ':')) + '[(/[?&]plan=([a-z0-9_]{1,30})/.exec(location.search)||[])[1]];if(!n)return;'
+                   'var h=document.getElementById("cs-title");h.textContent=n;h.parentNode.querySelector(".eyebrow").textContent="Checkout";'
+                   'document.getElementById("cs-lede").textContent="Sign in, then pay on Stripe\u2019s secure page.";document.title="Checkout: "+n+" | Mada Coaching";'
+                   'document.documentElement.classList.add("is-checkout")})()')
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada AI Interviews</p>
   <h1 id="cs-title">Your AI interview</h1>
   <p class="lede" id="cs-lede">A spoken case interview, then a structured report on how you did.</p>
+  <script>{first_paint}</script>
 </div></header>
 <section>
   <div class="wrap">
@@ -1574,7 +1601,7 @@ def price_of(key):
     for st in STAGES:
         for sv in st['services']:
             if sv['key'] == key:
-                return _re.sub(r'<small>(.*?)</small>', r'\1', sv['expert'])
+                return _re.sub(r'<small>(.*?)</small>', r'\1', sv['expert']) + sv.get('per', '')
     raise KeyError(key)
 
 

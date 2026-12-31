@@ -114,9 +114,12 @@ for p in sorted(pages):
     if u in SOLD:
         for pl in (PR.PASSES[k] for k in SOLD[u]):
             if f'>${pl["price"]}<' not in s: bad('pricing', f'{u} does not show ${pl["price"]} for {pl["name"]}')
-            if s.count(f'data-plan-cta="{pl["id"]}"') != 1: bad('pricing', f'{u} should have one buy button for {pl["name"]}')
-        if s.count('data-plan-cta=') != len(SOLD[u]): bad('pricing', f'{u} has a buy button for something that is not sold there')
-        for needle in ('Build your foundations and put them into practice.', 'Master your interview performance through intensive practice and advanced analytics.', 'Try Mada for free'):
+            # One button on its card. A product page says the price once more at its foot, so at most one more there.
+            n = s.count(f'data-plan-cta="{pl["id"]}"')
+            if not 1 <= n <= (1 if u == '/pricing/' else 2): bad('pricing', f'{u} has {n} buy buttons for {pl["name"]}')
+            if s.count(f'data-plan="{pl["id"]}"') != 1: bad('pricing', f'{u} should show {pl["name"]} once')
+        for x in set(re.findall(r'data-plan-cta="([^"]+)"', s)) - set(SOLD[u]): bad('pricing', f'{u} has a buy button for {x}, which is not sold there')
+        for needle in ('Build your foundations and put them into practice.', 'Master your interview performance through intensive practice and advanced analytics.', {'/pricing/': 'Try Mada for free', '/ai/': 'Try a Free Interview', '/academy/': 'Try for Free'}[u]):
             if needle not in s: bad('pricing', f'{u} is missing "{needle}"')
         if 'Unlimited' in s or 'Prep Pass Plus' in s: bad('pricing', f'{u} still names a retired plan')
         # Mada AI Interviews has no price of its own, and a pass that is coming soon has no buy button.
@@ -136,9 +139,28 @@ for p in sorted(pages):
     if u in PUBLIC and re.search(r'Mada AI(?! Interviews)', re.sub(r'<!--.*?-->|<script.*?</script>', '', s, flags=re.S)): bad('naming', f'{u} says "Mada AI" without "Interviews"')
     if re.search(r'Academy Pass|Pro Pass \+ Expert', s): bad('naming', f'{u} names a pass that is not sold')
     if u == '/ai/':
-        order = [s.find(x) for x in ('id="tools"', 'id="compare"', 'id="pricing"', 'id="trust"', 'id="faq"')]
+        order = [s.find(x) for x in ('id="pricing"', 'id="tools"', 'id="compare"', 'id="trust"', 'id="faq"')]
         if -1 in order or order != sorted(order): bad('structure', f'/ai/ sections out of order: {order}')
         if s.count('id="pricing"') != 1: bad('structure', '/ai/ must have a single pricing section')
+print('== product pages: hero, then prices, then the page, then the price once more')
+SELLING = {'/academy/': 'id="pricing"', '/ai/': 'id="pricing"', '/expert/': 'id="services"'}
+for p in sorted(pages):
+    s, u = open(p).read(), url_of(p)
+    if u in SELLING:
+        hero = re.search(r'<header class="subhero.*?</header>', s, re.S).group(0)
+        if '$' in hero: bad('hero', f'{u} shows a price in the hero')
+        if hero.count('class="btn ') != 2 or 'data-hero-cta' not in hero: bad('hero', f'{u} hero should have one way to buy and one free way in')
+        if f'href="#{SELLING[u][4:-1]}"' not in hero: bad('hero', f'{u} hero button does not lead to the prices')
+        after = s[s.index('</header>', s.index('<header class="subhero')) + 9:].lstrip()
+        if SELLING[u] not in after[:after.index('>') + 1]: bad('structure', f'{u}: the prices are not straight after the hero')
+        for need in ('class="cta-band recap"', 'data-buy-bar'):
+            if s.count(need) != 1: bad('structure', f'{u} should have one {need}')
+        if 'No automatic renewal' not in s and u != '/expert/': bad('pricing', f'{u} does not say that nothing renews')
+    # Every Mada Experts price is shown with the booking fee, and the mentorship always by the month.
+    if u in ('/expert/', '/pricing/'):
+        if s.count('+ 1% booking fee') < 7: bad('fee', f'{u} does not show the booking fee beside every session price')
+    if re.search(r'\$50(?!/month|<small>/month| a month|\d|,)', re.sub(r'<script.*?</script>', '', s, flags=re.S)): bad('price', f'{u} shows $50 without "a month"')
+    if 'Free, with an account' in s: bad('naming', f'{u} says the readiness check needs an account')
 print()
 print('PROBLEMS:', dict(problems) or 'none')
 sys.exit(1 if problems else 0)

@@ -71,6 +71,7 @@ window.MadaPricing = {
    "days": 90,
    "depth": "standard",
    "interviews": 0,
+   "left": "AI interviews, Craft Your Stories and expert sessions.",
    "lines": [
     "Every lesson, video and marked exercise.",
     "Case maths drills.",
@@ -92,6 +93,7 @@ window.MadaPricing = {
    "days": 90,
    "depth": "advanced",
    "interviews": 40,
+   "left": null,
    "lines": [
     "Full Mada Academy, with case maths drills, and Craft Your Stories.",
     "40 AI mock interviews, with a detailed report for each.",
@@ -117,6 +119,7 @@ window.MadaPricing = {
    "days": 90,
    "depth": "standard",
    "interviews": 15,
+   "left": "Improvement plans, progress by skill and expert sessions.",
    "lines": [
     "Full Mada Academy, with case maths drills.",
     "15 AI mock interviews, case or fit, with a report for each.",
@@ -140,6 +143,7 @@ window.MadaPricing = {
    "days": 90,
    "depth": "advanced",
    "interviews": 40,
+   "left": "Expert sessions.",
    "lines": [
     "Everything in the Essential Pass.",
     "40 AI mock interviews in total, with a detailed report for each.",

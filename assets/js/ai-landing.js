@@ -4,7 +4,15 @@
 (function () {
   if (!/[?&]canceled=1\b/.test(location.search)) return;
   var note = document.querySelector('.plan-cancel');
-  if (note) note.hidden = false;
+  if (!note) return;
+  note.hidden = false;
+  var id = '';
+  try { id = sessionStorage.getItem('mada_checkout') || ''; } catch (e) {}
+  var p = ((window.MadaPricing || {}).passes || {})[id], to = note.getAttribute('data-checkout');
+  if (!p || !p.onSale || !to) return;
+  var a = document.createElement('a');
+  a.href = to + '?plan=' + id; a.textContent = 'Go back to ' + (/^Mada /.test(p.name) ? '' : 'the ') + p.name + ', $' + p.price; a.setAttribute('data-lp', 'resume_checkout');
+  note.appendChild(document.createTextNode(' ')); note.appendChild(a);
 })();
 
 // Analytics: each pricing section that comes into view, once per page view. Fixed ids only: bundles, essential90, academy90, mada_experts, faq.
@@ -30,11 +38,7 @@
   S.restore(api, key).then(function (session) {
     if (!session) return;
     var actions = document.getElementById('mai-actions');
-    if (actions) {
-      var main = actions.children[0], other = actions.children[1];
-      main.textContent = 'Continue in My Mada'; main.href = box.getAttribute('data-account'); main.setAttribute('data-lp', 'return_account');
-      other.textContent = 'Start an interview'; other.href = box.getAttribute('data-start'); other.setAttribute('data-lp', 'return_interview');
-    }
+    if (actions) { actions.children[1].textContent = 'Start an interview'; actions.children[1].setAttribute('data-lp', 'return_interview'); }
     box.querySelector('.mai-who').textContent = 'Welcome back. Signed in as ' + session.email;
     box.hidden = false;
     return fetch(api.replace(/\/+$/, '') + '/functions/v1/prep-access', {
@@ -45,7 +49,8 @@
       var days = Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000);
       if (!(days > 0)) return;
       var line = box.querySelector('.mai-pass');
-      if (d.open && !d.open.mocks) return;   // Academy alone: nothing to say about interviews here
+      if (d.open && !d.open.mocks) return;   // Academy alone: nothing to say about interviews here, and passes are still worth showing
+      if (actions) { var main = actions.children[0]; main.textContent = 'Continue in My Mada'; main.href = box.getAttribute('data-account'); main.setAttribute('data-lp', 'return_account'); }
       line.textContent = 'Your access: ' + days + (days === 1 ? ' day' : ' days') + ' left, '
         + (d.unlimited ? 'unlimited interviews.' : typeof d.interviewsLeft === 'number' ? d.interviewsLeft + (d.interviewsLeft === 1 ? ' interview left.' : ' interviews left.')
           : Math.max(0, Math.floor(d.minutesLeft || 0)) + ' voice minutes.');
