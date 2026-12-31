@@ -5,7 +5,7 @@ import html as _html
 from build import (ICONS, Ctx, page, icon, faq, cta_band, intro_btn, book_href, waitlist_href, mailto, C)
 import seo as SEO
 import pricing as PR
-from data import (CASES_ADVERTISED, STAGES, FULL_JOURNEY, BOOKING_FEE, PACKAGE_VALID, AI_TOOLS, HANI, COACHES, TESTIMONIALS, SEGMENTS, PRINCIPLES, faq_full)
+from data import (CASES_ADVERTISED, STAGES, FULL_JOURNEY, PACKAGE_VALID, AI_TOOLS, HANI, COACHES, TESTIMONIALS, SEGMENTS, PRINCIPLES, faq_full)
 
 
 # ---------------------------------------------------------------- shared blocks
@@ -33,6 +33,18 @@ def more_coaches_card(ctx, n):
   <p class="muted">Ex-MBB, Tier 2 strategy firms and Big Four strategy practices. Filter by firm or school.</p>
   <span class="link-more">Meet all our coaches</span>
 </a>'''
+
+
+def coaches_section(ctx, cls=''):
+    """A few coaches and the way to all of them: the same block on the home page and on Mada Experts."""
+    return f'''<section id="meet-the-coaches"{f' class="{cls}"' if cls else ''}><div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">The people behind it</p>
+      <h2>Coaches who have been hired, and have done the hiring</h2>
+      <p class="lede">Consultants from the firms you are applying to, who have sat on the interviewer&rsquo;s side of the table.</p>
+    </div>
+    <div class="grid g3">{coach_cards(ctx, HOME_COACHES)}{more_coaches_card(ctx, len(COACHES) - len(HOME_COACHES))}</div>
+</div></section>'''
 
 
 def coach_cards(ctx, names=None):
@@ -172,14 +184,7 @@ def home():
   <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="get_started">Get started for free</a><a class="btn btn-ghost" href="#pillars">Explore Mada</a>{intro_btn(ctx, 'btn-text')}</div>
 </div></header>'''
 
-    coaches = f'''<section><div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow">The people behind it</p>
-      <h2>Coaches who have been hired, and have done the hiring</h2>
-      <p class="lede">Consultants from the firms you are applying to, who have sat on the interviewer&rsquo;s side of the table.</p>
-    </div>
-    <div class="grid g3">{coach_cards(ctx, HOME_COACHES)}{more_coaches_card(ctx, len(COACHES) - len(HOME_COACHES))}</div>
-</div></section>'''
+    coaches = coaches_section(ctx)
 
     stories = f'''<section><div class="wrap">
     <div class="section-head reveal"><p class="eyebrow">In their words</p><h2>Real people. Real progress.</h2>
@@ -305,9 +310,9 @@ def book_btn(key, label, text, cls='btn-light', track='book'):
 
 
 def ex_price(amount, per='', pays='One payment', cls='ex-price'):
-    """A Mada Experts price, always with how often it is paid and the booking fee beside it."""
+    """A Mada Experts price, always with how often it is paid. The 1% booking fee is in the terms and on the booking page, not beside every price (Hani, 31 Dec 2026)."""
     return (f'<div class="{cls}"><p class="ex-amt">{amount}{f"<small>{per}</small>" if per else ""}</p>'
-            f'<p class="ex-fee">{BOOKING_FEE}</p><p class="ex-pays">{pays}</p></div>')
+            f'<p class="ex-pays">{pays}</p></div>')
 
 
 def ex_row(svc, stage, first):
@@ -374,7 +379,7 @@ def services():
 
 <section id="services" class="ex-sec bg-mist" data-buy-zone data-pricing-section="mada_experts">
   <div class="wrap"><span id="coaching" class="svc-anchor" aria-hidden="true"></span>
-    <p class="ex-how">Choose a session, pick a time and pay by card on the booking page. We match you with a coach for your target firms and level. Prices are in US dollars, and the booking page adds a 1% fee. You can move or cancel up to 24 hours before.</p>
+    <p class="ex-how">Choose a session, pick a time and pay by card on the booking page. We match you with a coach for your target firms and level. Prices are in US dollars. You can move or cancel up to 24 hours before.</p>
     {expert_list(ctx)}
   </div>
 </section>
@@ -390,13 +395,14 @@ def services():
       </div>
       <div class="fj-buy">
         <p class="fj-amt">{fj['expert']}</p>
-        <p class="fj-k">{BOOKING_FEE}</p>
         <p class="fj-k">One payment. {PACKAGE_VALID} of purchase.</p>
         {book_btn(fj['key'], 'The Full Journey', 'Book Package', 'btn-primary')}
       </div>
     </div>
   </div>
 </section>
+
+{coaches_section(ctx, 'bg-mist')}
 
 <section class="tight">
   <div class="wrap">
@@ -410,7 +416,7 @@ def services():
     <p class="muted small" style="margin-top:28px">See <a href="{u('terms')}">terms</a> and <a href="{u('refunds')}">cancellations and refunds</a>.</p>
   </div>
 </section>
-{recap('Ready to work with a coach?', f'Single sessions from {lowest["expert"]}. Mentorship is $50 a month. The Full Journey is {fj["expert"]}. All plus a 1% booking fee.', '<a class="btn btn-light" href="#services" data-lp="explore_sessions_end">Explore &amp; Book Sessions</a>' + intro_btn(ctx, 'btn-ghost', 'Book a Free Intro Call'))}
+{recap('Ready to work with a coach?', f'Single sessions from {lowest["expert"]}. Mentorship is $50 a month. The Full Journey is {fj["expert"]}.', '<a class="btn btn-light" href="#services" data-lp="explore_sessions_end">Explore &amp; Book Sessions</a>' + intro_btn(ctx, 'btn-ghost', 'Book a Free Intro Call'))}
 {buy_bar('Expert sessions', f'From {lowest["expert"]}, one to one', '#services', 'Book a Session')}
 '''
     page('expert', 'Mada Experts: consulting career coaching',
@@ -629,9 +635,9 @@ def _expert_item(svc):
     pkg = ''
     if svc.get('package'):
         k, pname, pprice = svc['package']
-        pkg = (f'<div class="px-pkg"><span>{pname}<small>{PACKAGE_VALID}</small></span><p class="px-price">{pprice}<small>{BOOKING_FEE}</small></p>'
+        pkg = (f'<div class="px-pkg"><span>{pname}<small>{PACKAGE_VALID}</small></span><p class="px-price">{pprice}</p>'
                f'{book_btn(k, pname, "Book Package", "btn-ghost", "book_package")}</div>')
-    return (f'<div class="px-item"><div class="px-top"><h4>{svc["name"]}</h4><p class="px-price">{svc["expert"]}{svc.get("per", "")}<small>{BOOKING_FEE}</small></p></div>'
+    return (f'<div class="px-item"><div class="px-top"><h4>{svc["name"]}</h4><p class="px-price">{svc["expert"]}{svc.get("per", "")}</p></div>'
             f'<p class="px-fmt">{svc["length"]}, one to one &middot; {svc["pays"]}</p>{inc}'
             f'{book_btn(svc["key"], name, svc["cta"], "btn-ghost")}{pkg}</div>')
 
@@ -652,9 +658,9 @@ def expert_prices(ctx):
     return f'''<div class="px-grid">{stages}</div>
   <article class="px-journey" id="full-journey">
     <div><h3>The Full Journey</h3><p>One coach from your target list to your offer: a positioning session, a networking session, four interview sessions, an offer review and rehearsal, and a mentorship session once you have started.</p></div>
-    <div class="px-journey-buy"><p class="plan-price">{fj["expert"]}</p><p class="bundle-note">{BOOKING_FEE}<br>One payment. {PACKAGE_VALID}.</p>{book_btn(fj["key"], "The Full Journey", "Book Package", "btn-primary")}</div>
+    <div class="px-journey-buy"><p class="plan-price">{fj["expert"]}</p><p class="bundle-note">One payment. {PACKAGE_VALID}.</p>{book_btn(fj["key"], "The Full Journey", "Book Package", "btn-primary")}</div>
   </article>
-  <p class="px-how"><b>How booking works.</b> Choose a time, pay by card on the booking page, and we match you with a coach for your firms and level. The booking page adds a 1% fee to the price shown here. You can move or cancel up to 24 hours before. <a href="{ctx.url("expert")}">See what each service covers</a>.</p>'''
+  <p class="px-how"><b>How booking works.</b> Choose a time, pay by card on the booking page, and we match you with a coach for your firms and level. You can move or cancel up to 24 hours before. <a href="{ctx.url("expert")}">See what each service covers</a>.</p>'''
 
 
 def _pass_faq(ctx, extra=()):

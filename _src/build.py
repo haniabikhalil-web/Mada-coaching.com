@@ -147,7 +147,7 @@ def cta_band(ctx, title='Tell us where you are. We&rsquo;ll help you find the ne
 # ---------------------------------------------------------------- layout
 # Three products: Mada Academy, Mada AI Interviews and Mada Experts. Short names here, full names inside the pages.
 NAV = [('', 'Home'), ('academy', 'Academy'), ('ai', 'AI Interviews'), ('expert', 'Experts'), ('pricing', 'Pricing'),
-       ('resources', 'Resources'), ('about', 'About')]
+       ('coaches', 'Coaches'), ('resources', 'Resources'), ('about', 'About')]
 
 def header(ctx):
     cur = ctx.path.split('/')[0]
