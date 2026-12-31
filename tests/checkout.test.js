@@ -235,6 +235,10 @@ async function newBuyer(browser, port) {
     await code(v);
     check('sign-up', 'someone who turns out to have a pass is shown the upgrade, not sent to pay the full price', v.seen.checkouts.length === 0 && /Upgrade for \$40/.test(await text(v.p, '#call-app')), v.seen.checkouts);
     await v.done();
+    v = await visit(browser, port, `${START}?plan=essential90`, { signedIn: false, fn: (fn, b) => fn === 'prep-access' && b.action === 'status' ? { status: 500, body: {} } : null });
+    await code(v);
+    check('sign-up', 'the account cannot be read after signing in: the order waits for a press, so nobody owed an upgrade is sent to the full price', v.seen.checkouts.length === 0 && await firstBuy(v.p).isEnabled(), v.seen.checkouts);
+    await v.done();
     v = await visit(browser, port, `${START}?plan=academy90`, { signedIn: false, fn: (fn, b) => fn === 'prep-access' && b.action === 'checkout' ? { status: 502, body: {} } : null });
     await code(v);
     check('sign-up', 'the payment page does not open after signing in: nothing was charged, the order is there, and it can be pressed again', /not been charged/i.test(await text(v.p, '#call-app')) && (await seenOrder(v.p)).name === 'Mada Academy' && await firstBuy(v.p).isEnabled());

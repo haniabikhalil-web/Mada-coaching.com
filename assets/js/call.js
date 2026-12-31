@@ -201,7 +201,8 @@
           if (!MP.passes[chosen]) return payScreen(undefined, chosen);
           var up = ((st && st.upgrades) || []).filter(function (u) { return u.plan === chosen; })[0], has = b.pass || (st && st.active);
           reviewScreen(chosen, up, up ? 'You already have ' + passName(st) + '. Move up by paying the difference: your end date stays the same.'
-            : has ? 'You already have an active plan, so check My Mada before you pay again. If you buy this now it starts today, and any unused days and interviews on your current pass carry over.' : undefined, straight && !has);
+            : has ? 'You already have an active plan, so check My Mada before you pay again. If you buy this now it starts today, and any unused days and interviews on your current pass carry over.' : undefined,
+            straight && !!st && !has);   // not when their account could not be read: they might be owed the upgrade price
         });
       }
       if (freeNow && !paidReturn) return setup('Your first AI interview is free: a short case of about 12 minutes. No payment needed.');
