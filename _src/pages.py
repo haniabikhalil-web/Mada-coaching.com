@@ -617,7 +617,7 @@ def free_start_banner(ctx):
     start = ctx.url('ai/case-practice/start')
     f = PR.FREE
     return (f'<aside class="free-start" aria-label="Try Mada for free"><div><p class="free-start-h">Want to try it first?</p>'
-            f'<p class="free-start-t">{f["interviews"]} short AI mock interview with a report, your first {f["academy_lessons"]} Academy lessons and your first story. No card needed.</p></div>'
+            f'<p class="free-start-t">One short AI case interview with a report, your first {f["academy_lessons"]} Academy lessons and your first story. No card needed.</p></div>'
             f'<a class="btn btn-ghost" href="{start}" data-lp="plan_free">Try Mada for free</a></aside>')
 
 
@@ -662,7 +662,7 @@ def _pass_faq(ctx, extra=()):
     add, pro = PR.ADDONS, PR.on_sale(pr)
     qs = [
         ('Which one should I choose?', f'{ac["name"]} (${ac["price"]}) if you only want to learn: lessons, videos, exercises, case maths and Nour as your tutor. The {es["name"]} (${es["price"]}) if you also want to practise: it adds {es["interviews"]} AI interviews with scored reports, and your stories, with Nour as your story coach. ' + (f'The {pr["name"]} (${pr["price"]}) if you want {pr["interviews"]} interviews, and reports with an improvement plan and your progress by skill. The {co["name"]} (${co["price"]}) if you want all of that and {co["coach_sessions"]} sessions with an expert.' if pro else f'The {co["name"]} (${co["price"]}) if you want {co["interviews"]} interviews, detailed reports and {co["coach_sessions"]} sessions with an expert.')),
-        ('Can I buy Mada AI Interviews on its own?', f'No. It comes in every pass, together with the Academy, because your reports point you to the lessons that fix what cost you marks. The {es["name"]} is the smallest one. Your first interview is free.'),
+        ('Can I buy Mada AI Interviews on its own?', f'No. It comes in every pass, together with the Academy, because your reports point you to the lessons that fix what cost you marks. The {es["name"]} is the smallest one. Your first interview is free: one short case with Tatiana, with a report.'),
         *([] if pro else [('When does the Pro Pass open?', f'We are still building its interview review and retry tools, so we have not set a date. Leave your email on the {pr["name"]} card and we will write once, when it opens. If you need {co["interviews"]} interviews and detailed reports now, the {co["name"]} has both.')]),
         ('How long does access last?', 'Everything bought online lasts 90 days from the day you pay. It ends on the date shown in My Mada and does not renew. Your reports and stories stay in your account afterwards.'),
         ('What counts as an AI interview?', 'One interview you have started and spoken in, case or fit, including if you leave early. Each scored interview comes with a report at no extra cost. If the call does not connect, or something fails on our side, you get the interview back. You can start up to 3 in 24 hours.'),
@@ -830,7 +830,7 @@ def ai():
 </div></section>'''
 
     price = offer_section(ctx, PR.BUNDLES, 'Choose your pass', f'AI interviews come in a pass, with the whole of Mada Academy included. {PR.PAY_NOTE}',
-                          foot='Your first interview is free, so you can try one before you choose. ' if free_first else '')
+                          foot='Your first interview is free: one short case with Tatiana, so you can try it before you choose. ' if free_first else '')
 
     es, pr = PR.PASSES['essential90'], PR.PASSES['pro90']
     big = pr if PR.on_sale(pr) else PR.PASSES['complete90']
@@ -961,7 +961,7 @@ def ai_fit_interview():
               'Put your preparation to the test. Practise with a realistic AI interviewer, tackle challenging follow-up questions and receive detailed, personalised performance feedback.',
               app, ('js/pricing-data.js', 'js/upgrade-modal.js', 'js/vendor/elevenlabs-client.js', 'js/ai-session.js', 'js/fit-common.js', 'js/fit-report.js', 'js/report-view.js', 'js/fit.js'),
               'Practise a consulting fit interview with an AI interviewer and get an evidence-based report.',
-              free_note(Ctx('ai/fit-interview'), 'Your first AI interview, case or fit, with a report. Places are limited each day.', f'{PR.PASSES["essential90"]["interviews"]} interviews, each with a scored report, and Mada Academy.', 'essential90'))
+              free_note(Ctx('ai/fit-interview'), 'One short case interview with Tatiana, with a report.', f'fit interviews are in every pass. Essential has {PR.PASSES["essential90"]["interviews"]} interviews, case or fit, and Mada Academy.', 'essential90'))
 
 
 def ai_maths():

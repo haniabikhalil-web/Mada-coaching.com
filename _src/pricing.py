@@ -48,7 +48,10 @@ OFFERS = {
     'academy_lesson': ('academy90', 'essential90', 'pro90'),
     'academy_from_report': ('academy90', 'essential90', 'pro90'),
     'second_story': ('essential90', 'pro90', 'complete90'),
-    'free_report': ('essential90', 'pro90', 'complete90'),
+    # After the free interview, and on its locked choices: the Essential Pass alone (Hani, 31 Dec 2026). "Compare everything" leads to the rest.
+    'free_report': ('essential90',),
+    'free_choice': ('essential90',),
+    'pass_ended': ('essential90', 'pro90', 'complete90'),
     'pro_report': ('pro90', 'complete90'),
 }
 

@@ -179,7 +179,7 @@
     add(ct, ta, document.createTextNode(', including consent to recording, transcription, and AI scoring.'));
     add(cl, cb, ct); box.appendChild(cl); form.appendChild(box);
 
-    form.appendChild(el('p', 'small muted', 'You need a quiet place, a microphone and about ' + m.minutes + ' minutes. One interview credit or your pass covers it.'));
+    form.appendChild(el('p', 'small muted', 'You need a quiet place, a microphone and about ' + m.minutes + ' minutes. It uses one of the interviews in your pass.'));
     var go = el('button', 'btn btn-primary', 'Start the interview'); go.type = 'submit'; go.disabled = true;
     cb.addEventListener('change', function () { go.disabled = !cb.checked; });
     form.appendChild(go);

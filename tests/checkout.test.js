@@ -263,8 +263,43 @@ async function newBuyer(browser, port) {
   await m.done();
 
   const f = await visit(browser, port, START, { freeFirst: true });
-  check('sign-up', 'someone who chose no plan is offered the free interview', /first AI interview is free/i.test(await text(f.p, '#call-app')));
+  const ft = await text(f.p, '#call-app');
+  check('sign-up', 'someone who chose no plan is offered the free interview', /Your free interview/.test(ft) && /No payment needed/.test(ft), ft);
   await f.done();
+  // The free interview is one fixed case. The rest is locked, says it comes with a pass, and leads to the Essential Pass alone.
+  for (const mobile of [false, true]) {
+    const at = mobile ? 'phone' : 'desktop';
+    const v = await visit(browser, port, START + '?case=rotaform-saudi', { freeFirst: true, mobile });
+    const t = await text(v.p, '#call-app');
+    check('free interview', `${at}: Tatiana, the private jet case and easier, nothing to pick`, /Tatiana/.test(t) && /The Private Jet Dilemma/.test(t) && /Easier/.test(t) && !/Random|Market sizing|case library/i.test(t)
+      && await v.p.locator('#call-app button.pk-card, #call-app .dl-stop, #call-app .lib-tab').count() === 0, t);
+    check('free interview', `${at}: says 12 and 15 minutes, never 25`, /12 minutes/.test(t) && /15 minutes/.test(t) && !/25 minutes/.test(t), t);
+    check('free interview', `${at}: nothing scrolls sideways`, await v.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    check('free interview', `${at}: five interviewers and two levels are locked`, await v.p.locator('.fr-lock').count() === 7);
+    for (const who of ['Faisal', 'Harder']) {
+      await v.p.locator('.fr-lock', { hasText: who }).click(); await v.p.waitForTimeout(300);
+      check('free interview', `${at}: pressing ${who} offers the Essential Pass, and only that`, await v.p.locator('.um-plan').count() === 1 && /Essential Pass/.test(await text(v.p, '.um-plan')) && /every interviewer/.test(await text(v.p, '.um')));
+      await v.p.locator('.um-later').click();
+    }
+    check('free interview', `${at}: starts only after consent`, await v.p.locator('#call-app button[type=submit]').isDisabled());
+    check('free interview', `${at}: no script error`, v.seen.errors.length === 0, v.seen.errors);
+    await v.done();
+  }
+  {
+    // What the page asks the server for, with a microphone that works.
+    const v = await visit(browser, port, START, { freeFirst: true, fn: fn => fn === 'interview-start' ? { status: 402, body: { error: { code: 'payment_required', message: 'x' } } } : null });
+    await v.p.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.resolve({ getTracks: () => [] }); });
+    await v.p.locator('#call-app input[type=checkbox]').check();
+    await v.p.locator('#call-app button[type=submit]').click(); await v.p.waitForTimeout(500);
+    const b = v.seen.bodies.find(x => x.interviewer) || {};
+    check('free interview', 'asks for Tatiana, an investment case and easier', b.interviewer === 'victoria' && b.case_type === 'investment' && b.difficulty === 'easier' && !b.case_id && b.consent === true, b);
+    await v.done();
+    // Someone with a pass still chooses everything.
+    const paid = await visit(browser, port, START, { pass: RUNNING });
+    const pt = await text(paid.p, '#call-app');
+    check('free interview', 'someone with a pass still chooses the interviewer, the case and the level', /Choose your interviewer/.test(pt) && /Choose a case type/.test(pt) && /Choose a difficulty/.test(pt) && await paid.p.locator('.fr-lock').count() === 0 && /25 minutes/.test(pt), pt);
+    await paid.done();
+  }
 
   const h = await visit(browser, port, `${START}?plan=complete90`, { pass: RUNNING });
   check('upgrade', 'someone with a running pass is told so before paying again', /already have an active plan/i.test(await text(h.p, '#call-app')) && await firstBuy(h.p).isVisible());
@@ -328,8 +363,8 @@ async function addons(browser, port) {
 async function dialog(browser, port) {
   const only = ids => ids.filter(id => PASSES.some(p => p.id === id));
   // What each moment offers must open the thing the person just asked for.
-  const NEEDS = { academy_lesson: 'academy', academy_from_report: 'academy', second_story: 'stories', free_report: 'mocks', pro_report: 'mocks' };
-  const WANT = { academy_lesson: only(['academy90', 'essential90', 'pro90']), academy_from_report: only(['academy90', 'essential90', 'pro90']), second_story: only(['essential90', 'pro90', 'complete90']), free_report: only(['essential90', 'pro90', 'complete90']), pro_report: only(['pro90', 'complete90']) };
+  const NEEDS = { academy_lesson: 'academy', academy_from_report: 'academy', second_story: 'stories', free_report: 'mocks', free_choice: 'mocks', pro_report: 'mocks' };
+  const WANT = { academy_lesson: only(['academy90', 'essential90', 'pro90']), academy_from_report: only(['academy90', 'essential90', 'pro90']), second_story: only(['essential90', 'pro90', 'complete90']), free_report: only(['essential90']), free_choice: only(['essential90']), pro_report: only(['pro90', 'complete90']) };
   for (const [context, ids] of Object.entries(WANT)) {
     check('dialog', `${context}: everything offered opens it`, ids.every(id => PASSES.find(p => p.id === id).opens.includes(NEEDS[context])));
     for (const id of ids) {
