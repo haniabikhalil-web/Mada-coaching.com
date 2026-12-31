@@ -2,6 +2,8 @@
 // The server decides everything that matters: which modules a candidate may open (learn-state), what the tutor says and how work is scored
 // (learn-tutor). This file only asks and shows. Every string is written with textContent, never innerHTML.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('learn-app');
   if (!app) return;
   var API = (app.getAttribute('data-api') || '').replace(/\/+$/, '');
@@ -55,7 +57,7 @@
     if (token) h.authorization = 'Bearer ' + token;
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var t = ctl ? setTimeout(function () { ctl.abort(); }, ms || 20000) : null;
-    return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined }).then(function (r) {
+    return fetch(API + near(path), { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined }).then(function (r) {
       if (t) clearTimeout(t);
       return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, ok: r.ok, json: j }; });
     }, function () { if (t) clearTimeout(t); return { status: 0, ok: false, json: {} }; });

@@ -10,6 +10,8 @@
 // Figures come from window.MadaPricing (generated from _src/pricing.py). Every string is written with textContent.
 // Analytics carry the context, plan and add-on ids only: never a transcript, story, email or payment detail.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var P = window.MadaPricing;
   if (!P) return;
   var held = false, openNow = null;
@@ -47,7 +49,7 @@
     return S.restore(c.api, c.key).then(function (s) { return s ? { token: s.token, c: c } : null; }, function () { return null; });
   }
   function call(s, body) {
-    return fetch(s.c.api.replace(/\/+$/, '') + '/functions/v1/prep-access', {
+    return fetch(s.c.api.replace(/\/+$/, '') + near('/functions/v1/prep-access'), {
       method: 'POST', headers: { 'content-type': 'application/json', apikey: s.c.key, authorization: 'Bearer ' + s.token }, body: JSON.stringify(body)
     });
   }

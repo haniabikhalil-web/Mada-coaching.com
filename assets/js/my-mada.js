@@ -1,6 +1,8 @@
 // "My Mada": one sign-in, and everything the candidate has in one place: the maths drills subscription and progress,
 // AI case interview credits and reports. Reads only from existing endpoints; every string is written with textContent.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('account-app');
   if (!app) return;
   var API = app.getAttribute('data-api');
@@ -62,7 +64,7 @@
     if (bearer) h.authorization = 'Bearer ' + bearer;
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var t = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : null;
-    var req = fetch(API.replace(/\/+$/, '') + path, { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
+    var req = fetch(API.replace(/\/+$/, '') + near(path), { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
     if (t) req.then(function () { clearTimeout(t); }, function () { clearTimeout(t); });
     return req;
   }

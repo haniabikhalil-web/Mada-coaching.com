@@ -59,7 +59,7 @@ async function run(browser, port, broken) {
   });
   // The catch-all goes first on purpose: the last matching route registered is the one that runs.
   await page.route('**/*', route => route.continue());
-  await page.route('**/functions/v1/readiness', route => {
+  await page.route('**/functions/v1/readiness*', route => {
     const body = JSON.parse(route.request().postData() || '{}');
     const json = (o) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
     if (body.action === 'questions') return json(P.questions);

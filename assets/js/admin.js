@@ -1,6 +1,8 @@
 // Mada team dashboard (coach accounts only). Reads one function, public.admin_dashboard(), with the signed-in user's token;
 // the database refuses anyone who is not a coach. Per-person profile rows arrive only for coaches (never the date of birth). Every server string is written with textContent.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('admin-app');
   if (!app) return;
   var API = app.getAttribute('data-api'), KEY = app.getAttribute('data-key'), HOME = app.getAttribute('data-home') || '../account/';
@@ -16,7 +18,7 @@
     clear(app); var b = el('div', 'mada-loader'); b.setAttribute('role', 'status');
     var r = el('div', 'mada-loader-ring'); r.setAttribute('aria-hidden', 'true'); b.appendChild(r); b.appendChild(el('p', 'muted', msg)); app.appendChild(b);
   }
-  function url(p) { return API.replace(/\/+$/, '') + p; }
+  function url(p) { return API.replace(/\/+$/, '') + near(p); }
   function usd(c) { return '$' + ((c || 0) / 100).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function day(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
   function when(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }

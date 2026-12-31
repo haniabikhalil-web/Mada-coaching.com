@@ -15,6 +15,8 @@
 // Every string from the server is written with textContent, never innerHTML.
 // The access token lives in memory only and is gone when the tab closes.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('call-app');
   if (!app) return;
   // The payment return URL is the bare domain, so the saved sign-in must live there too.
@@ -80,7 +82,7 @@
     var ctl = timeoutMs && window.AbortController ? new AbortController() : null;
     var t = ctl ? setTimeout(function () { ctl.abort(); }, timeoutMs) : null;
     var done = function () { if (t) clearTimeout(t); };
-    return fetch(API.replace(/\/+$/, '') + path, { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+    return fetch(API.replace(/\/+$/, '') + near(path), { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { done(); return r; }, function (e) { done(); throw e; });
   }
 
@@ -191,13 +193,17 @@
   function gate(tries) {
     tries = tries || 0;
     if (!tries) loader('Checking your account\u2026'); // the shared ring stays until the next screen replaces it
+    // Asked for together with the balance, so that the wait is the longer of the two and not the sum. It never rejects: unreadable is null.
+    var passInfo = wantsPlan && !paidReturn
+      ? post('/functions/v1/prep-access', { action: 'status' }, token, 12000).then(function (r) { return r.ok ? r.json() : null; }).then(null, function () { return null; })
+      : null;
     balance().then(function (b) {
       if (!b) return signInForm('Your session expired. Sign in again.');
       freeNow = !!(b.free && !b.pass && b.credits === 0);
       if (wantsPlan && !paidReturn) {
         var chosen = wantsPlan, straight = goStraight; wantsPlan = ''; goStraight = false;
         // Someone with a pass running may move up at the difference. If that cannot be read, the ordinary price is shown: never a blocked page.
-        return post('/functions/v1/prep-access', { action: 'status' }, token, 12000).then(function (r) { return r.ok ? r.json() : null; }).then(null, function () { return null; }).then(function (st) {
+        return passInfo.then(function (st) {
           if (!MP.passes[chosen]) return payScreen(undefined, chosen);
           var up = ((st && st.upgrades) || []).filter(function (u) { return u.plan === chosen; })[0], has = b.pass || (st && st.active);
           reviewScreen(chosen, up, up ? 'You already have ' + passName(st) + '. Move up by paying the difference: your end date stays the same.'

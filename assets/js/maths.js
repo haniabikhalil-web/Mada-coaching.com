@@ -2,6 +2,8 @@
 // questions, see the worked solution after each one and a summary at the end.
 // Every string is written with textContent, never innerHTML. History is kept in this browser only.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('maths-app');
   var M = window.MadaMaths;
   if (!app || !M) return;
@@ -43,7 +45,7 @@
   function remote(body) {
     return SESS.restore(API, KEY).then(function (saved) {
       if (!saved) return null;
-      return fetch(API.replace(/\/+$/, '') + '/functions/v1/maths-progress', {
+      return fetch(API.replace(/\/+$/, '') + near('/functions/v1/maths-progress'), {
         method: 'POST',
         headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + saved.token },
         body: JSON.stringify(body)

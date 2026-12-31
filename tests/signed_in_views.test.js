@@ -75,8 +75,8 @@ server.listen(0, async () => {
   // ---- My reports: one report it cannot summarise must not cost the others
   {
     const { p, errors } = await page(browser, port, [
-      ['**/functions/v1/interview-report', r => json(r, { reports: [report('a'), report('b', true), report('c')] })],
-      ['**/functions/v1/interview-insights', r => json(r, null)],
+      ['**/functions/v1/interview-report*', r => json(r, { reports: [report('a'), report('b', true), report('c')] })],
+      ['**/functions/v1/interview-insights*', r => json(r, null)],
     ]);
     await p.goto(`http://127.0.0.1:${port}/ai/reports/`, { waitUntil: 'load' });
     await p.waitForTimeout(1200);
@@ -93,7 +93,7 @@ server.listen(0, async () => {
   // ---- The learner app: a whole dashboard draws
   {
     const { p, errors } = await page(browser, port, [
-      ['**/functions/v1/learn-state', r => json(r, DASH)],
+      ['**/functions/v1/learn-state*', r => json(r, DASH)],
     ]);
     await p.goto(`http://127.0.0.1:${port}/ai/learn/`, { waitUntil: 'load' });
     await p.waitForTimeout(1400);
@@ -111,7 +111,7 @@ server.listen(0, async () => {
   // ---- The learner app: interviews are a separate product, said only to someone the server says does not have them
   for (const [interviews, want] of [[false, true], [true, false], [null, false]]) {
     const { p, errors } = await page(browser, port, [
-      ['**/functions/v1/learn-state', r => json(r, Object.assign({}, DASH, { interviews }))],
+      ['**/functions/v1/learn-state*', r => json(r, Object.assign({}, DASH, { interviews }))],
     ]);
     await p.goto(`http://127.0.0.1:${port}/ai/learn/`, { waitUntil: 'load' });
     await p.waitForTimeout(1400);
@@ -123,7 +123,7 @@ server.listen(0, async () => {
   // ---- The learner app: a dashboard missing a field it reads must not blank the page
   {
     const { p, errors } = await page(browser, port, [
-      ['**/functions/v1/learn-state', r => json(r, { level: 'intermediate', modules: [], mini: {}, entitlement: { full: true } })],
+      ['**/functions/v1/learn-state*', r => json(r, { level: 'intermediate', modules: [], mini: {}, entitlement: { full: true } })],
     ]);
     await p.goto(`http://127.0.0.1:${port}/ai/learn/`, { waitUntil: 'load' });
     await p.waitForTimeout(1200);
