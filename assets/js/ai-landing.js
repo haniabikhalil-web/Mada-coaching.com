@@ -1,5 +1,5 @@
-// Mada AI and Pricing pages. Click tracking is site-wide, in track.js. No sign-in wall. The only network calls are for a candidate
-// who is already signed in on this browser (Mada AI page): a quiet session refresh if needed, and their Prep Pass status.
+// Mada AI Interviews and Pricing pages. Click tracking is site-wide, in track.js. No sign-in wall. The only network calls are for a candidate
+// who is already signed in on this browser (AI Interviews page): a quiet session refresh if needed, and their pass status.
 // Stripe sends someone who backs out of a pass checkout to /pricing/?canceled=1: tell them nothing was charged.
 (function () {
   if (!/[?&]canceled=1\b/.test(location.search)) return;
@@ -7,19 +7,21 @@
   if (note) note.hidden = false;
 })();
 
-// Analytics: the pricing section came into view (once per page view). Fixed id only.
+// Analytics: each pricing section that comes into view, once per page view. Fixed ids only: bundles, essential90, academy90, mada_experts, faq.
 (function () {
-  var sec = document.getElementById('pricing');
-  if (!sec || !('IntersectionObserver' in window)) return;
-  var seen = false;
-  new IntersectionObserver(function (es, ob) {
+  var secs = document.querySelectorAll('[data-pricing-section]');
+  if (!secs.length || !('IntersectionObserver' in window)) return;
+  var ob = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
-      if (e.isIntersecting && !seen) { seen = true; ob.disconnect(); try { if (window.MadaEvent) window.MadaEvent('pricing_section_viewed', { source: document.body.getAttribute('data-track-page') || '' }); } catch (x) {} }
+      if (!e.isIntersecting) return;
+      ob.unobserve(e.target);
+      try { if (window.MadaEvent) window.MadaEvent('pricing_section_viewed', { source: document.body.getAttribute('data-track-page') || '', kind: e.target.getAttribute('data-pricing-section') }); } catch (x) {}
     });
-  }, { threshold: 0.35 }).observe(sec);
+  }, { threshold: 0.2 });
+  Array.prototype.forEach.call(secs, function (n) { ob.observe(n); });
 })();
 
-// A candidate who is already signed in gets a way back to their own preparation at the top of the Mada AI page.
+// A candidate who is already signed in gets a way back to their own preparation at the top of the AI Interviews page.
 (function () {
   var box = document.getElementById('mai-return'), S = window.MadaSession;
   if (!box || !S) return;
@@ -43,22 +45,11 @@
       var days = Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000);
       if (!(days > 0)) return;
       var line = box.querySelector('.mai-pass');
-      line.textContent = 'Prep Pass: ' + days + (days === 1 ? ' day' : ' days') + ' left, '
+      if (d.open && !d.open.mocks) return;   // Academy alone: nothing to say about interviews here
+      line.textContent = 'Your access: ' + days + (days === 1 ? ' day' : ' days') + ' left, '
         + (d.unlimited ? 'unlimited interviews.' : typeof d.interviewsLeft === 'number' ? d.interviewsLeft + (d.interviewsLeft === 1 ? ' interview left.' : ' interviews left.')
           : Math.max(0, Math.floor(d.minutesLeft || 0)) + ' voice minutes.');
       line.hidden = false;
     });
   }).catch(function () {}); // the page works the same without it
-})();
-
-// Analytics: the pricing section came into view (once per page view). Fixed id only.
-(function () {
-  var sec = document.getElementById('pricing');
-  if (!sec || !('IntersectionObserver' in window)) return;
-  var seen = false;
-  new IntersectionObserver(function (es, ob) {
-    es.forEach(function (e) {
-      if (e.isIntersecting && !seen) { seen = true; ob.disconnect(); try { if (window.MadaEvent) window.MadaEvent('pricing_section_viewed', { source: document.body.getAttribute('data-track-page') || '' }); } catch (x) {} }
-    });
-  }, { threshold: 0.35 }).observe(sec);
 })();

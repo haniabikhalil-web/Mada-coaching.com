@@ -1,6 +1,6 @@
 // Mada AI Fit Interview: choose what to practise, accept the notice, speak with Alex, get the report.
 // It runs on the same pipeline as case interviews (interview-start, the voice token, interview-status, interview-abort),
-// so credits, the Prep Pass and the free first interview work the same way. The server plans the questions and never
+// so credits, a pass and the free first interview work the same way. The server plans the questions and never
 // gives the interviewer the candidate's stories, earlier reports or the scoring criteria.
 (function () {
   var app = document.getElementById('fit-app');
@@ -179,7 +179,7 @@
     add(ct, ta, document.createTextNode(', including consent to recording, transcription, and AI scoring.'));
     add(cl, cb, ct); box.appendChild(cl); form.appendChild(box);
 
-    form.appendChild(el('p', 'small muted', 'You need a quiet place, a microphone and about ' + m.minutes + ' minutes. One interview credit or your Prep Pass covers it.'));
+    form.appendChild(el('p', 'small muted', 'You need a quiet place, a microphone and about ' + m.minutes + ' minutes. One interview credit or your pass covers it.'));
     var go = el('button', 'btn btn-primary', 'Start the interview'); go.type = 'submit'; go.disabled = true;
     cb.addEventListener('change', function () { go.disabled = !cb.checked; });
     form.appendChild(go);
@@ -230,9 +230,9 @@
     var box = el('div', 'card');
     var out = /used|no .*left|run out/i.test(message || '') && !/free first/i.test(message || '');
     add(box, el('h3', null, out ? 'You have used your mock interviews' : 'One more step'),
-      el('p', null, message && (/free first/i.test(message) || out) ? message : 'A fit interview is one of your AI mock interviews. It is included in every Prep Pass.'));
+      el('p', null, message && (/free first/i.test(message) || out) ? message : 'A fit interview is one of your AI mock interviews. It is included in every pass.'));
     var row = el('div', 'fit-actions');
-    row.appendChild(link('See Prep Pass plans', START + '?plan=pass90', 'btn btn-primary'));
+    row.appendChild(link('See your options', START + '?plan=essential90', 'btn btn-primary'));
     add(box, row, el('p', 'small muted', 'Secure payment on Stripe\u2019s page. We never see your card details. Nothing renews.'));
     if (out && window.MadaUpgrade) { try { window.MadaEvent && window.MadaEvent('interview_allowance_exhausted', { kind: 'interviews' }); } catch (e) {} window.MadaUpgrade.open({ context: 'allowance', kind: 'interviews' }); }
     root.appendChild(box);

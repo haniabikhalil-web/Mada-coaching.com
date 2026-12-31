@@ -217,9 +217,9 @@
     root.appendChild(dl.node);
 
     if (r.plan.length) {
-      root.appendChild(el('h3', 'fit-h', 'Your improvement plan'));
+      root.appendChild(el('h3', 'fit-h', r.plan.length > 1 ? 'Your improvement plan' : 'What to work on next'));
       r.plan.forEach(function (p, i) {
-        root.appendChild(add(el('div', 'card fit-plan'), el('span', 'tag', 'Priority ' + (i + 1)), el('h3', null, p.title), el('p', null, p.why), actions(p.actions, reportId)));
+        root.appendChild(add(el('div', 'card fit-plan'), r.plan.length > 1 ? el('span', 'tag', 'Priority ' + (i + 1)) : null, el('h3', null, p.title), el('p', null, p.why), actions(p.actions, reportId)));
       });
     }
     var send = nourCard(mount, reportId);

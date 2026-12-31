@@ -1,4 +1,4 @@
-// Mada AI "My Mada": one sign-in, and everything the candidate has in one place: the maths drills subscription and progress,
+// "My Mada": one sign-in, and everything the candidate has in one place: the maths drills subscription and progress,
 // AI case interview credits and reports. Reads only from existing endpoints; every string is written with textContent.
 (function () {
   var app = document.getElementById('account-app');
@@ -204,7 +204,7 @@
     };
   }
   function renewal(d) { return d && d.renewsOn ? (d.cancelsAtPeriodEnd ? 'Ends on ' : 'Renews on ') + fmtDate(d.renewsOn) + '.' : ''; }
-  // ---------------------------------------------------------------- Prep Pass plan panel
+  // ---------------------------------------------------------------- the pass panel
   var MP = window.MadaPricing || { passes: {}, addons: {}, coachSessionValidDays: 180, coachCancelNoticeHours: 24 };
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function minsText(m) { m = Math.max(0, Math.floor(m || 0)); var h = Math.floor(m / 60), r = m % 60; return h ? (r ? h + ' h ' + r + ' min' : h + (h === 1 ? ' hour' : ' hours')) : r + ' min'; }
@@ -220,10 +220,10 @@
     }
     return li;
   }
-  function checkout(plan, kind, btn, note) {
+  function checkout(plan, kind, btn, note) {   // kind: 'addon' or 'upgrade'
     ev('paid_package_selected', { plan: plan, context: 'my_mada' });
     btn.disabled = true; btn.setAttribute('data-paying', '1'); note.textContent = 'Opening the secure payment page\u2026';
-    call('/functions/v1/prep-access', { action: 'checkout', plan: plan }).then(function (r) {
+    call('/functions/v1/prep-access', kind === 'upgrade' ? { action: 'checkout', plan: plan, upgrade: true } : { action: 'checkout', plan: plan }).then(function (r) {
       if (r.unauthorised) { btn.disabled = false; return S.recover(API, KEY).then(function (ok) { if (ok) location.reload(); }); }
       var u = r.ok && r.data && r.data.url;
       if (u && String(u).indexOf('https://') === 0) { ev(kind === 'addon' ? 'addon_checkout_started' : 'checkout_started', { plan: plan, context: 'my_mada' }); location.href = u; return; }
@@ -242,14 +242,34 @@
       var row = el('div', 'mm-addon');
       var info = el('div', 'mm-addon-info'); info.appendChild(el('b', null, a.name));
       info.appendChild(el('span', null, a.coachSessions
-        ? 'You can use it for ' + MP.coachSessionValidDays + ' days from purchase, even after your pass ends.'
-        : 'Added to your pass. It ends on ' + fmtDate(d.expiresAt) + ' with the pass and does not extend it.'));
+        ? 'You can use it for ' + MP.coachSessionValidDays + ' days from purchase, even after your access ends.'
+        : 'It ends on ' + fmtDate(d.expiresAt) + ' and does not extend your access.'));
       var b = el('button', 'btn btn-ghost btn-sm', 'Add for $' + a.price); b.type = 'button';
       b.addEventListener('click', function () { checkout(id, 'addon', b, note); });
       row.appendChild(info); row.appendChild(b); box.appendChild(row);
     });
     return box;
   }
+  // Moving up at the difference. The server works out the price from what was really paid; nothing is shown when there is nothing to move up to.
+  function upgradeBlock(d) {
+    var list = (d.upgrades || []).filter(function (u) { return MP.passes[u.plan]; });
+    if (!list.length) return null;
+    var box = el('div', 'mm-up'), note = el('p', 'mm-note'); note.setAttribute('role', 'status');
+    box.appendChild(el('h3', null, 'Move up and pay only the difference'));
+    list.forEach(function (u) {
+      var p = MP.passes[u.plan], cost = '$' + (u.priceCents / 100).toFixed(u.priceCents % 100 ? 2 : 0);
+      var row = el('div', 'mm-addon'), info = el('div', 'mm-addon-info');
+      info.appendChild(el('b', null, p.name)); info.appendChild(el('span', null, UP[u.plan] + ' Your access still ends on ' + fmtDate(u.expiresAt) + '.'));
+      var b = el('button', 'btn btn-ghost btn-sm', 'Upgrade for ' + cost); b.type = 'button';
+      b.addEventListener('click', function () { checkout(u.plan, 'upgrade', b, note); });
+      row.appendChild(info); row.appendChild(b); box.appendChild(row);
+    });
+    box.appendChild(note);
+    return box;
+  }
+  var UP = { essential90: 'Adds 15 AI interviews with reports, Craft Your Stories and an hour with Nour.', pro90: 'Up to 40 AI interviews, detailed reports and 4 hours with Nour.',
+    complete90: 'Up to 40 AI interviews, detailed reports, 4 hours with Nour and 2 expert sessions.' };
+
   function coachBlock(d) {
     var c = d.coach || { total: 0, taken: 0, left: 0 };
     var sessions = (d.coachSessions || []).filter(function (x) { return x.status === 'requested' || x.status === 'scheduled'; });
@@ -287,21 +307,38 @@
   function planPanel(d, active) {
     var panel = el('section', 'card mm-plan'); panel.setAttribute('aria-labelledby', 'mm-plan-h');
     var head = el('header', 'mm-plan-head');
-    var l = el('div'); l.appendChild(el('p', 'mm-plan-tag', 'My Prep Pass'));
-    var h = el('h2', null, active ? d.planName : (d.lastPass ? d.lastPass.planName : 'Expert coaching')); h.id = 'mm-plan-h'; l.appendChild(h);
+    var l = el('div'); l.appendChild(el('p', 'mm-plan-tag', 'What you have'));
+    // Two products bought apart are two names here, each with its own end below. An older answer without the list has one name.
+    var passes = active && d.passes && d.passes.length ? d.passes : active ? [{ plan: d.plan, name: d.planName, expiresAt: d.expiresAt }] : [];
+    var label = function (p) { return (MP.passes[p.plan] || {}).name || p.name; };
+    var h = el('h2', null, active ? passes.map(label).join(' and ') : (d.lastPass ? label({ plan: d.lastPass.plan, name: d.lastPass.planName }) : 'Expert coaching')); h.id = 'mm-plan-h'; l.appendChild(h);
     head.appendChild(l);
-    var days = active ? Math.max(1, Math.ceil((new Date(d.expiresAt) - Date.now()) / 86400000)) : 0;
+    var last = passes.reduce(function (m, p) { return !m || new Date(p.expiresAt) > new Date(m) ? p.expiresAt : m; }, d.expiresAt);
+    var days = active ? Math.max(1, Math.ceil((new Date(last) - Date.now()) / 86400000)) : 0;
     var r = el('p', 'mm-plan-days');
-    if (active) { r.appendChild(el('b', null, String(days))); r.appendChild(document.createTextNode(days === 1 ? ' day left' : ' days left')); r.appendChild(el('small', null, 'Ends on ' + fmtDate(d.expiresAt) + '. Does not renew.')); }
-    else if (d.lastPass) { r.appendChild(el('small', null, 'Your pass ended on ' + fmtDate(d.lastPass.expiredAt) + '.')); }
+    if (active) { r.appendChild(el('b', null, String(days))); r.appendChild(document.createTextNode(days === 1 ? ' day left' : ' days left')); r.appendChild(el('small', null, 'Ends on ' + fmtDate(last) + '. Does not renew.')); }
+    else if (d.lastPass) { r.appendChild(el('small', null, 'Your access ended on ' + fmtDate(d.lastPass.expiredAt) + '.')); }
     head.appendChild(r); panel.appendChild(head);
+
+    // What is open, product by product, and until when.
+    var open = active ? (d.open || { academy: d.expiresAt, maths: d.expiresAt, mocks: d.expiresAt, stories: d.expiresAt }) : {};
+    if (active) {
+      var has = el('ul', 'mm-open');
+      var row = function (name, text, until) {
+        var li = el('li', until ? 'on' : 'off'); li.appendChild(el('b', null, name)); li.appendChild(el('span', null, until ? text : 'Not included'));
+        li.appendChild(el('em', null, until ? 'Until ' + fmtDate(until) : '')); has.appendChild(li);
+      };
+      row('Mada Academy', 'Lessons, videos, exercises and case maths drills', open.academy);
+      row('Mada AI Interviews', d.depth === 'standard' ? 'Interviews, scored reports and Craft Your Stories' : 'Interviews, detailed reports, improvement plans and Craft Your Stories', open.mocks);
+      panel.appendChild(has);
+    }
 
     var meters = el('ul', 'mm-meters');
     var interviewsOut = false, nourOut = false;
     if (active) {
       var counted = typeof d.interviewsLeft === 'number' && !d.unlimited;
       if (d.unlimited) meters.appendChild(meter('AI mock interviews', 'No limit within fair use', 0, 0));
-      else if (counted) {
+      else if (counted && (open.mocks || d.interviewsLeft > 0)) {
         var used = typeof d.interviewsUsed === 'number' ? d.interviewsUsed : Math.max(0, d.interviewsTotal - d.interviewsLeft), tot = d.interviewsTotal || (used + d.interviewsLeft);
         interviewsOut = d.interviewsLeft <= 0;
         meters.appendChild(meter('AI mock interviews', d.interviewsLeft + ' left of ' + tot, used, tot, 'Interviews used'));
@@ -314,15 +351,20 @@
     var c = d.coach || { total: 0, left: 0 };
     if (c.total > 0) meters.appendChild(meter('Expert coaching sessions', c.left + ' left of ' + c.total, c.total - c.left, c.total, 'Coaching sessions used'));
     if (meters.children.length) panel.appendChild(meters);
-    if (active && interviewsOut) panel.appendChild(el('p', 'mm-plan-out', 'You have used your mock interviews. The Academy and written practice stay open.'));
+    if (active && interviewsOut) panel.appendChild(el('p', 'mm-plan-out', 'You have used your mock interviews. Everything else you have stays open.'));
     else if (active && nourOut) panel.appendChild(el('p', 'mm-plan-out', 'You have used your live voice time with Nour. Written chat and your interviews are not affected.'));
 
     var acts = el('div', 'mm-plan-acts');
-    if (active && !interviewsOut) acts.appendChild(link('Start an interview', START, 'btn btn-primary btn-sm'));
-    if (active) acts.appendChild(link('Continue learning', ACADEMY, 'btn btn-ghost btn-sm'));
-    if (!active) acts.appendChild(link('Get a new Prep Pass', app.getAttribute('data-pricing') || '../../pricing/', 'btn btn-ghost btn-sm'));
+    var prices = (app.getAttribute('data-pricing') || '../../pricing/') + '#bundles';
+    if (active && open.mocks && !interviewsOut) acts.appendChild(link('Start an interview', START, 'btn btn-primary btn-sm'));
+    if (active && open.academy) acts.appendChild(link('Continue learning', ACADEMY, 'btn btn-sm ' + (open.mocks ? 'btn-ghost' : 'btn-primary')));
+    // The way up is the upgrade block below. Without one (a free code has nothing to take off) the prices are a link away.
+    var up = active ? upgradeBlock(d) : null;
+    if (active && !up && (!open.mocks || d.depth === 'standard')) acts.appendChild(link('See larger passes', prices, 'btn btn-ghost btn-sm'));
+    if (!active) acts.appendChild(link('See prices', app.getAttribute('data-pricing') || '../../pricing/', 'btn btn-ghost btn-sm'));
     panel.appendChild(acts);
 
+    if (up) panel.appendChild(up);
     var cb = coachBlock(d); if (cb) panel.appendChild(cb);
 
     if (active) {
@@ -330,7 +372,7 @@
       var rows = addonRows(d, note);
       if (rows.children.length) {
         var det = el('details', 'mm-addons'); if (interviewsOut || nourOut) det.open = true;
-        det.appendChild(el('summary', null, 'Add more to this pass'));
+        det.appendChild(el('summary', null, 'Add more'));
         det.appendChild(rows); det.appendChild(note); panel.appendChild(det);
       }
     }
@@ -370,7 +412,7 @@
       if (h) h.classList.add('mm-compact');
     } else {
       t.textContent = 'Everything you have with Mada, in one place.';
-      l.textContent = 'Sign in once to see your Case Math Mastery, your Case Interviews and your reports, and to see how long your pass has left.';
+      l.textContent = 'Sign in once to see your Case Math Mastery, your Case Interviews and your reports, and to see how long you have left.';
       if (h) h.classList.remove('mm-compact');
     }
     l.hidden = false;
@@ -390,17 +432,17 @@
 
     var learning = [], practice = [], more = [], notes = [];
     var flash = /[?&]canceled=1\b/.test(location.search) ? 'Checkout was cancelled. You have not been charged.'
-      : paidAddon ? 'Payment received. Your add-on is added to your pass within a minute. If it is not here after a refresh, email hello@mada-coaching.com.'
-      : paidPass && prep && prep.ok && prep.data && prep.data.active ? 'Payment received. Your Prep Pass is active.' : '';
+      : paidAddon ? 'Payment received. Your add-on is added within a minute. If it is not here after a refresh, email hello@mada-coaching.com.'
+      : paidPass && prep && prep.ok && prep.data && prep.data.active ? 'Payment received. Your access is open.' : '';
     if (flash) { var fl = el('p', 'rp-notice', flash); fl.setAttribute('role', 'status'); app.appendChild(fl); }
     var failed = function (what) { notes.push('We could not load ' + what + ' just now. Refresh in a minute.'); };
 
     var ex = {};   // Explore more tiles by catalog id; the order they appear in is set once, below
 
-    // Prep Pass: shown as one plan panel at the top (usage, actions, add-ons), not as a tile among the others.
+    // The pass: shown as one plan panel at the top (usage, actions, add-ons), not as a tile among the others.
     var prepOn = !!(prep && prep.ok && prep.data && prep.data.active);
     var planPanelEl = null;
-    if (prep && prep.error) failed('your Prep Pass');
+    if (prep && prep.error) failed('your pass');
     else if (prep && prep.ok && prep.data && (prepOn || (prep.data.coach && prep.data.coach.left > 0) || (prep.data.coachSessions && prep.data.coachSessions.length))) planPanelEl = planPanel(prep.data, prepOn);
     else if (paidPass) {
       try { if (window.MadaSafety) window.MadaSafety.problem('pass_not_arrived'); } catch (e) {}
@@ -409,7 +451,7 @@
 
     // Practice Pass: a monthly subscription no longer sold; people who have it keep it
     var subOn = !!(pass && pass.ok && pass.data && pass.data.active);
-    var passOn = subOn || prepOn;   // either covers interviews
+    var passOn = subOn || (prepOn && (!prep.data.open || !!prep.data.open.mocks));   // Academy on its own does not cover interviews
     if (pass && pass.error) failed('your Practice Pass');
     else if (subOn) {
       practice.push(tile({ id: 'pass', name: 'Practice Pass', icon: 'unlimited', status: 'live' }, { owned: true, pill: 'Active', pillCls: 'good',
@@ -441,7 +483,7 @@
       if (maths.error) failed('your Case Math Mastery');
       else if (mOn) {
         var pr = mathsProgress();
-        practice.push(tile(P('maths'), { owned: true, pill: 'Active', pillCls: 'good',
+        learning.push(tile(P('maths'), { owned: true, pill: 'Active', pillCls: 'good',
           text: pr ? pr.n + ' questions answered, ' + pr.pct + '% correct.' : undefined, note: renewal(maths.data),
           cta: { text: 'Open Case Math Mastery', href: MATHS_URL }, manage: maths.data.renewsOn ? portal('/functions/v1/maths-access') : null }));
       } else {
@@ -461,7 +503,7 @@
     }
 
     // Story bank and fit interviews, when the build lists them
-    if (CAT.stories) learning.push(tile(P('stories'), { owned: true, cta: { text: 'Open My Stories', href: P('stories').href } }));
+    if (CAT.stories) practice.push(tile(P('stories'), { owned: true, cta: { text: 'Open My Stories', href: P('stories').href } }));
     var fitLive = P('fit').status === 'live';
     if (fitLive && (passOn || credits > 0)) practice.push(tile(P('fit'), { owned: true, pill: 'Ready', pillCls: 'good', cta: { text: 'Start a fit interview', href: P('fit').href } }));
 
@@ -479,8 +521,8 @@
     if (paidAddon) app.appendChild(el('p', 'rp-notice', 'Payment received. Your add-on appears in your plan within a minute. If you do not see it, refresh this page.'));
     if (/[?&]canceled=1\b/.test(location.search)) app.appendChild(el('p', 'rp-notice', 'Checkout was cancelled. You have not been charged.'));
     if (planPanelEl) app.appendChild(planPanelEl);
-    if (learning.length) app.appendChild(group('My learning', learning));
-    if (practice.length) app.appendChild(group('My practice', practice));
+    if (learning.length) app.appendChild(group('Mada Academy: learn', learning));
+    if (practice.length) app.appendChild(group('Mada AI Interviews: practise', practice));
     if (!learning.length && !practice.length) {
       var empty = el('div', 'mm-empty');
       empty.appendChild(el('h2', null, 'Nothing active yet.'));

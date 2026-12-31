@@ -106,6 +106,7 @@
     var box = el('div', 'card rp-study');
     box.appendChild(el('span', 'tag', 'What to study next'));
     box.appendChild(el('p', 'rp-study-i', 'Based on this report, these are the lessons that cover what cost you marks.'));
+    var closed = false;   // some of these lessons are in Mada Academy and this person does not have it: the advice stays, and says so once
     study.forEach(function (s) {
       var sec = el('div', 'rp-study-s');
       var h = el('div', 'rp-study-h');
@@ -117,17 +118,19 @@
         var li = el('li');
         var a = el('a', null, l.title); a.href = '../learn/?lesson=' + encodeURIComponent(l.key);
         li.appendChild(a);
-        li.appendChild(el('span', 'rp-study-m', (l.module ? l.module + ' \u00b7 ' : '') + l.minutes + ' min'));
+        if (l.open === false) closed = true;
+        li.appendChild(el('span', 'rp-study-m', (l.module ? l.module + ' \u00b7 ' : '') + l.minutes + ' min' + (l.open === false ? ' \u00b7 in Mada Academy' : '')));
         ul.appendChild(li);
       });
       sec.appendChild(ul);
       var row = el('div', 'rp-study-b');
-      if (s.video) {
+      var has = s.lessons.every(function (l) { return l.open !== false; });   // the video and Nour's tutoring come with the Academy
+      if (s.video && has) {
         var v = el('a', 'btn btn-ghost btn-sm', 'Watch: ' + s.video.title);
         v.href = '../learn/?video=' + encodeURIComponent(s.video.id);
         row.appendChild(v);
       }
-      if (s.nour) {
+      if (s.nour && has) {
         var n = el('a', 'btn btn-ghost btn-sm', 'Talk it through with Nour');
         n.href = '../learn/?lesson=' + encodeURIComponent(s.lessons[0].key) + '&coach=nour';
         row.appendChild(n);
@@ -135,6 +138,14 @@
       if (row.childNodes.length) sec.appendChild(row);
       box.appendChild(sec);
     });
+    if (closed) {
+      var p = el('p', 'rp-study-n', 'These lessons come with Mada Academy and with every pass. Your report and next steps are complete without them. ');
+      var see = el('button', 'um-link', 'See what the Academy adds'); see.type = 'button';
+      see.addEventListener('click', function () { if (!window.MadaUpgrade || !window.MadaUpgrade.open({ context: 'academy_from_report' })) location.href = '../../pricing/#academy'; });
+      p.appendChild(see); box.appendChild(p);
+    }
+    var again = el('p', 'rp-study-n', 'When you have worked through them, take another case and see whether the score moves. ');
+    var go = el('a', null, 'Practise again'); go.href = '../case-practice/start/'; again.appendChild(go); box.appendChild(again);
     return box;
   }
 
@@ -166,7 +177,7 @@
     printState = [];
   });
 
-  function render(r, mount, ins, level, study, debrief) {
+  function render(r, mount, ins, level, study, debrief, depth) {
     // Fit interview reports have their own shape and are drawn by fit-report.js.
     if (r && r.kind === 'fit_v1') {
       if (window.MadaFitReport) return window.MadaFitReport.render(r, mount);
@@ -296,6 +307,7 @@
       next.appendChild(el('p', null, r.next_practice_action));
       root.appendChild(next);
     }
+    if (depth === 'standard' && MI) root.appendChild(MI.proCard('report'));
     if (study && study.length) root.appendChild(studyCard(study));
     if (debrief && window.MadaLibrary) root.appendChild(window.MadaLibrary.debrief(debrief));
     if (MI && ins) { var nf = MI.nextFocusCard(ins); if (nf) root.appendChild(nf); }

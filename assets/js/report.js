@@ -31,8 +31,9 @@
   }
 
   var debrief = null;
+  var depth = 'advanced';   // 'standard' for a report earned on AI Interviews or Essential; the server has already left out what is not in it
   var study = null;   // what the server says to study, from this report's scores and today's catalogue
-  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study, debrief); suggest(r); }
+  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study, debrief, depth); suggest(r); }
 
   // Where to work on the weaker skills of this report. Only what the scores point to, and at most two cards.
   function suggest(r) {
@@ -113,10 +114,14 @@
         if (!id) { location.replace('../reports/'); return; }
         var shown = j.reports[0].report;
         var level = j.reports[0].difficulty;
+        depth = j.reports[0].depth || 'advanced';
         study = j.reports[0].study || null;
         debrief = j.reports[0].debrief || null;
         render(shown, undefined, level);
-        if (shown.kind === 'fit_v1') { app.appendChild(backLink()); return; }
+        if (shown.kind === 'fit_v1') {
+          if (depth === 'standard' && window.MadaInsights) app.appendChild(window.MadaInsights.proCard('report'));
+          app.appendChild(backLink()); return;
+        }
         // Benchmarks and next focus load after the report, so a slow or failed insights call never hides the report.
         post('/functions/v1/interview-insights', {}, token).then(function (ir) { return ir.ok ? ir.json() : null; })
           .then(function (ins) { if (ins) { render(shown, ins, level); app.appendChild(backLink()); } }, function () {});

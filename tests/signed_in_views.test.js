@@ -108,6 +108,18 @@ server.listen(0, async () => {
     await p.close();
   }
 
+  // ---- The learner app: interviews are a separate product, said only to someone the server says does not have them
+  for (const [interviews, want] of [[false, true], [true, false], [null, false]]) {
+    const { p, errors } = await page(browser, port, [
+      ['**/functions/v1/learn-state', r => json(r, Object.assign({}, DASH, { interviews }))],
+    ]);
+    await p.goto(`http://127.0.0.1:${port}/ai/learn/`, { waitUntil: 'load' });
+    await p.waitForTimeout(1400);
+    const said = await p.evaluate(() => /comes with the Essential Pass/.test(document.getElementById('learn-app').textContent));
+    check(`interviews ${interviews}: the Academy ${want ? 'says' : 'does not say'} they come with a pass`, [said, errors.length], [want, 0]);
+    await p.close();
+  }
+
   // ---- The learner app: a dashboard missing a field it reads must not blank the page
   {
     const { p, errors } = await page(browser, port, [
