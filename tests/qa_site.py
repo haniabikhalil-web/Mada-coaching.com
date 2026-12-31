@@ -135,7 +135,7 @@ for p in sorted(pages):
     if u in PUBLIC and u not in ('/terms/', '/refunds/', '/pricing/', '/faq/') and re.search(r'Prep Pass|(30|90)-Day Pass', re.sub(r'<summary>I bought a 30-Day or 90-Day Prep Pass.*?</details>', '', s, flags=re.S)): bad('pricing', f'{u} still names the Prep Pass')
     if re.search(r'<nav.*?</nav>', s, re.S) and '>Coaching</a>' in s: bad('naming', f'{u} still links to "Coaching"')
     nav = re.search(r'<ul class="nav-links">(.*?)</ul>', s, re.S)
-    if nav and re.findall(r'>([^<>]+)</a>', nav.group(1)) != ['Home', 'Academy', 'AI Interviews', 'Experts', 'Pricing', 'Resources', 'About']: bad('naming', f'{u} navigation is not the three products')
+    if nav and re.findall(r'>([^<>]+)</a>', nav.group(1)) != ['Home', 'Academy', 'AI Interviews', 'Experts', 'Pricing', 'Coaches', 'Resources', 'About']: bad('naming', f'{u} navigation is not the three products')
     if u in PUBLIC and re.search(r'Mada AI(?! Interviews)', re.sub(r'<!--.*?-->|<script.*?</script>', '', s, flags=re.S)): bad('naming', f'{u} says "Mada AI" without "Interviews"')
     if re.search(r'Academy Pass|Pro Pass \+ Expert', s): bad('naming', f'{u} names a pass that is not sold')
     if u == '/ai/':
@@ -156,9 +156,10 @@ for p in sorted(pages):
         for need in ('class="cta-band recap"', 'data-buy-bar'):
             if s.count(need) != 1: bad('structure', f'{u} should have one {need}')
         if 'No automatic renewal' not in s and u != '/expert/': bad('pricing', f'{u} does not say that nothing renews')
-    # Every Mada Experts price is shown with the booking fee, and the mentorship always by the month.
-    if u in ('/expert/', '/pricing/'):
-        if s.count('+ 1% booking fee') < 7: bad('fee', f'{u} does not show the booking fee beside every session price')
+    # The 1% booking fee is said in the terms and on the booking page, never beside the prices (Hani, 31 Dec 2026). The mentorship is always by the month.
+    if u == '/terms/' and '1% booking fee' not in s: bad('fee', 'the terms no longer mention the booking fee')
+    if u != '/terms/' and re.search(r'booking fee|1% fee', s): bad('fee', f'{u} shows the booking fee')
+    if u in ('/', '/expert/') and 'id="meet-the-coaches"' not in s: bad('coaches', f'{u} does not show the coaches')
     if re.search(r'\$50(?!/month|<small>/month| a month|\d|,)', re.sub(r'<script.*?</script>', '', s, flags=re.S)): bad('price', f'{u} shows $50 without "a month"')
     if 'Free, with an account' in s: bad('naming', f'{u} says the readiness check needs an account')
 print()

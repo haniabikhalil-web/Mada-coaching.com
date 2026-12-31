@@ -60,7 +60,6 @@ STAGES = [
 ]
 
 # The booking page (TidyCal) adds this to the price shown on the site. Customers pay it (Hani, 27 Dec 2026).
-BOOKING_FEE = '+ 1% booking fee'
 PACKAGE_VALID = 'Use within 6 months'
 
 FULL_JOURNEY = {

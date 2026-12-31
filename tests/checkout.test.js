@@ -108,6 +108,14 @@ const text = (p, sel) => p.evaluate(s => { const n = document.querySelector(s); 
 const START = '/ai/case-practice/start/';
 
 async function run(browser, port) {
+  // ---- The menu fits on one line at every width where it is shown, down to a small laptop
+  for (const width of [1101, 1180, 1241]) {
+    const m = await visit(browser, port, '/coaches/');
+    await m.p.setViewportSize({ width, height: 700 });
+    const o = await m.p.evaluate(() => ({ wide: document.documentElement.scrollWidth, tall: Math.max(...[...document.querySelectorAll('.nav-links a,.nav-cta a')].map(a => a.offsetHeight)), items: document.querySelectorAll('.nav-links a').length }));
+    check('menu', `one line and nothing cut off at ${width}px`, o.wide <= width && o.tall <= 48 && o.items === 8, o);
+    await m.done();
+  }
   // ---- Every pricing button on the site leads to a checkout page that can take the money
   const only = ids => ids.filter(id => PASSES.some(p => p.id === id));
   const SOLD = { '/pricing/': PASSES.map(p => p.id), '/ai/': only(['essential90', 'pro90', 'complete90']), '/academy/': only(['academy90', 'essential90', 'pro90']) };
