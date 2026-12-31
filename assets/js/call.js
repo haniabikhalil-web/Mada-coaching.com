@@ -183,7 +183,7 @@
     }).then(null, function () { stopped('Could not reach the payment service. You have not been charged. Please try again.'); });
   }
 
-  function passName(st) { var p = st && MP.passes[st.plan]; return p ? 'the ' + p.name.replace(/^the /i, '') : 'a pass'; }
+  function passName(st) { var p = st && MP.passes[st.plan]; return p ? (/^Mada /.test(p.name) ? '' : 'the ') + p.name : 'a pass'; }
   function day(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); }
 
   // The purchase page. `chosen` is the plan the person clicked on the site; `ups` what moving up to each pass costs them, if anything.
@@ -234,7 +234,7 @@
     // Without this line the page has no buy buttons. tests/checkout.test.js guards it.
     wrapEl.appendChild(grid);
 
-    var fine = el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details. Nothing renews. Up to 3 interviews a day. Have a discount code? Enter it on Stripe\u2019s page before you pay. ');
+    var fine = el('p', 'call-note', 'Secure payment by card on Stripe\u2019s page. We never see your card details. Nothing renews. Up to 3 interviews a day. Have a discount code? Enter it on Stripe\u2019s page before you pay. Codes do not apply to the Complete Pass or to upgrades. ');
     var a1 = el('a', null, 'Terms'); a1.href = app.getAttribute('data-terms') || '../../terms/'; a1.target = '_blank'; a1.rel = 'noopener';
     fine.appendChild(a1);
     wrapEl.appendChild(fine);
