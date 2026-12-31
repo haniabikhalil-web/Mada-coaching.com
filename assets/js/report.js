@@ -35,7 +35,14 @@
   var debrief = null;
   var depth = 'advanced';   // 'standard' for a report earned on AI Interviews or Essential; the server has already left out what is not in it
   var study = null;   // what the server says to study, from this report's scores and today's catalogue
-  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study, debrief, depth); suggest(r); }
+  var review = null;  // the interview review panel, when the server says this person can open it
+  function offerReview(id) {
+    if (!window.MadaReview) return;
+    review = window.MadaReview.create(id, function (body) {
+      return post('/functions/v1/interview-review', body, token).then(function (r) { return r.json().then(null, function () { return null; }).then(function (j) { return { status: r.status, body: j }; }); });
+    });
+  }
+  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study, debrief, depth, review); suggest(r); }
 
   // Where to work on the weaker skills of this report. Only what the scores point to, and at most two cards.
   function suggest(r) {
@@ -119,6 +126,7 @@
         depth = j.reports[0].depth || 'advanced';
         study = j.reports[0].study || null;
         debrief = j.reports[0].debrief || null;
+        if (j.reports[0].review === true) offerReview(j.reports[0].id);
         render(shown, undefined, level);
         if (shown.kind === 'fit_v1') {
           if (depth === 'standard' && window.MadaInsights) app.appendChild(window.MadaInsights.proCard('report'));
@@ -147,6 +155,7 @@
       return r.json().then(function (row) {
         if (!row || !row.public_report) return say('We could not find that report.');
         app.setAttribute('data-coach', '1');   // the signed-in person is not the candidate
+        if (row.product === 'case' && row.id) offerReview(row.id);   // coaches check the review before candidates get it
         render(row.public_report);
         var note = el('p', 'muted', 'Coach view. Status: ' + (row.status || 'unknown') + (row.hold_reason ? ' (' + row.hold_reason + ')' : '') + '. This is not the signed-in account\u2019s own report.');
         app.insertBefore(note, app.firstChild);

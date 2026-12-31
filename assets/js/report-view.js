@@ -177,7 +177,7 @@
     printState = [];
   });
 
-  function render(r, mount, ins, level, study, debrief, depth) {
+  function render(r, mount, ins, level, study, debrief, depth, review) {
     // Fit interview reports have their own shape and are drawn by fit-report.js.
     if (r && r.kind === 'fit_v1') {
       if (window.MadaFitReport) return window.MadaFitReport.render(r, mount);
@@ -212,7 +212,7 @@
     root.appendChild(sum);
 
     if (window.print && r.competencies.some(function (c) { return c.coaching; })) {
-      var pb = el('button', 'btn btn-outline rp-print', 'Save or print as PDF');
+      var pb = el('button', 'btn btn-ghost rp-print', 'Save or print as PDF');
       pb.type = 'button';
       pb.addEventListener('click', function () { window.print(); });
       root.appendChild(pb);
@@ -226,6 +226,7 @@
 
     var panel = MI ? MI.reportPanel(r, ins) : null;
     if (panel) root.appendChild(panel);
+    if (review) root.appendChild(review);   // the same node on both renders, so an open review stays open
 
     function compCard(root, c, om, ins) {
       var card = el('div', 'rp-comp card');

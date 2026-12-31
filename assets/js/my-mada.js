@@ -287,6 +287,30 @@
   var UP = { essential90: 'Adds 15 AI interviews with reports, Craft Your Stories and an hour with Nour.', pro90: 'Up to 40 AI interviews, detailed reports and 4 hours with Nour.',
     complete90: 'Up to 40 AI interviews, detailed reports, 4 hours with Nour and 2 expert sessions.' };
 
+  // What a coach needs to know to agree a time in one email. It reaches the team as the request's note (500 characters on the server).
+  function sessionForm(note) {
+    var f = el('form', 'mm-ask');
+    function field(label, input) { var l = el('label'); l.appendChild(el('span', null, label)); l.appendChild(input); f.appendChild(l); return input; }
+    var topic = field('What do you want to work on?', el('select'));
+    ['A full practice case', 'One part of the case (structure, maths, recommendation)', 'Fit interview and my stories', 'CV and applications', 'I am not sure yet'].forEach(function (t) { topic.appendChild(el('option', null, t)); });
+    var when = field('When are you free in the next two weeks?', el('textarea'));
+    when.required = true; when.rows = 3; when.maxLength = 200; when.placeholder = 'For example: Monday and Wednesday after 6 pm, Saturday morning';
+    var more = field('Anything the coach should know? (optional)', el('textarea'));
+    more.rows = 2; more.maxLength = 120; more.placeholder = 'For example: first round with Bain on 20 January';
+    var send = el('button', 'btn btn-primary btn-sm', 'Send my request'); send.type = 'submit'; f.appendChild(send);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!when.value.trim()) { note.textContent = 'Tell us when you are free, so that we can suggest a time.'; when.focus(); return; }
+      var zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e2) { /* left out */ }
+      send.disabled = true; note.textContent = '';
+      var text = 'Work on: ' + topic.value + '. Free: ' + when.value.trim() + (zone ? ' (' + zone + ' time)' : '') + (more.value.trim() ? '. Also: ' + more.value.trim() : '');
+      call('/functions/v1/prep-access', { action: 'coach_request', note: text.replace(/\s+/g, ' ').slice(0, 500) }).then(function (r) {
+        if (r.ok) { ev('coaching_session_requested', { context: 'my_mada' }); load(); return; }
+        send.disabled = false; note.textContent = 'We could not send your request. Please try again, or email ' + (app.getAttribute('data-email') || 'hello@mada-coaching.com') + '.';
+      });
+    });
+    return f;
+  }
   function coachBlock(d) {
     var c = d.coach || { total: 0, taken: 0, left: 0 };
     var sessions = (d.coachSessions || []).filter(function (x) { return x.status === 'requested' || x.status === 'scheduled'; });
@@ -309,13 +333,7 @@
     });
     if (c.left > 0) {
       var ask = el('button', 'btn btn-primary btn-sm', 'Request a coaching session'); ask.type = 'button';
-      ask.addEventListener('click', function () {
-        ask.disabled = true;
-        call('/functions/v1/prep-access', { action: 'coach_request' }).then(function (r) {
-          if (r.ok) { ev('coaching_session_requested', { context: 'my_mada' }); load(); return; }
-          ask.disabled = false; note.textContent = 'We could not send your request. Please try again, or email ' + (app.getAttribute('data-email') || 'hello@mada-coaching.com') + '.';
-        });
-      });
+      ask.addEventListener('click', function () { ask.replaceWith(sessionForm(note)); });
       box.appendChild(ask);
     }
     box.appendChild(note);

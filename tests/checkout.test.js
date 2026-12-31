@@ -497,6 +497,29 @@ async function neverBlank(browser, port) {
   check('safety net', 'the page script does not load: a message and Try again', /did not load properly/i.test(await text(v.p, '#call-app')), await text(v.p, '#call-app'));
   await v.done();
 
+  // ---- Complete: asking for an expert session sends what a coach needs to agree a time
+  {
+    const sent = [];
+    const v = await visit(browser, port, '/ai/account/', { pass: Object.assign({}, RUNNING, { coach: { total: 2, taken: 0, left: 2, nextExpiry: END } }), wait: 1500,
+      fn: (fn, b) => { if (b.action === 'coach_request') { sent.push(b.note); return { body: { id: 'x', status: 'requested' } }; } } });
+    await v.p.getByRole('button', { name: 'Request a coaching session' }).click();
+    check('expert session', 'nothing is sent before the form is filled in', !sent.length, sent);
+    const send = v.p.getByRole('button', { name: 'Send my request' });
+    await v.p.getByLabel('When are you free').fill('   ');
+    await send.click();
+    check('expert session', 'and it asks when they are free', !sent.length && /Tell us when you are free/.test(await text(v.p, '.mm-coachblock')), sent);
+    await v.p.getByLabel('What do you want to work on?').selectOption('CV and applications');
+    await v.p.getByLabel('When are you free').fill('Monday after 6 pm,\nSaturday morning');
+    await v.p.getByLabel('Anything the coach should know?').fill('x'.repeat(120));
+    await send.click();
+    await v.p.waitForTimeout(400);
+    check('expert session', 'one request with the topic, the times, the time zone and the note, within the server\'s limit',
+      sent.length === 1 && sent[0].length <= 500 && /^Work on: CV and applications\. Free: Monday after 6 pm, Saturday morning \(.+ time\)\. Also: x{120}$/.test(sent[0]), sent);
+    await v.p.setViewportSize({ width: 390, height: 844 });
+    check('expert session', 'nothing scrolls sideways on a phone', await v.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await v.done();
+  }
+
   const pages = { '/ai/account/': 'My Mada', [START]: 'checkout', '/ai/learn/': 'Academy', '/ai/maths/': 'maths', '/ai/stories/': 'stories', '/ai/fit-interview/': 'fit interview', '/ai/reports/': 'reports' };
   for (const [url, name] of Object.entries(pages)) {
     for (const [state, o] of Object.entries({ 'signed out': { signedIn: false }, 'signed in': {}, 'every server call fails': { fn: () => ({ status: 500, body: {} }) }, 'the server cannot be reached': { fn: () => 'drop' } })) {
