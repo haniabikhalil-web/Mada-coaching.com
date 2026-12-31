@@ -265,12 +265,14 @@
   // Shown to someone on AI Interviews or Essential (the server sent the standard view). Says once, plainly, what the same page holds with Pro.
   function proCard(where) {
     var c = el('div', 'card rp-pro');
-    c.appendChild(el('span', 'tag', 'With the Pro Pass'));
+    var MP = window.MadaPricing, pro = !!(MP && MP.passes.pro90.onSale);   // Pro is coming soon until its last features are built; Complete has these today
+    var has = pro ? 'Pro' : 'The Complete Pass';
+    c.appendChild(el('span', 'tag', pro ? 'With the Pro Pass' : 'With the Complete Pass'));
     c.appendChild(el('h3', null, where === 'progress' ? 'See which skills are moving' : 'Turn this report into a plan'));
     c.appendChild(el('p', null, where === 'progress'
-      ? 'Pro shows your progress skill by skill, how you compare with other candidates, and which type of case to practise next.'
-      : 'Pro adds your priorities in order, with an exercise for each, and shows your progress by skill. It opens them for this report too.'));
-    var b = el('button', 'btn btn-ghost btn-sm', 'See what Pro adds'); b.type = 'button';
+      ? has + ' shows your progress skill by skill, and which type of case to practise next.'
+      : has + ' adds your priorities in order, with an exercise for each, and shows your progress by skill. It opens them for this report too.'));
+    var b = el('button', 'btn btn-ghost btn-sm', 'See what it adds'); b.type = 'button';
     b.addEventListener('click', function () {
       if (!window.MadaUpgrade || !window.MadaUpgrade.open({ context: 'pro_report' })) location.href = '../../pricing/#bundles';
     });

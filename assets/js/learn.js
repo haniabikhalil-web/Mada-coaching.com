@@ -463,7 +463,7 @@
     return sec;
   }
   // Practice interviews are a separate product. Said only when the server says this learner does not have them.
-  function practiceNote() { return dash && dash.interviews === false ? ' It is part of Mada AI Interviews, where everyone\u2019s first interview is free.' : ''; }
+  function practiceNote() { return dash && dash.interviews === false ? ' It comes with the Essential Pass, and everyone\u2019s first interview is free.' : ''; }
   // End of a written lesson.
   function lessonNext(key, place, openChat) {
     var cards = [];
@@ -1330,7 +1330,7 @@
     if (m.practice && m.practice.length && app.getAttribute('data-start')) {
       var pc = el('div', 'card ln-practice');
       pc.appendChild(el('h3', null, 'Practise this in a case interview'));
-      if (practiceNote()) pc.appendChild(el('p', 'muted small', 'These cases are in Mada AI Interviews, which is separate from the Academy. Everyone\u2019s first interview is free.'));
+      if (practiceNote()) pc.appendChild(el('p', 'muted small', 'These cases are in Mada AI Interviews, which comes with the Essential Pass. Everyone\u2019s first interview is free.'));
       var pl = el('ul');
       m.practice.forEach(function (c) { var li = el('li'); var a = el('a', null, c.title); a.href = app.getAttribute('data-start') + '?case=' + encodeURIComponent(c.id); li.appendChild(a); pl.appendChild(li); });
       pc.appendChild(pl); read.appendChild(pc);

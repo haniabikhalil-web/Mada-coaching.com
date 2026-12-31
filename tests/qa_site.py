@@ -109,7 +109,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import pricing as PR
 for p in sorted(pages):
     s, u = open(p).read(), url_of(p)
-    SOLD = {'/pricing/': list(PR.BUNDLES + PR.SOLO), '/ai/': ['interviews90', 'essential90', 'pro90'], '/academy/': ['academy90', 'essential90', 'pro90']}
+    SHOWN = {'/pricing/': list(PR.BUNDLES + PR.SOLO), '/ai/': list(PR.BUNDLES), '/academy/': ['academy90', 'essential90', 'pro90']}
+    SOLD = {k: [i for i in v if PR.on_sale(PR.PASSES[i])] for k, v in SHOWN.items()}
     if u in SOLD:
         for pl in (PR.PASSES[k] for k in SOLD[u]):
             if f'>${pl["price"]}<' not in s: bad('pricing', f'{u} does not show ${pl["price"]} for {pl["name"]}')
@@ -118,11 +119,15 @@ for p in sorted(pages):
         for needle in ('Build your foundations and put them into practice.', 'Master your interview performance through intensive practice and advanced analytics.', 'Try Mada for free'):
             if needle not in s: bad('pricing', f'{u} is missing "{needle}"')
         if 'Unlimited' in s or 'Prep Pass Plus' in s: bad('pricing', f'{u} still names a retired plan')
+        # Mada AI Interviews has no price of its own, and a pass that is coming soon has no buy button.
+        if '$79' in s: bad('pricing', f'{u} still shows the $79 price')
+        for pl in PR.PASSES.values():
+            if not PR.on_sale(pl) and f'plan={pl["id"]}' in s: bad('pricing', f'{u} links to buying {pl["name"]}, which is not on sale')
         # Planned for Pro and not built: must not be described as available.
         for soon in ('timestamp', 'Missed opportunity', 'Significant mistake', 'readiness analytics', 'targeted mistake', 'mistake classification'):
             if soon.lower() in s.lower(): bad('pricing', f'{u} advertises "{soon}", which is not built')
     if u == '/pricing/':
-        order = [s.find(f'id="{x}"') for x in ('bundles', 'academy', 'ai-interviews', 'experts', 'faq')]
+        order = [s.find(f'id="{x}"') for x in ('bundles', 'academy', 'experts', 'faq')]
         if -1 in order or order != sorted(order): bad('structure', f'/pricing/ sections out of order: {order}')
     if u in PUBLIC and u not in ('/terms/', '/refunds/', '/pricing/', '/faq/') and re.search(r'Prep Pass|(30|90)-Day Pass', re.sub(r'<summary>I bought a 30-Day or 90-Day Prep Pass.*?</details>', '', s, flags=re.S)): bad('pricing', f'{u} still names the Prep Pass')
     if re.search(r'<nav.*?</nav>', s, re.S) and '>Coaching</a>' in s: bad('naming', f'{u} still links to "Coaching"')

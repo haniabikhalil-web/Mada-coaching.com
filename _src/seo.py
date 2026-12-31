@@ -116,8 +116,8 @@ def mada_ai(PR):
         'areaServed': 'Worldwide',
         'hasOfferCatalog': {
             '@type': 'OfferCatalog',
-            'name': 'Mada AI Interviews and passes',
-            'itemListElement': [offer(p, p['days']) for p in PR.pass_list() if 'mocks' in p['opens']],
+            'name': 'Mada passes',
+            'itemListElement': [offer(p, p['days']) for p in PR.pass_list() if 'mocks' in p['opens'] and PR.on_sale(p)],
         },
     }
     return _block({'@context': 'https://schema.org',

@@ -115,8 +115,8 @@ server.listen(0, async () => {
     ]);
     await p.goto(`http://127.0.0.1:${port}/ai/learn/`, { waitUntil: 'load' });
     await p.waitForTimeout(1400);
-    const said = await p.evaluate(() => /part of Mada AI Interviews/.test(document.getElementById('learn-app').textContent));
-    check(`interviews ${interviews}: the Academy ${want ? 'says' : 'does not say'} they are a separate product`, [said, errors.length], [want, 0]);
+    const said = await p.evaluate(() => /comes with the Essential Pass/.test(document.getElementById('learn-app').textContent));
+    check(`interviews ${interviews}: the Academy ${want ? 'says' : 'does not say'} they come with a pass`, [said, errors.length], [want, 0]);
     await p.close();
   }
 

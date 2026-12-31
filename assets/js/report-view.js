@@ -139,7 +139,7 @@
       box.appendChild(sec);
     });
     if (closed) {
-      var p = el('p', 'rp-study-n', 'Mada Academy is separate from your interviews. Your report and next steps stay complete without it. ');
+      var p = el('p', 'rp-study-n', 'These lessons come with Mada Academy and with every pass. Your report and next steps are complete without them. ');
       var see = el('button', 'um-link', 'See what the Academy adds'); see.type = 'button';
       see.addEventListener('click', function () { if (!window.MadaUpgrade || !window.MadaUpgrade.open({ context: 'academy_from_report' })) location.href = '../../pricing/#academy'; });
       p.appendChild(see); box.appendChild(p);

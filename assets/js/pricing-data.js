@@ -41,35 +41,28 @@ window.MadaPricing = {
  "offers": {
   "academy_from_report": [
    "academy90",
-   "essential90",
-   "pro90"
+   "essential90"
   ],
   "academy_lesson": [
    "academy90",
-   "essential90",
-   "pro90"
+   "essential90"
   ],
   "free_report": [
-   "interviews90",
    "essential90",
-   "pro90"
+   "complete90"
   ],
   "pro_report": [
-   "pro90",
    "complete90"
   ],
   "second_story": [
-   "interviews90",
    "essential90",
-   "pro90"
+   "complete90"
   ]
  },
  "order": [
   "essential90",
-  "pro90",
   "complete90",
-  "academy90",
-  "interviews90"
+  "academy90"
  ],
  "passes": {
   "academy90": {
@@ -85,6 +78,7 @@ window.MadaPricing = {
    ],
    "name": "Mada Academy",
    "nourMinutes": 60,
+   "onSale": true,
    "opens": [
     "academy",
     "maths"
@@ -99,11 +93,15 @@ window.MadaPricing = {
    "depth": "advanced",
    "interviews": 40,
    "lines": [
-    "Everything in the Pro Pass.",
+    "Full Mada Academy, with case maths drills, and Craft Your Stories.",
+    "40 AI mock interviews, with a detailed report for each.",
+    "An improvement plan in every report, and your progress by skill.",
+    "4 hours of live voice with Nour.",
     "2 one-to-one sessions of 60 minutes with a Mada expert. Request them from My Mada after paying."
    ],
    "name": "Complete Pass",
    "nourMinutes": 240,
+   "onSale": true,
    "opens": [
     "academy",
     "maths",
@@ -126,6 +124,7 @@ window.MadaPricing = {
    ],
    "name": "Essential Pass",
    "nourMinutes": 120,
+   "onSale": true,
    "opens": [
     "academy",
     "maths",
@@ -134,26 +133,6 @@ window.MadaPricing = {
    ],
    "price": 99,
    "short": "Essential"
-  },
-  "interviews90": {
-   "coachSessions": 0,
-   "cta": "Get Mada AI Interviews",
-   "days": 90,
-   "depth": "standard",
-   "interviews": 15,
-   "lines": [
-    "15 AI mock interviews, case or fit, with a report for each.",
-    "Craft Your Stories with Nour, with 1 hour of live voice.",
-    "Your scores over time."
-   ],
-   "name": "Mada AI Interviews",
-   "nourMinutes": 60,
-   "opens": [
-    "mocks",
-    "stories"
-   ],
-   "price": 79,
-   "short": "AI Interviews"
   },
   "pro90": {
    "coachSessions": 0,
@@ -169,6 +148,7 @@ window.MadaPricing = {
    ],
    "name": "Pro Pass",
    "nourMinutes": 240,
+   "onSale": false,
    "opens": [
     "academy",
     "maths",
@@ -179,10 +159,11 @@ window.MadaPricing = {
    "short": "Pro"
   }
  },
+ "recommended": "essential90",
  "replaced": {
   "coach90": "complete90",
   "pass30": "essential90",
-  "pass90": "pro90",
-  "unlimited90": "pro90"
+  "pass90": "essential90",
+  "unlimited90": "essential90"
  }
 };

@@ -7,7 +7,7 @@
   if (note) note.hidden = false;
 })();
 
-// Analytics: each pricing section that comes into view, once per page view. Fixed ids only: bundles, academy90, interviews90, mada_experts, faq.
+// Analytics: each pricing section that comes into view, once per page view. Fixed ids only: bundles, essential90, academy90, mada_experts, faq.
 (function () {
   var secs = document.querySelectorAll('[data-pricing-section]');
   if (!secs.length || !('IntersectionObserver' in window)) return;

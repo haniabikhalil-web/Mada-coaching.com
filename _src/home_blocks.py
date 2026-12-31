@@ -33,7 +33,7 @@ def pillars(u, icon, arrow):
          'academy', 'Explore Mada Academy', f'${C.ACADEMY_PRICE_USD} for 90 days. First two lessons free.'),
         ('mic', 'Mada AI Interviews', 'Master the interview.', 'Realistic case and fit interviews out loud, with a scored report after each one.',
          ['Middle East cases at three levels', 'Fit interviews, and help crafting your stories', 'What you missed, and a stronger answer', 'A free readiness check to find your starting point'],
-         'ai', 'Explore Mada AI Interviews', f'${C.INTERVIEWS_PRICE_USD} for 90 days. First interview free.'),
+         'ai', 'Explore Mada AI Interviews', f'In every pass, from ${C.ESSENTIAL_PRICE_USD}. First interview free.'),
         ('people', 'Mada Experts', 'Advance your career.', 'One-to-one sessions with consultants who have interviewed candidates for real.',
          ['<b>Position:</b> CV, LinkedIn and target firms', '<b>Connect:</b> networking and applications', '<b>Land:</b> interviews and offers', '<b>Progress:</b> mentorship and career moves'],
          'expert', 'Explore Mada Experts', 'From $50. Start with a free intro call.'),
@@ -46,9 +46,9 @@ def pillars(u, icon, arrow):
 </article>''' for ic, name, line, text, items, link, cta, price in cards)
     return f'''<section id="pillars"><div class="wrap">
   <div class="section-head reveal"><h2>Learn it, practise it, get coached.</h2>
-    <p class="lede">Three products that work on their own and fit together.</p></div>
+    <p class="lede">Three products that fit together.</p></div>
   <div class="hp-cards hp-cards-three">{html}</div>
-  <div class="hp-bundle reveal"><p><b>Better together.</b> The Essential Pass combines the Academy and AI Interviews for ${C.ESSENTIAL_PRICE_USD}. Pro and Complete go further.</p><a class="btn btn-primary" href="{u('pricing#bundles')}" data-lp="home_bundle">See the bundles</a></div>
+  <div class="hp-bundle reveal"><p><b>Better together.</b> The Essential Pass combines the Academy and AI Interviews for ${C.ESSENTIAL_PRICE_USD}. Complete adds expert sessions.</p><a class="btn btn-primary" href="{u('pricing#bundles')}" data-lp="home_bundle">See the passes</a></div>
 </div></section>'''
 
 

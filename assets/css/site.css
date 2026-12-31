@@ -2808,9 +2808,12 @@ body.um-open{overflow:hidden}
 @media (max-width:720px){.hp-bundle{flex-direction:column;align-items:stretch;padding:22px 20px}}
 .foot-h2{margin-top:26px}
 
+.mm-up{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.mm-up h3{font-size:17px;margin:0}
+
 /* ---------------------------------------------------------------- pricing page: bundles, Academy, AI Interviews, Experts */
 .pr-hero h1{font-size:clamp(36px,4.8vw,60px);max-width:19ch}
-.pr-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:34px;max-width:940px}
+.pr-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px;max-width:760px}
 .pr-nav a{display:flex;flex-direction:column;gap:3px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);text-decoration:none;transition:border-color .15s}
 .pr-nav a:hover{border-color:var(--cobalt)}
 .pr-nav b{font-family:var(--display);font-size:18px;color:var(--navy)}
@@ -2843,6 +2846,10 @@ body.um-open{overflow:hidden}
 .plan-parts{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;padding:0;min-height:64px;align-content:flex-start}
 .plan-parts li{margin:0;padding:4px 10px;border-radius:99px;background:var(--cobalt-tint);color:var(--navy);font-size:13px;font-weight:600;line-height:1.4}
 .plan-save{margin:8px 0 0;min-height:22px;font-size:14.5px;font-weight:600;line-height:1.5;color:var(--navy)}
+.plans-three .plan-soon{background:transparent;border:1px dashed #A9AEC2;box-shadow:none}
+.plans-three .plan-soon{position:relative}
+.plan-soon .badge-soon{position:absolute;top:-13px;left:22px;margin:0;background:var(--navy);color:#fff}
+.pc-soon{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--mist);font-size:13px;font-weight:600;color:var(--stone)}
 .plan-more{margin:26px 0 0;text-align:center;color:var(--stone)}
 .plan-more b{color:var(--navy)}
 .plans+.free-start,.pc-wrap+.free-start,.plan-more+.free-start{max-width:none;margin:24px 0 0;background:#fff}
@@ -2867,7 +2874,7 @@ body.um-open{overflow:hidden}
 .pc th,.pc td{padding:12px 14px;border-top:1px solid var(--line);line-height:1.4;vertical-align:middle}
 .pc thead th{border-top:0;font-family:var(--display);font-size:16px;color:var(--navy)}
 .pc thead small{display:block;font-family:var(--body);font-weight:500;font-size:14px;color:var(--stone)}
-.pc thead th:not(:first-child),.pc td{text-align:center;width:13%}
+.pc thead th:not(:first-child),.pc td{text-align:center;width:15%}
 .pc tbody th{text-align:left;font-weight:500;color:var(--ink);padding-left:26px}
 .pc td{color:var(--navy);font-weight:600}
 .pc .pc-best{background:#F1F4FE}
@@ -2927,13 +2934,13 @@ body.um-open{overflow:hidden}
   .loop{padding:22px 20px}
   .loop ol{grid-template-columns:minmax(0,1fr);gap:14px}
   .two-way{font-size:14.5px}
-  .pr-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:26px}
+  .pr-nav{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:26px}
   .pr-nav a{padding:13px 14px}
   .plans-three .plan{padding:28px 22px 24px}
   .solo-rows{grid-template-columns:minmax(0,1fr);gap:16px;padding:24px 22px}
   .solo-buy{padding:22px}
   .solo-more{padding:15px 22px}
-  .pc{min-width:640px}
+  .pc{min-width:560px}
   .pc th,.pc td{padding:11px 10px;font-size:14.5px}
   .pc tbody th,.pc thead th:first-child{position:sticky;left:0;z-index:1;width:150px;min-width:150px;padding-left:16px;background:#fff}
   .pc-wrap>summary{padding:16px 20px}

@@ -26,7 +26,7 @@
   var CAP_MIN = 25, CAP_SECS = CAP_MIN * 60; // matches the Max conversation duration on every ElevenLabs interviewer
   // A buy button on the site links here with ?plan=. It survives sign-in and is used once. ?subscribe=1 is an old link.
   // An old link or email may still name a pass that is no longer sold: it leads to the one that took its place.
-  var asked = (/[?&]plan=([a-z0-9_]{1,30})/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? 'pro90' : '');
+  var asked = (/[?&]plan=([a-z0-9_]{1,30})/.exec(location.search) || [])[1] || (/[?&]subscribe=1/.test(location.search) ? (window.MadaPricing || {}).recommended || '' : '');
   var wantsPlan = (MP.replaced || {})[asked] || asked;
   if (!MP.passes[wantsPlan]) wantsPlan = MP.order ? '' : asked;
   var paidReturn = /[?&]paid=1/.test(location.search);
@@ -140,7 +140,12 @@
       freeNow = !!(b.free && !b.pass && b.credits === 0);
       if (wantsPlan && !paidReturn) {
         var chosen = wantsPlan; wantsPlan = '';
-        return payScreen(b.pass ? 'You already have an active plan, so check My Mada before you pay again. If you buy a pass now it starts today, and any unused days and interviews on your current pass carry over.' : undefined, chosen);
+        // Someone with a pass running may move up at the difference. If that cannot be read, the ordinary prices are shown: never a blocked page.
+        return post('/functions/v1/prep-access', { action: 'status' }, token, 12000).then(function (r) { return r.ok ? r.json() : null; }).then(null, function () { return null; }).then(function (st) {
+          var ups = {}; ((st && st.upgrades) || []).forEach(function (u) { ups[u.plan] = u; });
+          payScreen(ups[chosen] ? 'You already have ' + passName(st) + '. Move up by paying the difference: your end date stays the same.'
+            : b.pass || (st && st.active) ? 'You already have an active plan, so check My Mada before you pay again. If you buy a pass now it starts today, and any unused days and interviews on your current pass carry over.' : undefined, chosen, ups);
+        });
       }
       if (freeNow && !paidReturn) return setup('Your first AI interview is free: a short case of about 12 minutes. No payment needed.');
       // Paid from the fit interview page: go back there.
@@ -161,11 +166,12 @@
   }
 
   // Opens a Stripe-hosted page: one interview (interview-checkout) or a pass (prep-access).
-  function pay(plan, btn, msgEl) {
+  function pay(plan, btn, msgEl, upgrade) {
     btn.disabled = true; btn.setAttribute('data-paying', '1'); msgEl.textContent = 'Opening the secure payment page\u2026';
     function stopped(text) { btn.disabled = false; btn.removeAttribute('data-paying'); msgEl.textContent = text; trouble('checkout_failed'); }
     var path = '/functions/v1/prep-access';
     var body = { action: 'checkout', plan: plan };
+    if (upgrade) body.upgrade = true;
     post(path, body, token, 25000).then(function (r) {
       if (r.status === 401) return expire('Your session expired. Sign in again.');
       return r.json().then(null, function () { return {}; }).then(function (j) {
@@ -177,8 +183,12 @@
     }).then(null, function () { stopped('Could not reach the payment service. You have not been charged. Please try again.'); });
   }
 
-  // The purchase page. `chosen` is the plan the person clicked on the site.
-  function payScreen(msg, chosen) {
+  function passName(st) { var p = st && MP.passes[st.plan]; return p ? 'the ' + p.name.replace(/^the /i, '') : 'a pass'; }
+  function day(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); }
+
+  // The purchase page. `chosen` is the plan the person clicked on the site; `ups` what moving up to each pass costs them, if anything.
+  function payScreen(msg, chosen, ups) {
+    ups = ups || {};
     hold(false);
     clear();
     var wrapEl = el('div', 'call-pay');
@@ -186,7 +196,7 @@
     var grid = el('div', 'call-pay-grid call-pay-plans');
     var note = el('p', 'call-note');
     note.setAttribute('role', 'status');
-    var best = MP.passes[chosen] ? chosen : 'pro90';
+    var best = MP.passes[chosen] ? chosen : MP.recommended;
 
     function card(id) {
       var p = MP.passes[id];
@@ -194,14 +204,20 @@
       var c = el('div', 'card' + (id === best ? ' call-pay-best' : ''));
       if (id === best) c.appendChild(el('span', 'badge rise', chosen ? 'Your choice' : 'Recommended'));
       c.appendChild(el('h3', null, p.name));
-      c.appendChild(el('p', 'pp-sub', 'One payment. No renewal.'));
-      var pr = el('p', 'pp-price', '$' + p.price); pr.appendChild(el('small', null, ' for ' + p.days + ' days')); c.appendChild(pr);
+      var up = ups[id], usd = function (cents) { return '$' + (cents / 100).toFixed(cents % 100 ? 2 : 0); };
+      c.appendChild(el('p', 'pp-sub', up ? 'Upgrade. Your access still ends on ' + day(up.expiresAt) + '.' : 'One payment. No renewal.'));
+      var pr = el('p', 'pp-price', up ? usd(up.priceCents) : '$' + p.price); pr.appendChild(el('small', null, up ? ' instead of $' + p.price : ' for ' + p.days + ' days')); c.appendChild(pr);
       var ul = el('ul', 'checks');
       (p.lines || []).forEach(function (t) { ul.appendChild(el('li', null, t)); });   // written once, in _src/pricing.py
       c.appendChild(ul);
-      var b = el('button', 'btn ' + (id === best ? 'btn-primary' : 'btn-outline'), p.cta); b.type = 'button';
-      b.addEventListener('click', function () { if (window.MadaEvent) window.MadaEvent('paid_package_selected', { plan: id, context: 'checkout_page' }); pay(id, b, note); });
+      var b = el('button', 'btn ' + (id === best ? 'btn-primary' : 'btn-outline'), up ? 'Upgrade for ' + usd(up.priceCents) : p.cta); b.type = 'button';
+      b.addEventListener('click', function () { if (window.MadaEvent) window.MadaEvent('paid_package_selected', { plan: id, context: 'checkout_page' }); pay(id, b, note, !!up); });
       c.appendChild(b);
+      if (up) {
+        var full = el('button', 'um-link', 'Or buy it new for $' + p.price + ' and add ' + p.days + ' days'); full.type = 'button';
+        full.addEventListener('click', function () { pay(id, full, note); });
+        c.appendChild(full);
+      }
       grid.appendChild(c);
     }
 
@@ -516,7 +532,7 @@
       return r.json().then(function (j) {
         if (!r.ok) {
           var code = j && j.error && j.error.code;
-          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'Get Mada AI Interviews, or a pass that includes it, to start an interview.');
+          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'Get the Essential Pass to start an interview.');
           if (code === 'pass_interviews_used' || code === 'pass_minutes_used') {
             hold(false); ev('interview_allowance_exhausted', { kind: 'interviews' });
             setup(j.error.message);

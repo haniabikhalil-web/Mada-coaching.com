@@ -220,10 +220,10 @@
     }
     return li;
   }
-  function checkout(plan, kind, btn, note) {
+  function checkout(plan, kind, btn, note) {   // kind: 'addon' or 'upgrade'
     ev('paid_package_selected', { plan: plan, context: 'my_mada' });
     btn.disabled = true; btn.setAttribute('data-paying', '1'); note.textContent = 'Opening the secure payment page\u2026';
-    call('/functions/v1/prep-access', { action: 'checkout', plan: plan }).then(function (r) {
+    call('/functions/v1/prep-access', kind === 'upgrade' ? { action: 'checkout', plan: plan, upgrade: true } : { action: 'checkout', plan: plan }).then(function (r) {
       if (r.unauthorised) { btn.disabled = false; return S.recover(API, KEY).then(function (ok) { if (ok) location.reload(); }); }
       var u = r.ok && r.data && r.data.url;
       if (u && String(u).indexOf('https://') === 0) { ev(kind === 'addon' ? 'addon_checkout_started' : 'checkout_started', { plan: plan, context: 'my_mada' }); location.href = u; return; }
@@ -250,6 +250,26 @@
     });
     return box;
   }
+  // Moving up at the difference. The server works out the price from what was really paid; nothing is shown when there is nothing to move up to.
+  function upgradeBlock(d) {
+    var list = (d.upgrades || []).filter(function (u) { return MP.passes[u.plan]; });
+    if (!list.length) return null;
+    var box = el('div', 'mm-up'), note = el('p', 'mm-note'); note.setAttribute('role', 'status');
+    box.appendChild(el('h3', null, 'Move up and pay only the difference'));
+    list.forEach(function (u) {
+      var p = MP.passes[u.plan], cost = '$' + (u.priceCents / 100).toFixed(u.priceCents % 100 ? 2 : 0);
+      var row = el('div', 'mm-addon'), info = el('div', 'mm-addon-info');
+      info.appendChild(el('b', null, p.name)); info.appendChild(el('span', null, UP[u.plan] + ' Your access still ends on ' + fmtDate(u.expiresAt) + '.'));
+      var b = el('button', 'btn btn-ghost btn-sm', 'Upgrade for ' + cost); b.type = 'button';
+      b.addEventListener('click', function () { checkout(u.plan, 'upgrade', b, note); });
+      row.appendChild(info); row.appendChild(b); box.appendChild(row);
+    });
+    box.appendChild(note);
+    return box;
+  }
+  var UP = { essential90: 'Adds 15 AI interviews with reports, Craft Your Stories and an hour with Nour.', pro90: 'Up to 40 AI interviews, detailed reports and 4 hours with Nour.',
+    complete90: 'Up to 40 AI interviews, detailed reports, 4 hours with Nour and 2 expert sessions.' };
+
   function coachBlock(d) {
     var c = d.coach || { total: 0, taken: 0, left: 0 };
     var sessions = (d.coachSessions || []).filter(function (x) { return x.status === 'requested' || x.status === 'scheduled'; });
@@ -338,13 +358,13 @@
     var prices = (app.getAttribute('data-pricing') || '../../pricing/') + '#bundles';
     if (active && open.mocks && !interviewsOut) acts.appendChild(link('Start an interview', START, 'btn btn-primary btn-sm'));
     if (active && open.academy) acts.appendChild(link('Continue learning', ACADEMY, 'btn btn-sm ' + (open.mocks ? 'btn-ghost' : 'btn-primary')));
-    // One way up, the next one: the product they do not have, or Pro.
-    if (active && !open.mocks) acts.appendChild(link('Add AI interviews', prices, 'btn btn-ghost btn-sm'));
-    else if (active && !open.academy) acts.appendChild(link('Add the Academy', prices, 'btn btn-ghost btn-sm'));
-    else if (active && d.depth === 'standard') acts.appendChild(link('See what Pro adds', prices, 'btn btn-ghost btn-sm'));
+    // The way up is the upgrade block below. Without one (a free code has nothing to take off) the prices are a link away.
+    var up = active ? upgradeBlock(d) : null;
+    if (active && !up && (!open.mocks || d.depth === 'standard')) acts.appendChild(link('See larger passes', prices, 'btn btn-ghost btn-sm'));
     if (!active) acts.appendChild(link('See prices', app.getAttribute('data-pricing') || '../../pricing/', 'btn btn-ghost btn-sm'));
     panel.appendChild(acts);
 
+    if (up) panel.appendChild(up);
     var cb = coachBlock(d); if (cb) panel.appendChild(cb);
 
     if (active) {

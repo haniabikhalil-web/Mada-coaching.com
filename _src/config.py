@@ -2,7 +2,7 @@
 
 DOMAIN = 'mada-coaching.com'
 EMAIL = 'hello@mada-coaching.com'
-VERSION = '197'   # bump to force browsers to reload CSS/JS after changes
+VERSION = '198'   # bump to force browsers to reload CSS/JS after changes
 
 GA_ID = 'G-0JW66CX0T1'   # Google Analytics 4 measurement ID
 
@@ -28,11 +28,10 @@ BOOKING = {
 AI_PRACTICE_LIVE = True
 AI_PRACTICE_PRICE_USD = 19   # one AI interview. Must match SINGLE_INTERVIEW_CENTS in mada-ai.
 FREE_FIRST_LIVE = True      # The first AI case interview is free (one per account, limited places per day). Set False to hide the free-interview wording; also set the FREE_FIRST_DAILY_LIMIT secret to 0.
-# Mada Academy, Mada AI Interviews and the Essential, Pro and Complete passes: one payment, 90 days, no renewal. The figures live in _src/pricing.py (the only place they are typed) and are tested against
+# Mada Academy and the Essential, Pro and Complete passes: one payment, 90 days, no renewal. The figures live in _src/pricing.py (the only place they are typed) and are tested against
 # the backend's PREP_PLANS (mada-ai, interview/prep.ts) by tests/pricing_contract_test.py. The server charges and grants its own.
 import pricing as _PR
 ACADEMY_PRICE_USD = _PR.PASSES['academy90']['price']
-INTERVIEWS_PRICE_USD = _PR.PASSES['interviews90']['price']
 ESSENTIAL_PRICE_USD = _PR.PASSES['essential90']['price']
 PRO_PRICE_USD = _PR.PASSES['pro90']['price']
 PREP_COACH_LIVE = True     # The coach bundle: coaches agreed the rate (17 Dec). Turn off together with COACH_BUNDLE_ON_SALE in mada-ai.
