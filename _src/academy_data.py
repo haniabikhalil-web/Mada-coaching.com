@@ -41,7 +41,7 @@ CURRICULUM = [
     ]),
     ('Interview readiness', 'Full cases, then an integrated assessment.', [
         ('Complete Case Walkthroughs', 8, 200, 'Whole cases worked from the first question to the recommendation, with more than one valid approach.'),
-        ('Final Assessment and Interview Readiness', 2, 50, 'An integrated assessment across the Academy, linked to practice with Mada AI.'),
+        ('Final Assessment and Interview Readiness', 2, 50, 'An integrated assessment across the Academy, linked to practice with Mada AI Interviews.'),
     ]),
 ]
 

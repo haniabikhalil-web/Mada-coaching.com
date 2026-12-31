@@ -151,7 +151,7 @@
     add(box, el('p', 'eyebrow', 'Mada Readiness Assessment'), el('h2', null, 'How ready are you for consulting recruitment?'),
       el('p', 'lede', 'About ten minutes. ' + steps.length + ' short questions on your applications, case interviews and fit interviews. You get a personal report with your scores, your strengths, what to improve first and a plan.'));
     var list = el('ul', 'rd-ticks');
-    ['Free. You can see your full report without an account.', 'Scenario and number questions, not only self-ratings.', 'Honest about its limits: your answers show how ready you feel. A scored Mada AI interview shows how you actually perform.'].forEach(function (t) { add(list, el('li', null, t)); });
+    ['Free. You can see your full report without an account.', 'Scenario and number questions, not only self-ratings.', 'Honest about its limits: your answers show how ready you feel. A scored AI interview shows how you actually perform.'].forEach(function (t) { add(list, el('li', null, t)); });
     box.appendChild(list);
     var row = el('div', 'btn-row');
     if (resume) {
@@ -276,8 +276,8 @@
     return box;
   }
   function tagFor(c) {
-    if (c.basis === 'both') return 'Your answers + ' + c.demonstratedReports + ' Mada AI interview' + (c.demonstratedReports > 1 ? 's' : '');
-    if (c.basis === 'demonstrated') return 'From Mada AI interviews';
+    if (c.basis === 'both') return 'Your answers + ' + c.demonstratedReports + ' AI interview' + (c.demonstratedReports > 1 ? 's' : '');
+    if (c.basis === 'demonstrated') return 'From AI interviews';
     if (c.basis === 'self_reported') return 'Based on your answers';
     return 'Not enough answers';
   }
@@ -305,7 +305,7 @@
     function vals(key) { return INTERVIEW_AXES.map(function (id) { var v = by[id][key]; return v === null ? null : v / 20; }); }
     var anyDemo = INTERVIEW_AXES.some(function (id) { return by[id].demonstrated !== null; });
     var series = anyDemo
-      ? [{ name: 'Your answers', cls: 'rp-s-first', values: vals('self') }, { name: 'Mada AI interviews', cls: 'rp-s-now', values: vals('demonstrated') }]
+      ? [{ name: 'Your answers', cls: 'rp-s-first', values: vals('self') }, { name: 'AI interviews', cls: 'rp-s-now', values: vals('demonstrated') }]
       : [{ name: 'Your answers', cls: 'rp-s-now', values: vals('self') }];
     var box = el('div', 'rd-radar');
     box.appendChild(I.spider(axes, series));
@@ -327,10 +327,10 @@
     add(box, el('h3', null, 'How to read this'));
     var l = el('ul', 'rd-list');
     if (sc.evidence.basis === 'questionnaire_only') {
-      add(l, el('li', null, 'These scores come from your answers, so they show how ready you feel and what you know to do. They are not a prediction of how an interview will go. A scored Mada AI interview shows how you actually perform.'));
+      add(l, el('li', null, 'These scores come from your answers, so they show how ready you feel and what you know to do. They are not a prediction of how an interview will go. A scored AI interview shows how you actually perform.'));
       if (sc.headline.interview.capped || sc.headline.application.capped) add(l, el('li', null, 'Without an interview behind it, a score is never shown as "Strong readiness". The top level needs evidence.'));
     } else {
-      add(l, el('li', null, 'Your scores now combine your answers with ' + sc.evidence.interviews + ' scored Mada AI interview' + (sc.evidence.interviews > 1 ? 's' : '') + '. Interviews carry more weight than your answers.'));
+      add(l, el('li', null, 'Your scores now combine your answers with ' + sc.evidence.interviews + ' scored AI interview' + (sc.evidence.interviews > 1 ? 's' : '') + '. Interviews carry more weight than your answers.'));
     }
     if (sc.calibration.status === 'confidence_above_evidence') add(l, el('li', null, 'You described your habits more strongly than the scenario and number questions showed. That is common. A practice interview is the quickest way to find out which is closer.'));
     if (sc.calibration.status === 'evidence_above_confidence') add(l, el('li', null, 'You did better on the scenario and number questions than your own description suggests. You may be underrating yourself.'));
@@ -344,7 +344,7 @@
     box.appendChild(el('p', null, d.case.why));
     if (d.case.available) {
       if (d.case.suggestedTypes && d.case.suggestedTypes.length) box.appendChild(el('p', 'muted', 'Good case types for your priorities: ' + d.case.suggestedTypes.map(function (t) { return t.label; }).join(', ') + '.'));
-      var row = el('div', 'btn-row'); row.appendChild(link('Take a Mada AI case interview', URLS.case_interview, 'btn btn-primary btn-sm'));
+      var row = el('div', 'btn-row'); row.appendChild(link('Take an AI case interview', URLS.case_interview, 'btn btn-primary btn-sm'));
       row.lastChild.addEventListener('click', function () { track('readiness_diagnostic_click'); }); box.appendChild(row);
     }
     if (d.fit.note) box.appendChild(el('p', 'muted', d.fit.note));
@@ -460,7 +460,7 @@
     var v = state.latest, wrap = el('div', 'rd-wrap');
     add(wrap, el('p', 'eyebrow', 'Your preparation hub'), el('h2', null, 'Your readiness'), el('p', 'muted', 'Last assessment: ' + fmtDate(v.completedAt) + '.'));
     var actions = el('div', 'btn-row');
-    add(actions, btn('Retake the assessment', 'btn btn-ghost btn-sm', retake), link('Take a Mada AI interview', URLS.case_interview, 'btn btn-primary btn-sm'), link('Open Mada Academy', URLS.academy, 'btn btn-ghost btn-sm'));
+    add(actions, btn('Retake the assessment', 'btn btn-ghost btn-sm', retake), link('Take an AI interview', URLS.case_interview, 'btn btn-primary btn-sm'), link('Open Mada Academy', URLS.academy, 'btn btn-ghost btn-sm'));
     wrap.appendChild(actions);
     wrap.appendChild(reportBody(v));
     wrap.appendChild(planSection(v));

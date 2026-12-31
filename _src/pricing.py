@@ -1,6 +1,6 @@
 """The one place the website's Mada AI prices and allowances are written (agreed 20 Dec 2026).
 
-Everything customer-facing reads from here: the pricing cards, the Mada AI and pricing pages, the checkout page, My Mada, the
+Everything customer-facing reads from here: the pricing cards, the product and pricing pages, the checkout page, My Mada, the
 upgrade modal, the structured data and the terms. assets/js/pricing-data.js is generated from it by the build, so the scripts
 never type a figure of their own.
 
@@ -14,18 +14,38 @@ This module imports nothing from the site so config.py can read it.
 # All payments are one-time and in US dollars. Nothing renews.
 CURRENCY = 'USD'
 
+# Three products (Mada Academy, Mada AI Interviews, Mada Experts) and what can be bought: each of the two online products on its own, or a pass.
 # id: price, access days, interviews, Nour live voice minutes, expert coaching sessions.
-# depth: how far reports and progress go. The server decides it (mada-ai, interview/depth.ts); it is here so the pages can describe it.
+# opens: academy and maths are Mada Academy; mocks and stories are Mada AI Interviews. The server decides access (mada-ai, interview/prep.ts).
+# depth: how far reports and progress go. The server decides it too (interview/depth.ts); both are here so the pages can describe them.
+# lines: what the checkout page lists. Only what works today.
+_BOTH = ('academy', 'maths', 'mocks', 'stories')
 PASSES = {
-    'academy90': dict(id='academy90', name='Academy Pass', short='Academy', price=99, days=90, interviews=15, nour_minutes=120, coach_sessions=0, depth='standard',
-                      cta='Get the Academy Pass', blurb='Learn the fundamentals and put them into practice.'),
-    'pro90': dict(id='pro90', name='Pro Pass', short='Pro', price=199, days=90, interviews=40, nour_minutes=240, coach_sessions=0, depth='advanced',
-                  cta='Get the Pro Pass', blurb='Practise intensively, understand your weaknesses and master your interview performance.', recommended=True),
-    'pro_coach90': dict(id='pro_coach90', name='Pro Pass + Expert Coaching', short='Pro + Expert Coaching', price=499, days=90, interviews=40, nour_minutes=240, coach_sessions=2, depth='advanced',
-                        cta='Get Pro + Expert Coaching', blurb='Practise as much as you need, then have a consultant tell you what a real interviewer would.'),
+    'essential90': dict(id='essential90', name='Essential Pass', short='Essential', price=99, days=90, interviews=15, nour_minutes=120, coach_sessions=0, depth='standard', opens=_BOTH,
+                        cta='Get Essential', blurb='Build your foundations and put them into practice.', made_of='Mada Academy + Mada AI Interviews',
+                        lines=('Full Mada Academy, with case maths drills.', '15 AI mock interviews, case or fit, with a report for each.', 'Craft Your Stories, and 2 hours of live voice with Nour.')),
+    'pro90': dict(id='pro90', name='Pro Pass', short='Pro', price=199, days=90, interviews=40, nour_minutes=240, coach_sessions=0, depth='advanced', opens=_BOTH, recommended=True,
+                  cta='Get Pro', blurb='Master your interview performance through intensive practice and advanced analytics.', made_of='Mada Academy + Mada AI Interviews',
+                  lines=('Everything in the Essential Pass.', '40 AI mock interviews in total, with a detailed report for each.', 'An improvement plan in every report, and your progress by skill.', '4 hours of live voice with Nour in total.')),
+    'complete90': dict(id='complete90', name='Complete Pass', short='Complete', price=499, days=90, interviews=40, nour_minutes=240, coach_sessions=2, depth='advanced', opens=_BOTH,
+                       cta='Get Complete', blurb='Combine technology-enabled preparation with personalised expert guidance.', made_of='Mada Academy + Mada AI Interviews + Mada Experts',
+                       lines=('Everything in the Pro Pass.', '2 one-to-one sessions of 60 minutes with a Mada expert. Request them from My Mada after paying.')),
+    'academy90': dict(id='academy90', name='Mada Academy', short='Academy', price=59, days=90, interviews=0, nour_minutes=60, coach_sessions=0, depth='standard', opens=('academy', 'maths'),
+                      cta='Get Mada Academy', blurb='Learn the skills.', lines=('Every lesson, video and marked exercise.', 'Case maths drills.', '1 hour of live voice with Nour, your tutor.')),
+    'interviews90': dict(id='interviews90', name='Mada AI Interviews', short='AI Interviews', price=79, days=90, interviews=15, nour_minutes=60, coach_sessions=0, depth='standard', opens=('mocks', 'stories'),
+                         cta='Get Mada AI Interviews', blurb='Master the interview.', lines=('15 AI mock interviews, case or fit, with a report for each.', 'Craft Your Stories with Nour, with 1 hour of live voice.', 'Your scores over time.')),
 }
-# What an old link or an email may still ask for, and the pass that took its place. Whoever bought an old pass keeps it (My Mada shows its own name).
-REPLACED = {'pass30': 'academy90', 'pass90': 'pro90', 'coach90': 'pro_coach90', 'unlimited90': 'pro90'}
+BUNDLES = ('essential90', 'pro90', 'complete90')
+SOLO = ('academy90', 'interviews90')
+# What an old link or an email may still ask for, and what took its place. Whoever bought an old pass keeps it (My Mada shows its own name).
+REPLACED = {'pass30': 'essential90', 'pass90': 'pro90', 'coach90': 'complete90', 'unlimited90': 'pro90'}
+# What the upgrade dialog offers, by the moment it opens at: never something that would not open the thing the person just asked for.
+OFFERS = {
+    'academy_lesson': ('academy90', 'essential90', 'pro90'),
+    'second_story': ('interviews90', 'essential90', 'pro90'),
+    'free_report': ('interviews90', 'essential90', 'pro90'),
+    'pro_report': ('pro90', 'complete90'),
+}
 
 # Bought from My Mada or a limit screen while a pass is running. They never extend a pass: they end with it.
 # (Coaching sessions stay usable for COACH_SESSION_VALID_DAYS after purchase, even after the pass has ended.)
@@ -42,21 +62,22 @@ COACH_CANCEL_NOTICE_HOURS = 24
 # The free start. Nothing is charged and nothing is asked for beyond an account.
 FREE = dict(interviews=1, reports=1, academy_lessons=2, stories=1)
 
-# The Academy and Pro comparison, in the order it is read. Only what works today may be listed here: a planned feature is added on the day it is live.
-# (what, Academy, Pro). True and False are drawn as a tick and a dash.
+# Everything side by side, in the order it is read. Only what works today may be listed here: a planned feature is added on the day it is live.
+# (what, Academy, AI Interviews, Essential, Pro, Complete). True and False are drawn as a tick and a dash.
+COMPARE_COLS = ('academy90', 'interviews90', 'essential90', 'pro90', 'complete90')
 COMPARE = (
-    ('Access', '90 days', '90 days'),
-    ('AI mock interviews, case or fit', '15', '40'),
-    ('Scored report after each interview', True, True),
-    ('What you missed and a stronger answer, for every skill', True, True),
-    ('Live voice with Nour', '2 hours', '4 hours'),
-    ('Mada Academy: every lesson, video and exercise', True, True),
-    ('Story coaching and case maths drills', True, True),
-    ('Score history across your interviews', True, True),
-    ('Improvement plan: your priorities in order, with an exercise for each', False, True),
-    ('Progress by skill, first interview to latest', False, True),
-    ('How you compare with other candidates', False, True),
-    ('Which type of case to practise next, and why', False, True),
+    ('Access', *('90 days',) * 5),
+    ('Every Academy lesson, video and exercise', True, False, True, True, True),
+    ('Case maths drills', True, False, True, True, True),
+    ('AI mock interviews, case or fit', False, '15', '15', '40', '40'),
+    ('Scored report after each interview', False, True, True, True, True),
+    ('Craft Your Stories', False, True, True, True, True),
+    ('Live voice with Nour', '1 hour', '1 hour', '2 hours', '4 hours', '4 hours'),
+    ('Score history across your interviews', False, True, True, True, True),
+    ('Improvement plan in each report', False, False, False, True, True),
+    ('Progress by skill, and which case to practise next', False, False, False, True, True),
+    ('How you compare with other candidates', False, False, False, True, True),
+    ('One-to-one expert sessions', False, False, False, False, '2'),
 )
 
 
@@ -68,21 +89,26 @@ def hours(minutes):
 
 
 def pass_list():
-    return [PASSES[k] for k in ('academy90', 'pro90', 'pro_coach90')]
+    """Everything sold online for a fixed period: the three bundles, then the two products on their own."""
+    return [PASSES[k] for k in BUNDLES + SOLO]
 
 
-def ai_passes():
-    """The two sold as Mada AI on its own."""
-    return [p for p in pass_list() if not p['coach_sessions']]
+def bundles():
+    return [PASSES[k] for k in BUNDLES]
 
 
-def bundle():
-    return PASSES['pro_coach90']
+def complete():
+    return PASSES['complete90']
 
 
-def bundle_separately():
-    """What the bundle's parts cost on their own: the Pro Pass and each session as the add-on it can be bought as."""
-    return PASSES['pro90']['price'] + bundle()['coach_sessions'] * ADDONS['coach_session']['price']
+def apart(pid):
+    """What a bundle's parts cost on their own, or None when nothing sold separately matches it (Pro). Essential: the two products.
+    Complete: the Pro Pass and each session at the price it can be added for. Never typed, so a saving shown is always a real one."""
+    if pid == 'essential90':
+        return PASSES['academy90']['price'] + PASSES['interviews90']['price']
+    if pid == 'complete90':
+        return PASSES['pro90']['price'] + PASSES[pid]['coach_sessions'] * ADDONS['coach_session']['price']
+    return None
 
 
 def addon_list():
@@ -98,9 +124,10 @@ def js_data():
     return dict(
         currency=CURRENCY,
         passes={k: dict(name=v['name'], short=v['short'], price=v['price'], days=v['days'], interviews=v['interviews'],
-                        nourMinutes=v['nour_minutes'], coachSessions=v['coach_sessions'], depth=v['depth'], cta=v['cta']) for k, v in PASSES.items()},
+                        nourMinutes=v['nour_minutes'], coachSessions=v['coach_sessions'], depth=v['depth'], opens=list(v['opens']), cta=v['cta'], lines=list(v['lines'])) for k, v in PASSES.items()},
         order=[p['id'] for p in pass_list()],
         replaced=REPLACED,
+        offers={k: list(v) for k, v in OFFERS.items()},
         addons={k: dict(name=v['name'], price=v['price'], interviews=v['interviews'], nourMinutes=v['nour_minutes'], coachSessions=v['coach_sessions'])
                 for k, v in ADDONS.items()},
         coachSessionValidDays=COACH_SESSION_VALID_DAYS,

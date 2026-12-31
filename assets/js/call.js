@@ -188,7 +188,6 @@
     note.setAttribute('role', 'status');
     var best = MP.passes[chosen] ? chosen : 'pro90';
 
-    function hoursOf(min) { var h = min / 60; h = h === Math.floor(h) ? h : Math.round(h * 10) / 10; return h + (h === 1 ? ' hour' : ' hours'); }
     function card(id) {
       var p = MP.passes[id];
       if (!p) return;
@@ -198,11 +197,7 @@
       c.appendChild(el('p', 'pp-sub', 'One payment. No renewal.'));
       var pr = el('p', 'pp-price', '$' + p.price); pr.appendChild(el('small', null, ' for ' + p.days + ' days')); c.appendChild(pr);
       var ul = el('ul', 'checks');
-      [p.interviews + ' AI mock interviews, case or fit, with a report for each.',
-       hoursOf(p.nourMinutes) + ' of live voice with Nour.',
-       'Full Mada Academy, story coaching and case maths drills.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
-      if (p.depth === 'advanced') ul.appendChild(el('li', null, 'An improvement plan in every report, and your progress by skill.'));
-      if (p.coachSessions) ul.appendChild(el('li', null, p.coachSessions + ' one-to-one expert coaching sessions. Request them from My Mada after paying.'));
+      (p.lines || []).forEach(function (t) { ul.appendChild(el('li', null, t)); });   // written once, in _src/pricing.py
       c.appendChild(ul);
       var b = el('button', 'btn ' + (id === best ? 'btn-primary' : 'btn-outline'), p.cta); b.type = 'button';
       b.addEventListener('click', function () { if (window.MadaEvent) window.MadaEvent('paid_package_selected', { plan: id, context: 'checkout_page' }); pay(id, b, note); });
@@ -210,7 +205,11 @@
       grid.appendChild(c);
     }
 
-    (MP.order || []).forEach(card);
+    // What they chose comes first, then the rest. Someone who came to start an interview is shown only what includes interviews.
+    var known = MP.passes[chosen], ids = (MP.order || []).filter(function (id) { return id !== chosen && (known || MP.passes[id].interviews > 0); });
+    (known ? [chosen] : []).concat(ids).forEach(card);
+    var h1 = document.getElementById('cs-title'), lede = document.getElementById('cs-lede');
+    if (known && h1 && lede) { h1.textContent = known.name; var eb = h1.parentNode.querySelector('.eyebrow'); if (eb) eb.textContent = 'Checkout'; lede.textContent = 'Check your choice, then pay on Stripe\u2019s secure page.'; }
     if (!grid.children.length) {
       // The price list did not load. Say so and offer a way on: a payment page with nothing to press is the one thing it must never be.
       trouble('plans_missing');
@@ -517,7 +516,7 @@
       return r.json().then(function (j) {
         if (!r.ok) {
           var code = j && j.error && j.error.code;
-          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'Get a Mada AI pass to start an interview.');
+          if (code === 'payment_required') return payScreen(j.error.message && /free first/i.test(j.error.message) ? j.error.message : 'Get Mada AI Interviews, or a pass that includes it, to start an interview.');
           if (code === 'pass_interviews_used' || code === 'pass_minutes_used') {
             hold(false); ev('interview_allowance_exhausted', { kind: 'interviews' });
             setup(j.error.message);

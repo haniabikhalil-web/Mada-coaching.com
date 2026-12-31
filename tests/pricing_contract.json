@@ -1,10 +1,12 @@
 {
-  "_about": "The commercial figures Mada AI sells: Academy, Pro and Pro + Expert Coaching. The backend (_shared/interview/prep.ts) and the website (_src/pricing.py in the website repo) are each tested against an identical copy of this file, so the price the site prints can never differ from the price Stripe charges. Change it in both repositories together, with Hani's approval.",
+  "_about": "The commercial figures Mada sells online: Mada Academy, Mada AI Interviews and the Essential, Pro and Complete passes. The backend (_shared/interview/prep.ts) and the website (_src/pricing.py in the website repo) are each tested against an identical copy of this file, so the price the site prints can never differ from the price Stripe charges, nor what the site says a pass opens from what it opens. Change it in both repositories together, with Hani's approval.",
   "currency": "usd",
   "passes": [
-    { "id": "academy90", "price_usd": 99, "days": 90, "interviews": 15, "nour_minutes": 120, "coach_sessions": 0, "depth": "standard" },
-    { "id": "pro90", "price_usd": 199, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 0, "depth": "advanced" },
-    { "id": "pro_coach90", "price_usd": 499, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 2, "depth": "advanced" }
+    { "id": "essential90", "price_usd": 99, "days": 90, "interviews": 15, "nour_minutes": 120, "coach_sessions": 0, "depth": "standard", "opens": ["academy", "maths", "mocks", "stories"] },
+    { "id": "pro90", "price_usd": 199, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 0, "depth": "advanced", "opens": ["academy", "maths", "mocks", "stories"] },
+    { "id": "complete90", "price_usd": 499, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 2, "depth": "advanced", "opens": ["academy", "maths", "mocks", "stories"] },
+    { "id": "academy90", "price_usd": 59, "days": 90, "interviews": 0, "nour_minutes": 60, "coach_sessions": 0, "depth": "standard", "opens": ["academy", "maths"] },
+    { "id": "interviews90", "price_usd": 79, "days": 90, "interviews": 15, "nour_minutes": 60, "coach_sessions": 0, "depth": "standard", "opens": ["mocks", "stories"] }
   ],
   "addons": [
     { "id": "interviews5", "price_usd": 29, "interviews": 5, "nour_minutes": 0, "coach_sessions": 0 },

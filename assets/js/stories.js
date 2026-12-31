@@ -157,7 +157,7 @@
     if (!s.approved) c.appendChild(meter(s.completeness, 'Information gathered'));
     var foot = el('div', 'fit-actions');
     foot.appendChild(btn('Open', 'btn btn-primary btn-sm', function () { open(s.id); }));
-    if (FIT && s.approved && !s.archived) foot.appendChild(link('Practise with Mada AI', FIT + '?mode=story&story=' + encodeURIComponent(s.id)));
+    if (FIT && s.approved && !s.archived) foot.appendChild(link('Practise in a fit interview', FIT + '?mode=story&story=' + encodeURIComponent(s.id)));
     c.appendChild(foot);
     return c;
   }
@@ -214,7 +214,7 @@
         section('Likely follow-ups', g.follow_ups), section('Advice', g.advice));
       var acts = el('div', 'fit-actions');
       add(acts, btn('Craft this story with Nour', 'btn btn-primary', function (b) { start(q.id, null, b); }),
-        FIT ? link('Practise this with Mada AI', FIT + '?mode=quick&q=' + encodeURIComponent(q.id), 'btn btn-ghost') : null);
+        FIT ? link('Practise this in a fit interview', FIT + '?mode=quick&q=' + encodeURIComponent(q.id), 'btn btn-ghost') : null);
       root.appendChild(acts);
       C.app.appendChild(root);
       window.scrollTo(0, Math.max(0, C.app.getBoundingClientRect().top + window.scrollY - 90));
@@ -448,7 +448,7 @@
     function start() {
       box.textContent = '';
       var wait = el('p', 'fit-thinking', 'Connecting to Nour… Allow the microphone if your browser asks.'); wait.setAttribute('role', 'status'); box.appendChild(wait);
-      var turns = kept(story.id), conv = null, over = false, timer = null, stall = null;
+      var turns = kept(story.id), conv = null, over = false, begun = false, timer = null, stall = null;
       var me = { end: finish };
       call = me;
       var stat = el('p', 'fit-call-stat', 'Connecting…'); stat.setAttribute('role', 'status');
@@ -468,12 +468,14 @@
         if (stall) clearTimeout(stall);
         try { if (conv) conv.endSession(); } catch (e) {}
         var said = turns.some(function (x) { return x.role === 'candidate'; });
-        if (!said) { forget(story.id); if (!leaving) idle(); return; }
+        if (!said) { ended(); forget(story.id); if (!leaving) idle(); return; }
         // Leaving the page saves in the background; the story shows it next time it is opened.
         if (leaving) api({ action: 'voice_save', id: story.id, turns: turns }, 90000).then(function (r) { if (r.ok) forget(story.id); });
         else save(turns);
       }
-      function fail(text) { if (over) return; over = true; if (call === me) call = null; if (timer) clearInterval(timer); if (stall) clearTimeout(stall); try { if (conv) conv.endSession(); } catch (e) {} idle(text); }
+      function fail(text) { if (over) return; over = true; if (call === me) call = null; if (timer) clearInterval(timer); if (stall) clearTimeout(stall); try { if (conv) conv.endSession(); } catch (e) {} ended(); idle(text); }
+      // Nothing to save: tell the server the talk is over, so only the time it really took counts against the Nour time.
+      function ended() { if (begun) api({ action: 'voice_end', id: story.id }).then(null, function () {}); }
       function live() {
         box.textContent = '';
         var row = el('div', 'fit-actions'); add(row, mute, end, clock);
@@ -484,7 +486,8 @@
         stream.getTracks().forEach(function (x) { x.stop(); });
         if (over) return;
         return loadVoice().then(function () { return api({ action: 'voice_start', id: story.id, consent: true, consent_version: data.voice.consent_version }); }).then(function (r) {
-          if (over) return;
+          begun = !!r.ok;
+          if (over) { ended(); return; }
           if (!r.ok) return fail(r.message || 'Could not start the call. Try again shortly, or type instead.');
           var max = r.data.max_seconds || data.voice.max_seconds;
           stall = setTimeout(function () { fail('The call did not connect. Check your connection and try again, or type instead.'); }, 45000);
@@ -637,7 +640,7 @@
     var acts = el('div', 'fit-actions fit-sticky');
     add(acts, btn('Approve and save', 'btn btn-primary', function (b) { save(true, b); }), btn('Save draft', 'btn btn-ghost', function (b) { save(false, b); }),
       btn('Rewrite from our conversation', 'btn btn-ghost', function (b) { if (window.confirm('Write a new draft? Your unsaved edits on this screen will be replaced.')) draft(story, versions, b, msg); }),
-      FIT && story.approved ? link('Practise with Mada AI', FIT + '?mode=story&story=' + encodeURIComponent(story.id), 'btn btn-ghost') : null);
+      FIT && story.approved ? link('Practise in a fit interview', FIT + '?mode=story&story=' + encodeURIComponent(story.id), 'btn btn-ghost') : null);
     add(box, msg, acts);
     if (versions && versions.length) {
       var vd = el('details', 'fit-sub'); vd.appendChild(el('summary', null, 'Version history (' + versions.length + ')'));
@@ -673,7 +676,7 @@
       var row = el('div', 'fit-actions');
       if (p.next.kind === 'story' && p.next.question_id) row.appendChild(btn('Craft it with Nour', 'btn btn-primary btn-sm', function (b) { start(p.next.question_id, null, b); }));
       else if (p.next.kind === 'story') row.appendChild(btn('Choose a question', 'btn btn-primary btn-sm', function () { tab = 'guides'; home(); }));
-      else if (FIT) row.appendChild(link('Practise with Mada AI', FIT + (p.next.competency ? '?mode=competency&competency=' + encodeURIComponent(p.next.competency) : p.next.question_id ? '?mode=quick&q=' + encodeURIComponent(p.next.question_id) : ''), 'btn btn-primary btn-sm'));
+      else if (FIT) row.appendChild(link('Practise in a fit interview', FIT + (p.next.competency ? '?mode=competency&competency=' + encodeURIComponent(p.next.competency) : p.next.question_id ? '?mode=quick&q=' + encodeURIComponent(p.next.question_id) : ''), 'btn btn-primary btn-sm'));
       n.appendChild(row);
       box.appendChild(n);
     }

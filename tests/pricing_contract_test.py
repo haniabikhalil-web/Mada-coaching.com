@@ -24,8 +24,8 @@ for row in contract['passes']:
     p = P.PASSES.get(row['id'])
     check(p is not None, f"missing pass {row['id']}")
     if p:
-        for a, b in (('price', 'price_usd'), ('days', 'days'), ('interviews', 'interviews'), ('nour_minutes', 'nour_minutes'), ('coach_sessions', 'coach_sessions'), ('depth', 'depth')):
-            check(p[a] == row[b], f"{row['id']}.{a}: site {p[a]} != contract {row[b]}")
+        for a, b in (('price', 'price_usd'), ('days', 'days'), ('interviews', 'interviews'), ('nour_minutes', 'nour_minutes'), ('coach_sessions', 'coach_sessions'), ('depth', 'depth'), ('opens', 'opens')):
+            check((list(p[a]) if a == 'opens' else p[a]) == row[b], f"{row['id']}.{a}: site {p[a]} != contract {row[b]}")
 for row in contract['addons']:
     a = P.ADDONS.get(row['id'])
     check(a is not None, f"missing add-on {row['id']}")

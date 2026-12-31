@@ -10,7 +10,7 @@
   var MATHS = app.getAttribute('data-maths') || '../maths/';
   var TERMS = app.getAttribute('data-terms') || '../../terms/';
   var REFUNDS = app.getAttribute('data-refunds') || '../../refunds/';
-  // Mada Academy is part of a Mada AI pass: one payment, sold on the pricing page.
+  // Mada Academy is sold on its own and in every bundle: one payment, on the pricing page.
   var PASS_FROM = app.getAttribute('data-pass-from') || '100';
   var PRICING = app.getAttribute('data-pricing') || '../../pricing/';
   var ART = app.getAttribute('data-art') || '../../assets/img/academy/';
@@ -260,8 +260,8 @@
       title = (started ? 'Continue: ' : 'Start with: ') + nextLesson.title;
       sub = (nm ? nm.title : 'Mada Academy') + ' · lesson ' + lessonNo + ' of ' + (nm ? nm.lessons.length : 1) + ' · about ' + nextLesson.minutes + ' minutes';
       if (nextLesson.locked) {
-        title = 'You have finished the free lessons'; sub = 'Lessons 3 to 6, the videos and the Foundations Assessment come with a Mada AI pass.';
-        cta = ctaBtn('See the passes', seeAcademy);
+        title = 'You have finished the free lessons'; sub = 'Lessons 3 to 6, the videos and the Foundations Assessment come with full Academy access.';
+        cta = ctaBtn('See prices', seeAcademy);
       } else cta = ctaBtn(go, function () { openModule(nextLesson.key); });
     } else if (introDone) {
       title = 'Introduction to Case Solving is complete';
@@ -467,12 +467,12 @@
     var cards = [];
     var vids = videosFor(key);
     var v = vids.filter(function (x) { return !videoDone(x); })[0] || vids[0];
-    if (v) cards.push(stepCard('play', 'See it in action', v.title + (v.locked ? ' (included in every pass)' : ''), v.locked ? 'See the passes' : 'Watch the video', function (b) { openWatch(v, b); }));
+    if (v) cards.push(stepCard('play', 'See it in action', v.title + (v.locked ? ' (included in every pass)' : ''), v.locked ? 'See prices' : 'Watch the video', function (b) { openWatch(v, b); }));
     var inf = infoFor(key) || {};
     var struggling = inf.attempted && !inf.completed;
     cards.push(stepCard('chat', 'Put your knowledge to the test', struggling ? 'Stuck on an exercise? Work through the idea with Nour, one step at a time.' : 'Apply this lesson to a business problem and get coached on your thinking.', 'Practise with Nour', openChat));
     var next = place && place.next ? infoFor(place.next) : null;
-    if (next) cards.push(stepCard('arrow', 'Keep learning', next.title + (next.locked ? ' (included in every pass)' : ''), next.locked ? 'See the passes' : 'Next lesson', function () { if (next.locked) seeAcademy(); else openModule(next.key); }));
+    if (next) cards.push(stepCard('arrow', 'Keep learning', next.title + (next.locked ? ' (included in every pass)' : ''), next.locked ? 'See prices' : 'Next lesson', function () { if (next.locked) seeAcademy(); else openModule(next.key); }));
     else {
       cards.push(stepCard('interview', 'Apply it in an interview', 'You have reached the end of the module. Speak a full case aloud and get a report.', 'Practise a case interview', null, START));
       cards.push(stepCard('coach', 'Learn with an expert', 'Check your approach with an experienced consulting coach.', 'Work with a Mada coach', null, EXPERT));
@@ -589,7 +589,7 @@
   // End of a video: only things that are directly about it.
   function videoNext(v, close) {
     var cards = [], l = lessonForVideo(v), n = neighbourVideo(v, 1);
-    if (l) cards.push(stepCard('book', 'Read the lesson', l.title, l.locked ? 'See the passes' : 'Open the lesson', function () { close(); if (l.locked) seeAcademy(); else openModule(l.key); }));
+    if (l) cards.push(stepCard('book', 'Read the lesson', l.title, l.locked ? 'See prices' : 'Open the lesson', function () { close(); if (l.locked) seeAcademy(); else openModule(l.key); }));
     if (dash.map && dash.map.videos[v.id]) cards.push(stepCard('chat', 'Practise with Nour', 'Apply this concept to a business problem.', 'Start practising', function () { close(); openNour(v); }));
     if (l && !l.locked && dash.map && dash.map.lessons[l.key] && dash.map.lessons[l.key].exercises.length) cards.push(stepCard('target', 'Try the exercise', 'Answer it in writing and get specific feedback.', 'Go to the exercise', function () { close(); openModule(l.key, 'exercise'); }));
     if (n) cards.push(stepCard('play', 'Next video', n.title, 'Watch next', function () { close(); openWatch(n); }));
@@ -935,7 +935,7 @@
         // Closed, or the learner moved to another part while this one was being prepared.
         if (!o.el.parentNode || asked !== key()) return;
         if (r.status === 401) { o.shut(); return expired(); }
-        if (r.status === 403) { msg.textContent = 'This video is included in every Mada AI pass.'; return; }
+        if (r.status === 403) { msg.textContent = 'This video comes with full Academy access.'; return; }
         if (!r.ok || !r.json || !r.json.url) return problem(errText(r, 'This video could not be loaded.'));
         clear(stage);
         var a = actFor('video', asked), from = saved || (a && !a.completed && a.position_secs) || 0, lastSave = 0;
@@ -1158,10 +1158,10 @@
   function upgradeCard() {
     var card = el('div', 'card mx-card ln-upgrade'); card.id = 'ln-upgrade';
     add(card, el('span', 'tag', 'Full course'), el('h3', null, 'Lessons 3 to 6 and the Foundations Assessment'),
-      el('p', 'muted', 'The introduction is free. The rest of the course, with AI feedback on every exercise and your Foundations Score, is included in every Mada AI pass, from $' + PASS_FROM + '.'));
+      el('p', 'muted', 'The introduction is free. The rest of the course, with AI feedback on every exercise and your Foundations Score, is $' + PASS_FROM + ' for 90 days.'));
     var ul = el('ul');
-    ['All 20 modules, the videos and Nour, your voice coach.', 'Case interviews with reports and case maths drills in the same pass.', 'One payment for 30 or 90 days. Nothing renews.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
-    var go = el('a', 'btn btn-primary', 'See the passes'); go.href = PRICING;
+    ['All 20 modules, the videos and Nour, your voice coach.', 'Case maths drills. To practise interviews as well, take a pass.', 'One payment for 90 days. Nothing renews.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
+    var go = el('a', 'btn btn-primary', 'See prices'); go.href = PRICING;
     var terms = el('p', 'muted small');
     terms.appendChild(document.createTextNode('See the '));
     var a1 = el('a', null, 'terms'); a1.href = TERMS; terms.appendChild(a1);
@@ -1217,10 +1217,10 @@
     draw(function () {
       clear(app); focusMode(false);
       var info = infoFor(key), c = el('div', 'card mx-card ln-lockedpage');
-      add(c, el('p', 'eyebrow', 'Included in every pass'), el('h2', 'ln-title', info ? info.title : 'This lesson is part of the full course'));
+      add(c, el('p', 'eyebrow', 'Part of Mada Academy'), el('h2', 'ln-title', info ? info.title : 'This lesson is part of the full course'));
       if (info && info.objective) c.appendChild(el('p', 'lede', info.objective));
-      c.appendChild(el('p', 'muted', 'This lesson is not part of the free introduction. A Mada AI pass opens every lesson, with feedback on your exercises.'));
-      var go = el('a', 'btn btn-primary', 'See the passes'); go.href = PRICING;
+      c.appendChild(el('p', 'muted', 'This lesson is not part of the free introduction. Full access opens every lesson, with feedback on your exercises.'));
+      var go = el('a', 'btn btn-primary', 'See prices'); go.href = PRICING;
       add(c, add(el('div', 'btn-row'), go, btn('Go to the free lessons', 'btn btn-ghost', function () { load(); })));
       app.appendChild(c); top();
     }, load);
@@ -1483,8 +1483,8 @@
 
   function trialUsed(key) {
     coachScreen(key, 'You have used your free call with ' + COACH,
-      'The free trial is one call. A pass, from $' + PASS_FROM + ', includes live voice time with ' + COACH + ' on every lesson, the full course and case interviews.',
-      { label: 'See the passes', go: function () { location.href = PRICING; } });
+      'The free trial is one call. Mada Academy, $' + PASS_FROM + ' for 90 days, includes live voice time with ' + COACH + ' and the full course.',
+      { label: 'See prices', go: function () { location.href = PRICING; } });
   }
 
   // Ask first, so a candidate whose free call is gone never sees the recording notice or the microphone prompt. If the check fails, carry on:
@@ -1553,7 +1553,7 @@
         if (!r.ok) {
           var code = r.json && r.json.error && r.json.error.code;
           if (code === 'trial_used') return trialUsed(key);
-          if (code === 'locked') { coachScreen(key, 'This lesson comes with a pass', 'Lessons 1 and 2 are free. The rest are included in every Mada AI pass.'); if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'academy_lesson' }); return; }
+          if (code === 'locked') { coachScreen(key, 'This lesson is part of full access', 'Lessons 1 and 2 are free. The rest come with Mada Academy or any pass.'); if (window.MadaUpgrade) window.MadaUpgrade.open({ context: 'academy_lesson' }); return; }
           if (code === 'monthly_cap') return monthlyCapScreen(key, errText(r));
           if (code === 'pass_minutes_used') return passMinutesUsed(key);
           if (code === 'fair_use' || code === 'call_in_progress') return coachScreen(key, code === 'fair_use' ? 'That is enough talking for today' : 'A call is already in progress', errText(r), code === 'call_in_progress' ? { label: 'Try again', go: function () { coachBegin(key); } } : null);
@@ -2417,7 +2417,7 @@
     add(app, list('Top strengths', res.strengths, true), list('Your improvement priorities', res.priorities, false));
 
     var next = el('div', 'card mx-card');
-    add(next, el('h3', null, 'Next: test it under pressure'), el('p', 'muted', 'Practise a full case with the Mada AI interviewer, then come back to the exercises behind your lowest scores.'));
+    add(next, el('h3', null, 'Next: test it under pressure'), el('p', 'muted', 'Practise a full case with an AI interviewer, then come back to the exercises behind your lowest scores.'));
     var a = el('a', 'btn btn-primary', 'Practise a full case'); a.href = START; next.appendChild(a);
     next.appendChild(btn('Try the Mini Case again', 'btn btn-ghost', function () {
       if (window.confirm('Start the Mini Case again? Your current result will be replaced when you finish the new attempt.')) miniStart();

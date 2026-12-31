@@ -230,9 +230,9 @@
     var box = el('div', 'card');
     var out = /used|no .*left|run out/i.test(message || '') && !/free first/i.test(message || '');
     add(box, el('h3', null, out ? 'You have used your mock interviews' : 'One more step'),
-      el('p', null, message && (/free first/i.test(message) || out) ? message : 'A fit interview is one of your AI mock interviews. It is included in every pass.'));
+      el('p', null, message && (/free first/i.test(message) || out) ? message : 'A fit interview is one of your AI mock interviews. It is part of Mada AI Interviews and of every pass.'));
     var row = el('div', 'fit-actions');
-    row.appendChild(link('See the passes', START + '?plan=pro90', 'btn btn-primary'));
+    row.appendChild(link('See your options', START + '?plan=interviews90', 'btn btn-primary'));
     add(box, row, el('p', 'small muted', 'Secure payment on Stripe\u2019s page. We never see your card details. Nothing renews.'));
     if (out && window.MadaUpgrade) { try { window.MadaEvent && window.MadaEvent('interview_allowance_exhausted', { kind: 'interviews' }); } catch (e) {} window.MadaUpgrade.open({ context: 'allowance', kind: 'interviews' }); }
     root.appendChild(box);

@@ -31,7 +31,7 @@
   }
 
   var debrief = null;
-  var depth = 'advanced';   // 'standard' for a report earned on an Academy Pass; the server has already left out what is not in it
+  var depth = 'advanced';   // 'standard' for a report earned on AI Interviews or Essential; the server has already left out what is not in it
   var study = null;   // what the server says to study, from this report's scores and today's catalogue
   function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study, debrief, depth); suggest(r); }
 

@@ -167,7 +167,7 @@
     box.appendChild(spider(axes, series));
     box.appendChild(legend(series));
     if (hasOthers) {
-      box.appendChild(el('p', 'muted', 'Other candidates: the average of ' + ins.others.candidates + ' people who took a Mada AI case interview. Each person counts once.'));
+      box.appendChild(el('p', 'muted', 'Other candidates: the average of ' + ins.others.candidates + ' people who took an AI case interview. Each person counts once.'));
     } else if (ins && ins.depth !== 'standard') {
       box.appendChild(el('p', 'muted', 'The comparison with other candidates appears once enough people have taken an interview, so no one can be identified.'));
     }
@@ -233,7 +233,7 @@
     if (ins.others.available) tiles.appendChild(tile('Other candidates', fmt(ins.others.overall), 'average of ' + ins.others.candidates));
     root.appendChild(tiles);
 
-    // An Academy Pass keeps the score history and the case types; the skill-by-skill view is Pro's.
+    // AI Interviews and Essential keep the score history and the case types; the skill-by-skill view is Pro's.
     if (ins.depth === 'standard') {
       root.appendChild(coverage(ins));
       root.appendChild(proCard('progress'));
@@ -262,7 +262,7 @@
     return root;
   }
 
-  // Shown to someone on an Academy Pass (the server sent the standard view). Says once, plainly, what the same page holds with Pro.
+  // Shown to someone on AI Interviews or Essential (the server sent the standard view). Says once, plainly, what the same page holds with Pro.
   function proCard(where) {
     var c = el('div', 'card rp-pro');
     c.appendChild(el('span', 'tag', 'With the Pro Pass'));
@@ -272,7 +272,7 @@
       : 'Pro adds your priorities in order, with an exercise for each, and shows your progress by skill. It opens them for this report too.'));
     var b = el('button', 'btn btn-ghost btn-sm', 'See what Pro adds'); b.type = 'button';
     b.addEventListener('click', function () {
-      if (!window.MadaUpgrade || !window.MadaUpgrade.open({ context: 'pro_report' })) location.href = '../../pricing/#mada-ai';
+      if (!window.MadaUpgrade || !window.MadaUpgrade.open({ context: 'pro_report' })) location.href = '../../pricing/#bundles';
     });
     c.appendChild(b);
     return c;

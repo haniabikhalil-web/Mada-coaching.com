@@ -15,7 +15,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const CONTRACT = JSON.parse(fs.readFileSync(path.join(__dirname, 'pricing_contract.json'), 'utf8'));
-const PASSES = CONTRACT.passes, ADDONS = CONTRACT.addons;
+const PASSES = CONTRACT.passes, BUNDLES = PASSES.filter(p => p.opens.length === 4), SOLO = PASSES.filter(p => p.opens.length < 4), ADDONS = CONTRACT.addons;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
                 '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
@@ -47,13 +47,20 @@ function check(area, what, ok, detail) {
 const STRIPE = 'https://checkout.stripe.com/c/pay/cs_test_fake';
 const NOPASS = { active: false, plan: null, addons: [], coach: { total: 0, taken: 0, left: 0, nextExpiry: null }, coachSessions: [], lastPass: null, upgradeCreditCents: 0 };
 const RUNNING = {
-  active: true, plan: 'pro90', planName: 'Mada AI Pro Pass', depth: 'advanced', startsAt: '2026-12-20T00:00:00Z', expiresAt: '2027-03-20T00:00:00Z', daysLeft: 83,
+  active: true, plan: 'pro90', planName: 'Mada Pro Pass', depth: 'advanced', startsAt: '2026-12-20T00:00:00Z', expiresAt: '2027-03-20T00:00:00Z', daysLeft: 83,
   interviewsTotal: 40, interviewsUsed: 3, interviewsLeft: 37, unlimited: false, minutesTotal: 240, minutesUsed: 10, minutesLeft: 230,
   coach: { total: 0, taken: 0, left: 0, nextExpiry: null }, coachSessions: [], lastPass: null, upgradeCreditCents: 0,
   addons: ADDONS.map(a => ({ id: a.id, name: a.id, priceCents: a.price_usd * 100, available: true })),
 };
 
-const ACADEMY = Object.assign({}, RUNNING, { plan: 'academy90', planName: 'Mada AI Academy Pass', depth: 'standard', interviewsTotal: 15, interviewsLeft: 12, minutesTotal: 120, minutesLeft: 110 });
+const END = '2027-03-20T00:00:00Z', ALL = { academy: END, maths: END, mocks: END, stories: END };
+RUNNING.passes = [{ plan: 'pro90', name: 'Mada Pro Pass', expiresAt: END }]; RUNNING.open = ALL;
+const ESSENTIAL = Object.assign({}, RUNNING, { plan: 'essential90', planName: 'Mada Essential Pass', depth: 'standard', interviewsTotal: 15, interviewsLeft: 12, minutesTotal: 120, minutesLeft: 110, passes: [{ plan: 'essential90', name: 'Mada Essential Pass', expiresAt: END }] });
+const ONLY_ACADEMY = Object.assign({}, RUNNING, { plan: 'academy90', planName: 'Mada Academy (90 days)', depth: 'standard', interviewsTotal: 0, interviewsUsed: 0, interviewsLeft: 0, minutesTotal: 60, minutesLeft: 60, minutesUsed: 0,
+  passes: [{ plan: 'academy90', name: 'Mada Academy (90 days)', expiresAt: END }], open: Object.assign({}, ALL, { mocks: null, stories: null }),
+  addons: RUNNING.addons.map(a => Object.assign({}, a, { available: !/^interviews/.test(a.id) })) });
+const ONLY_INTERVIEWS = Object.assign({}, ESSENTIAL, { plan: 'interviews90', planName: 'Mada AI Interviews (90 days, 15 interviews)', minutesTotal: 60, minutesLeft: 60,
+  passes: [{ plan: 'interviews90', name: 'Mada AI Interviews (90 days, 15 interviews)', expiresAt: END }], open: Object.assign({}, ALL, { academy: null, maths: null }) });
 
 // One visit: a fresh browser context, signed in or not, with the server's answers faked.
 async function visit(browser, port, url, o = {}) {
@@ -99,18 +106,21 @@ const START = '/ai/case-practice/start/';
 
 async function run(browser, port) {
   // ---- Every pricing button on the site leads to a checkout page that can take the money
-  for (const from of ['/ai/', '/pricing/']) {
+  const SOLD = { '/pricing/': PASSES.map(p => p.id), '/ai/': ['interviews90', 'essential90', 'pro90'], '/academy/': ['academy90', 'essential90', 'pro90'] };
+  for (const from of Object.keys(SOLD)) {
     const v = await visit(browser, port, from);
     const got = await v.p.evaluate(() => [...document.querySelectorAll('[data-plan-cta]')].map(a => [a.dataset.planCta, new URL(a.href).pathname + new URL(a.href).search]));
-    check('entry', `${from} has a buy button for every pass, each to the checkout page`,
-      PASSES.every(x => got.some(g => g[0] === x.id && g[1] === `${START}?plan=${x.id}`)), got);
+    check('entry', `${from} has one buy button for each of ${SOLD[from].join(', ')}, each to the checkout page`,
+      got.length === SOLD[from].length && SOLD[from].every(id => got.some(g => g[0] === id && g[1] === `${START}?plan=${id}`)), got);
+    const shown = await v.p.evaluate(() => [...document.querySelectorAll('[data-plan]')].map(c => [c.dataset.plan, (c.querySelector('.plan-price') || {}).textContent]));
+    check('entry', `${from} shows each at the price that is charged`, SOLD[from].every(id => shown.some(s => s[0] === id && s[1] === '$' + PASSES.find(p => p.id === id).price_usd)), shown);
     await v.done();
   }
 
   // Links to the passes sold before 31 Dec 2026 are still in emails and shared messages: each must open today's nearest pass.
-  for (const [old, now] of [['pass30', 'academy90'], ['pass90', 'pro90'], ['coach90', 'pro_coach90'], ['unlimited90', 'pro90']]) {
+  for (const [old, now] of [['pass30', 'essential90'], ['pass90', 'pro90'], ['coach90', 'complete90'], ['unlimited90', 'pro90']]) {
     const v = await visit(browser, port, `${START}?plan=${old}`);
-    const i = PASSES.findIndex(x => x.id === now);
+    const i = 0;   // what was asked for is always the first card
     const cards = v.p.locator('.call-pay-plans .card');
     const chosen = await cards.count() > i && /Your choice/i.test(await cards.nth(i).innerText());
     if (chosen) { await cards.nth(i).locator('button').click(); await v.p.waitForTimeout(400); }
@@ -127,7 +137,7 @@ async function run(browser, port) {
         return { price: (c.querySelector('.pp-price') || {}).innerText || '', btn: !!(r && r.width > 40 && r.height > 20), chosen: /Your choice/i.test(c.innerText) };
       }));
       check(where, `${pass.id}: all ${PASSES.length} plan cards are on the page with a button that can be pressed`, cards.length === PASSES.length && cards.every(c => c.btn), cards);
-      const i = PASSES.indexOf(pass);
+      const i = 0;   // the plan chosen is always the first card
       check(where, `${pass.id}: shows $${pass.price_usd} and is marked as the plan chosen`, !!cards[i] && cards[i].price.startsWith('$' + pass.price_usd) && cards[i].chosen, cards[i]);
       if (cards[i]) {
         await v.p.locator('.call-pay-plans .card button').nth(i).click();
@@ -151,7 +161,7 @@ const firstBuy = p => p.locator('.call-pay-plans .card button').first();
 
 // ---- Someone new: email, code, and the plan they chose is still waiting for them
 async function newBuyer(browser, port) {
-  const v = await visit(browser, port, `${START}?plan=academy90`, { signedIn: false, freeFirst: true });
+  const v = await visit(browser, port, `${START}?plan=essential90`, { signedIn: false, freeFirst: true });
   await v.p.fill('#call-app input[type=email]', 'new@example.com');
   await v.p.click('#call-app button[type=submit]');
   await v.p.waitForSelector('#call-app input[autocomplete=one-time-code]');
@@ -160,8 +170,14 @@ async function newBuyer(browser, port) {
   await v.p.waitForTimeout(600);
   check('sign-up', 'a new buyer signs up and lands on the plan they chose, not on the free interview', /Your choice/i.test(await text(v.p, '.call-pay-plans .card')), await text(v.p, '#call-app'));
   await firstBuy(v.p).click(); await v.p.waitForTimeout(400);
-  check('sign-up', 'and can go on to Stripe', v.seen.checkouts.join() === 'academy90' && !!v.seen.stripe, v.seen);
+  check('sign-up', 'and can go on to Stripe', v.seen.checkouts.join() === 'essential90' && !!v.seen.stripe, v.seen);
   await v.done();
+
+  // Someone who only wants to start an interview is never offered a product that has none.
+  const x = await visit(browser, port, START, { fn: fn => fn === 'interview-start' ? { status: 402, body: { error: { code: 'payment_required', message: 'x' } } } : null });
+  const names = await x.p.locator('.call-pay-plans .card h3').allInnerTexts();
+  check('sign-up', 'without a plan in the link, only what includes interviews is offered', !names.includes('Mada Academy') && names.length === PASSES.filter(p => p.interviews > 0).length, names);
+  await x.done();
 
   const m = await visit(browser, port, '/ai/account/', { signedIn: false });
   check('sign-up', 'My Mada gives someone without an account a way to create one', await m.p.locator('#account-app a[href*="case-practice/start"]').count() > 0);
@@ -187,7 +203,7 @@ async function returns(browser, port) {
   v = await visit(browser, port, '/ai/account/?pass=1', { pass: RUNNING, passAfter: 2, wait: 1000 });
   check('paid', 'while the payment is confirmed the page says so', /Confirming your payment/i.test(await text(v.p, '#account-app')));
   await v.p.waitForSelector('.mm-plan', { timeout: 15000 }).catch(() => {});
-  check('paid', 'then the pass appears with its interviews, without a refresh', /37 left of 40/.test(await text(v.p, '.mm-plan')) && /Your pass is active/.test(await text(v.p, '#account-app')), await text(v.p, '#account-app'));
+  check('paid', 'then the pass appears with its interviews, without a refresh', /37 left of 40/.test(await text(v.p, '.mm-plan')) && /Your access is open/.test(await text(v.p, '#account-app')), await text(v.p, '#account-app'));
   await v.done();
   v = await visit(browser, port, '/ai/account/?pass=1', { signedIn: false });
   check('paid', 'a buyer who comes back signed out is told the payment was received', /Payment received/i.test(await text(v.p, '#account-app')));
@@ -220,22 +236,41 @@ async function addons(browser, port) {
 
 // ---- The upgrade dialog (free report, locked lesson, second story, allowance used up)
 async function dialog(browser, port) {
-  for (const pass of PASSES) {
-    const v = await visit(browser, port, '/ai/account/', {});
-    await v.p.evaluate(() => window.MadaUpgrade.open({ context: 'academy_lesson' }));
-    const i = PASSES.indexOf(pass);
-    await v.p.locator('.um-plan button').nth(i).click(); await v.p.waitForTimeout(400);
-    check('dialog', `${pass.id}: the upgrade dialog goes to Stripe for ${pass.id}`, v.seen.checkouts.join() === pass.id && !!v.seen.stripe, v.seen);
+  // What each moment offers must open the thing the person just asked for.
+  const NEEDS = { academy_lesson: 'academy', second_story: 'stories', free_report: 'mocks', pro_report: 'mocks' };
+  const WANT = { academy_lesson: ['academy90', 'essential90', 'pro90'], second_story: ['interviews90', 'essential90', 'pro90'], free_report: ['interviews90', 'essential90', 'pro90'], pro_report: ['pro90', 'complete90'] };
+  for (const [context, ids] of Object.entries(WANT)) {
+    check('dialog', `${context}: everything offered opens it`, ids.every(id => PASSES.find(p => p.id === id).opens.includes(NEEDS[context])));
+    for (const id of ids) {
+      const v = await visit(browser, port, '/ai/account/', {});
+      await v.p.evaluate(c => window.MadaUpgrade.open({ context: c }), context);
+      const n = await v.p.locator('.um-plan button').count();
+      await v.p.locator('.um-plan button').nth(ids.indexOf(id)).click(); await v.p.waitForTimeout(400);
+      check('dialog', `${context}: ${id} goes to Stripe for ${id}`, n === ids.length && v.seen.checkouts.join() === id && !!v.seen.stripe, v.seen);
+      await v.done();
+    }
+  }
+  // My Mada says what each buyer has, and offers the next step up, not what they already hold.
+  for (const [name, pass, has, not] of [
+    ['Academy alone', ONLY_ACADEMY, ['Mada Academy', 'Add AI interviews', 'Continue learning'], ['Start an interview', 'AI mock interviews', 'See what Pro adds', '5 AI mock interviews']],
+    ['AI Interviews alone', ONLY_INTERVIEWS, ['Mada AI Interviews', 'Add the Academy', 'Start an interview', '12 left of 15'], ['Continue learning', 'See what Pro adds']],
+    ['Essential', ESSENTIAL, ['Essential Pass', 'See what Pro adds', 'Start an interview', 'Continue learning'], ['Add the Academy', 'Add AI interviews']],
+    ['Pro', RUNNING, ['Pro Pass', 'Start an interview', 'Continue learning'], ['See what Pro adds', 'Add the Academy']],
+  ]) {
+    const v = await visit(browser, port, '/ai/account/', { pass });
+    const t = await v.p.evaluate(() => { const d = document.querySelector('.mm-addons'); if (d) d.open = true; return document.querySelector('.mm-plan').innerText; });
+    check('dashboard', `${name}: what is open and the next step up`, has.every(x => t.includes(x)) && !not.some(x => t.includes(x)), t);
+    check('dashboard', `${name}: no script error`, v.seen.errors.length === 0, v.seen.errors);
     await v.done();
   }
-  // From an Academy report: Pro is offered to someone who has a pass running, and it goes to Stripe.
+  // From a standard report: Pro is offered to someone who has a pass running, and it goes to Stripe.
   {
-    const v = await visit(browser, port, '/ai/account/', { pass: ACADEMY });
-    check('dialog', 'an Academy buyer sees what Pro adds in My Mada', await v.p.locator('#account-app a', { hasText: 'See what Pro adds' }).count() === 1);
+    const v = await visit(browser, port, '/ai/account/', { pass: ESSENTIAL });
+    check('dialog', 'an Essential buyer sees what Pro adds in My Mada', await v.p.locator('#account-app a', { hasText: 'See what Pro adds' }).count() === 1);
     await v.p.evaluate(() => window.MadaUpgrade.open({ context: 'pro_report' }));
     await v.p.waitForSelector('.um-plan button');
     const rows = await v.p.locator('.um-plan').allInnerTexts();
-    check('dialog', 'an Academy report offers Pro, never the Academy Pass again', rows.length > 0 && !rows.some(t => /Academy Pass/.test(t.split('\n')[0])), rows);
+    check('dialog', 'a standard report offers Pro, never Essential again', rows.length > 0 && !rows.some(t => /Essential|Mada A/.test(t.split('\n')[0])), rows);
     await v.p.locator('.um-plan', { hasText: '$199' }).locator('button').first().click(); await v.p.waitForTimeout(400);
     check('dialog', 'and Pro goes to Stripe for pro90', v.seen.checkouts.join() === 'pro90' && !!v.seen.stripe, v.seen);
     await v.done();

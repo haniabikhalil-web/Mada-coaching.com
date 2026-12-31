@@ -1,5 +1,5 @@
-// One reusable upgrade dialog for Mada AI. It is opened only by a moment that says "you want more than you have": a free interview report, a
-// locked Academy lesson, a second behavioural story, or a paid pass whose interviews or Nour time have run out. It is never opened on page
+// One reusable upgrade dialog. It is opened only by a moment that says "you want more than you have": a free interview report, a
+// locked Academy lesson, a second behavioural story, or a purchase whose interviews or Nour time have run out. It is never opened on page
 // load and never while an interview is running (MadaUpgrade.hold). No countdowns, no fake scarcity.
 //
 //   MadaUpgrade.open({ context: 'free_report' | 'pro_report' | 'academy_lesson' | 'second_story' | 'allowance', kind: 'interviews' | 'nour', auto: true })
@@ -29,12 +29,12 @@
   }
 
   var COPY = {
-    free_report: ['Ready for more practice?', 'Your free interview is done and your report is saved. A pass adds more mock interviews with a report for each, the full Academy and live voice with Nour for 90 days. One payment, no renewal.'],
-    academy_lesson: ['This lesson is in the full Academy.', 'The first ' + P.free.academyLessons + ' lessons are free. Either pass opens every module, video and marked exercise, with mock interviews and live voice with Nour.'],
-    second_story: ['Add more stories to your story bank.', 'Your first story is free. A Mada AI pass lets you build and refine more stories with Nour and use them in fit interviews.'],
+    free_report: ['Ready for more practice?', 'Your free interview is done and your report is saved. Carry on with 15 more, each with a report, or take the full Academy with them. 90 days, one payment, no renewal.'],
+    academy_lesson: ['This lesson is in the full Academy.', 'The first ' + P.free.academyLessons + ' lessons are free. Mada Academy opens every module, video and marked exercise. The passes add mock interviews.'],
+    second_story: ['Add more stories to your story bank.', 'Your first story is free. Mada AI Interviews lets you build and refine more with Nour, and use them in fit interviews.'],
     pro_report: ['See what to fix first.', 'The Pro Pass adds an improvement plan to each report, with your priorities in order and an exercise for each, and shows your progress by skill. It opens the full version of the reports you already have.'],
-    allowance_interviews: ['You have used your mock interviews.', 'Your pass stays open for the Academy and written practice. You can add more interviews to it.'],
-    allowance_nour: ['You have used your live voice time with Nour.', 'Your pass stays open for the Academy and written practice. You can add more time with Nour to it.']
+    allowance_interviews: ['You have used your mock interviews.', 'Everything else you have stays open. You can add more interviews.'],
+    allowance_nour: ['You have used your live voice time with Nour.', 'Everything else you have stays open, and you can keep writing to Nour. You can add more voice time.']
   };
 
   function fmtDate(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); }
@@ -85,7 +85,10 @@
     var info = el('div', 'um-plan-info');
     var h = el('b', null, p.name); info.appendChild(h);
     if (id === 'pro90') info.appendChild(el('em', null, 'Recommended'));
-    var bits = [p.interviews + ' AI mock interviews', hours(p.nourMinutes) + ' with Nour', 'full Academy'];
+    var bits = [];
+    if (p.opens.indexOf('academy') >= 0) bits.push('full Academy');
+    if (p.interviews) bits.push(p.interviews + ' AI mock interviews');
+    bits.push(hours(p.nourMinutes) + ' with Nour');
     if (p.depth === 'advanced') bits.push('improvement plan and progress by skill');
     if (p.coachSessions) bits.push(p.coachSessions + ' expert coaching sessions');
     info.appendChild(el('span', null, bits.join(' \u00b7 ')));
@@ -148,8 +151,8 @@
     document.addEventListener('keydown', dialog._key, true);
 
     function showPasses() {
-      (context === 'pro_report' ? P.order.filter(function (id) { return P.passes[id].depth === 'advanced'; }) : P.order).forEach(function (id) { list.appendChild(planRow(dialog, id, context, note)); });
-      var more = el('a', 'um-link', 'Compare the passes'); more.href = pricingUrl(); list.parentNode.insertBefore(more, note);
+      ((P.offers || {})[allowance ? (opts.kind === 'nour' ? 'academy_lesson' : 'free_report') : context] || P.order).forEach(function (id) { list.appendChild(planRow(dialog, id, context, note)); });
+      var more = el('a', 'um-link', 'Compare everything'); more.href = pricingUrl(); list.parentNode.insertBefore(more, note);
     }
 
     document.body.appendChild(dialog); document.body.classList.add('um-open'); openNow = dialog;

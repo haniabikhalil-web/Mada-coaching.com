@@ -109,22 +109,27 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import pricing as PR
 for p in sorted(pages):
     s, u = open(p).read(), url_of(p)
-    if u in ('/pricing/', '/ai/'):
-        for pl in PR.PASSES.values():
-            if not re.search(r'[> ]\$%d<' % pl['price'], s): bad('pricing', f'{u} does not show ${pl["price"]} for {pl["name"]}')
+    SOLD = {'/pricing/': list(PR.BUNDLES + PR.SOLO), '/ai/': ['interviews90', 'essential90', 'pro90'], '/academy/': ['academy90', 'essential90', 'pro90']}
+    if u in SOLD:
+        for pl in (PR.PASSES[k] for k in SOLD[u]):
+            if f'>${pl["price"]}<' not in s: bad('pricing', f'{u} does not show ${pl["price"]} for {pl["name"]}')
             if s.count(f'data-plan-cta="{pl["id"]}"') != 1: bad('pricing', f'{u} should have one buy button for {pl["name"]}')
-        if s.count('data-plan-cta=') != len(PR.PASSES): bad('pricing', f'{u} has a buy button for something that is not sold')
-        for needle in ('Learn the fundamentals and put them into practice.', 'Practise intensively, understand your weaknesses and master your interview performance.', 'Try Mada for free'):
+        if s.count('data-plan-cta=') != len(SOLD[u]): bad('pricing', f'{u} has a buy button for something that is not sold there')
+        for needle in ('Build your foundations and put them into practice.', 'Master your interview performance through intensive practice and advanced analytics.', 'Try Mada for free'):
             if needle not in s: bad('pricing', f'{u} is missing "{needle}"')
         if 'Unlimited' in s or 'Prep Pass Plus' in s: bad('pricing', f'{u} still names a retired plan')
         # Planned for Pro and not built: must not be described as available.
         for soon in ('timestamp', 'Missed opportunity', 'Significant mistake', 'readiness analytics', 'targeted mistake', 'mistake classification'):
             if soon.lower() in s.lower(): bad('pricing', f'{u} advertises "{soon}", which is not built')
     if u == '/pricing/':
-        order = [s.find(f'id="{x}"') for x in ('bundles', 'mada-ai', 'mada-experts', 'faq')]
+        order = [s.find(f'id="{x}"') for x in ('bundles', 'academy', 'ai-interviews', 'experts', 'faq')]
         if -1 in order or order != sorted(order): bad('structure', f'/pricing/ sections out of order: {order}')
     if u in PUBLIC and u not in ('/terms/', '/refunds/', '/pricing/', '/faq/') and re.search(r'Prep Pass|(30|90)-Day Pass', re.sub(r'<summary>I bought a 30-Day or 90-Day Prep Pass.*?</details>', '', s, flags=re.S)): bad('pricing', f'{u} still names the Prep Pass')
     if re.search(r'<nav.*?</nav>', s, re.S) and '>Coaching</a>' in s: bad('naming', f'{u} still links to "Coaching"')
+    nav = re.search(r'<ul class="nav-links">(.*?)</ul>', s, re.S)
+    if nav and re.findall(r'>([^<>]+)</a>', nav.group(1)) != ['Home', 'Academy', 'AI Interviews', 'Experts', 'Pricing', 'Resources', 'About']: bad('naming', f'{u} navigation is not the three products')
+    if u in PUBLIC and re.search(r'Mada AI(?! Interviews)', re.sub(r'<!--.*?-->|<script.*?</script>', '', s, flags=re.S)): bad('naming', f'{u} says "Mada AI" without "Interviews"')
+    if re.search(r'Academy Pass|Pro Pass \+ Expert', s): bad('naming', f'{u} names a pass that is not sold')
     if u == '/ai/':
         order = [s.find(x) for x in ('id="tools"', 'id="compare"', 'id="pricing"', 'id="trust"', 'id="faq"')]
         if -1 in order or order != sorted(order): bad('structure', f'/ai/ sections out of order: {order}')

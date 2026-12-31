@@ -145,8 +145,8 @@ def cta_band(ctx, title='Tell us where you are. We&rsquo;ll help you find the ne
 
 
 # ---------------------------------------------------------------- layout
-# Two pillars: Mada AI (Academy is its Learn stage) and Mada Experts.
-NAV = [('', 'Home'), ('ai', 'Mada AI'), ('expert', 'Mada Experts'), ('pricing', 'Pricing'),
+# Three products: Mada Academy, Mada AI Interviews and Mada Experts. Short names here, full names inside the pages.
+NAV = [('', 'Home'), ('academy', 'Academy'), ('ai', 'AI Interviews'), ('expert', 'Experts'), ('pricing', 'Pricing'),
        ('resources', 'Resources'), ('about', 'About')]
 
 def header(ctx):
@@ -189,13 +189,17 @@ def footer(ctx):
         <p><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>
       </div>
       <div>
-        <h4>Mada AI</h4>
+        <h4>Mada Academy</h4>
+        <ul>
+          <li><a href="{u('academy')}">Overview</a></li>
+          <li><a href="{u('academy')}#curriculum">Curriculum</a></li>
+          <li><a href="{u('ai/learn')}">Free lessons</a></li>
+        </ul>
+        <h4 class="foot-h2">Mada AI Interviews</h4>
         <ul>
           <li><a href="{u('ai')}">Overview</a></li>
-          <li><a href="{u('academy')}">Learn: Mada Academy</a></li>
-          <li><a href="{u('academy')}#curriculum">Curriculum</a></li>
-          <li><a href="{u('pricing#mada-ai')}">Academy and Pro passes</a></li>
-          <li><a href="{u('ai/learn')}">Start free</a></li>
+          <li><a href="{u('ai/case-practice/start')}">Free first interview</a></li>
+          <li><a href="{u('ai/readiness')}">Readiness check</a></li>
         </ul>
       </div>
       <div>
