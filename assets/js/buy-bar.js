@@ -11,24 +11,22 @@
   } catch (e) { /* storage blocked: the note stays, which is right for a visitor */ }
 
   var bar = document.querySelector('[data-buy-bar]'), hero = document.querySelector('[data-hero-cta]');
-  if (!bar || !hero || !('IntersectionObserver' in window)) return;
-  var zones = [].slice.call(document.querySelectorAll('[data-buy-zone], .site-footer')), seen = [], past = false;
+  if (!bar || !hero) return;
+  var zones = [].slice.call(document.querySelectorAll('[data-buy-zone], .site-footer')), waiting = false;
+  // Worked out from where things are now, not from "entered" and "left" signals: after a fast scroll, or when a picture loads and moves the
+  // page, Safari can deliver those late or not at all, and the bar would stay over a section that already has a button.
   function draw() {
-    var on = past && !seen.length;
-    bar.hidden = !on;
-    document.body.classList.toggle('has-buy-bar', on);
-  }
-  new IntersectionObserver(function (es) {
-    es.forEach(function (e) { past = !e.isIntersecting && e.boundingClientRect.top < 0; });
-    draw();
-  }).observe(hero);
-  var ob = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      var i = seen.indexOf(e.target);
-      if (e.isIntersecting && i < 0) seen.push(e.target);
-      if (!e.isIntersecting && i >= 0) seen.splice(i, 1);
+    waiting = false;
+    var h = window.innerHeight, on = hero.getBoundingClientRect().bottom < 0 && !zones.some(function (z) {
+      var r = z.getBoundingClientRect();
+      return r.top < h - 72 && r.bottom > 0;
     });
-    draw();
-  }, { rootMargin: '0px 0px -72px 0px' });
-  zones.forEach(function (z) { ob.observe(z); });
+    if (bar.hidden === on) { bar.hidden = !on; document.body.classList.toggle('has-buy-bar', on); }
+  }
+  function soon() { if (!waiting) { waiting = true; window.requestAnimationFrame(draw); } }
+  window.addEventListener('scroll', soon, { passive: true });
+  window.addEventListener('resize', soon);
+  window.addEventListener('load', soon);
+  if ('ResizeObserver' in window) new ResizeObserver(soon).observe(document.body);   // the page grew: a picture loaded, a panel opened
+  draw();
 })();
