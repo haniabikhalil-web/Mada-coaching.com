@@ -3,6 +3,8 @@
 // The interview-report function returns only this candidate's own released, candidate-safe reports.
 // Every string from the server is written with textContent, never innerHTML.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('reports-app');
   if (!app) return;
   var API = app.getAttribute('data-api');
@@ -33,7 +35,7 @@
   function post(path, body, bearer) {
     var h = { 'content-type': 'application/json', apikey: KEY };
     if (bearer) h.authorization = 'Bearer ' + bearer;
-    return fetch(API.replace(/\/+$/, '') + path, { method: 'POST', headers: h, body: JSON.stringify(body) });
+    return fetch(API.replace(/\/+$/, '') + near(path), { method: 'POST', headers: h, body: JSON.stringify(body) });
   }
 
   function signInForm(msg) {

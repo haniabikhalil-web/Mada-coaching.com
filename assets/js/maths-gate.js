@@ -4,6 +4,8 @@
 // 3. Active: the drills start. Not active: a short paywall that opens Stripe Checkout. Subscribers manage or cancel in Stripe's portal.
 // Every string is written with textContent, never innerHTML.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('maths-app');
   if (!app || app.getAttribute('data-gated') !== '1') return;
   var bar = document.getElementById('maths-account');
@@ -31,7 +33,7 @@
   function post(path, body, bearer) {
     var h = { 'content-type': 'application/json', apikey: KEY };
     if (bearer) h.authorization = 'Bearer ' + bearer;
-    return fetch(API.replace(/\/+$/, '') + path, { method: 'POST', headers: h, body: JSON.stringify(body) });
+    return fetch(API.replace(/\/+$/, '') + near(path), { method: 'POST', headers: h, body: JSON.stringify(body) });
   }
   function access(action) { return post('/functions/v1/maths-access', { action: action }, token); }
   function expired(msg) {

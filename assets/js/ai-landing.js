@@ -2,6 +2,8 @@
 // who is already signed in on this browser (AI Interviews page): a quiet session refresh if needed, and their pass status.
 // Stripe sends someone who backs out of a pass checkout to /pricing/?canceled=1: tell them nothing was charged.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   if (!/[?&]canceled=1\b/.test(location.search)) return;
   var note = document.querySelector('.plan-cancel');
   if (!note) return;
@@ -41,7 +43,7 @@
     if (actions) { actions.children[1].textContent = 'Start an interview'; actions.children[1].setAttribute('data-lp', 'return_interview'); }
     box.querySelector('.mai-who').textContent = 'Welcome back. Signed in as ' + session.email;
     box.hidden = false;
-    return fetch(api.replace(/\/+$/, '') + '/functions/v1/prep-access', {
+    return fetch(api.replace(/\/+$/, '') + near('/functions/v1/prep-access'), {
       method: 'POST', headers: { 'content-type': 'application/json', apikey: key, authorization: 'Bearer ' + session.token },
       body: JSON.stringify({ action: 'status' })
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

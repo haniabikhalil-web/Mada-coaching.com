@@ -4,6 +4,8 @@
 // Every string from the report is written with textContent, never innerHTML.
 // The access token lives in memory only and is gone when the tab closes.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('report-app');
   if (!app) return;
   var statusEl = document.getElementById('report-status');
@@ -58,7 +60,7 @@
   function post(path, body, bearer) {
     var h = { 'content-type': 'application/json', apikey: KEY };
     if (bearer) h.authorization = 'Bearer ' + bearer;
-    return fetch(API.replace(/\/+$/, '') + path, { method: 'POST', headers: h, body: JSON.stringify(body) });
+    return fetch(API.replace(/\/+$/, '') + near(path), { method: 'POST', headers: h, body: JSON.stringify(body) });
   }
 
   function signInForm(msg) {

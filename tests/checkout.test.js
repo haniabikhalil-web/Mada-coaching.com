@@ -40,6 +40,7 @@ const server = http.createServer((req, res) => {
 
 const LIVE = (process.env.BASE_URL || '').replace(/\/+$/, '');
 const rows = [];
+const far = [];   // server calls that were not sent to the region of the database
 function check(area, what, ok, detail) {
   rows.push({ area, what, ok: !!ok });
   console.log(`  ${ok ? 'ok  ' : 'FAIL'} [${area}] ${what}${ok || detail === undefined ? '' : ': ' + JSON.stringify(detail)}`);
@@ -86,7 +87,8 @@ async function visit(browser, port, url, o = {}) {
   });
   await p.route('**/functions/v1/**', r => {
     if (r.request().method() === 'OPTIONS') return json(r, {});
-    const fn = r.request().url().split('/').pop();
+    const fn = r.request().url().split('?')[0].split('/').pop();
+    if (!/\?forceFunctionRegion=eu-central-1$/.test(r.request().url())) far.push(fn);
     let body = {};
     try { body = JSON.parse(r.request().postData() || '{}'); } catch (e) { /* none */ }
     seen.bodies.push(body);
@@ -504,6 +506,7 @@ async function neverBlank(browser, port) {
       await x.done();
     }
   }
+  check('speed', 'every call to the server, on every page opened here, goes to the region of the database', !far.length, [...new Set(far)]);
 }
 
 server.listen(0, async () => {

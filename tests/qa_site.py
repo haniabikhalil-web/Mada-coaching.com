@@ -1,5 +1,5 @@
 """Static QA over the built site: links, anchors, metadata, indexing, and leftover references to retired services."""
-import os, re, sys, html, collections
+import glob, os, re, sys, html, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = ('_src', 'assets', 'tests', '.git', 'node_modules')
@@ -162,6 +162,11 @@ for p in sorted(pages):
     if u in ('/', '/expert/') and 'id="meet-the-coaches"' not in s: bad('coaches', f'{u} does not show the coaches')
     if re.search(r'\$50(?!/month|<small>/month| a month|\d|,)', re.sub(r'<script.*?</script>', '', s, flags=re.S)): bad('price', f'{u} shows $50 without "a month"')
     if 'Free, with an account' in s: bad('naming', f'{u} says the readiness check needs an account')
+print('== scripts call the server functions beside the database')
+for p in sorted(glob.glob(os.path.join(ROOT, 'assets/js/*.js'))):
+    s = open(p).read()
+    if '/functions/v1/' in s and 'forceFunctionRegion=eu-central-1' not in s: bad('slow', f'{p} calls a server function without near()')
+    if re.search(r"fetch\([^;\n]*\+ (path\b|'/functions/v1/)", s): bad('slow', f'{p} has a call that does not go through near()')
 print()
 print('PROBLEMS:', dict(problems) or 'none')
 sys.exit(1 if problems else 0)
