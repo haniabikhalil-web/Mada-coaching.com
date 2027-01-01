@@ -207,6 +207,7 @@ async function run(browser, port) {
   }
 
   await newBuyer(browser, port);
+  await freeDoor(browser, port);
   await returns(browser, port);
   await addons(browser, port);
   await dialog(browser, port);
@@ -272,6 +273,18 @@ async function newBuyer(browser, port) {
   const names = await x.p.locator('.call-pay-plans .card h3').allInnerTexts();
   check('sign-up', 'without a plan in the link, only what includes interviews is offered', !names.includes('Mada Academy') && names.length === PASSES.filter(p => p.interviews > 0).length, names);
   await x.done();
+
+  // Someone whose free interview is used, or who came when the day's places were gone, is told why there are prices. The server gives one
+  // answer for both, so the words must fit both. Nobody is told it when the answer could not be read, or while there is no free interview.
+  const WHY = /free interview is not available right now/i, why = async o => { const w = await visit(browser, port, START, o), t = await text(w.p, '.call-pay'), n = await w.p.locator('.call-pay-plans .card button').count(); await w.done(); return { t, n }; };
+  for (const mobile of [false, true]) {
+    const w = await why({ mobile });
+    check('sign-up', `no free interview to start, on ${mobile ? 'a phone' : 'a computer'}: says why before the prices, and the passes can be bought`, WHY.test(w.t) && /Each account gets one/.test(w.t) && /limited each day/.test(w.t) && w.t.search(WHY) < w.t.indexOf('$') && w.n > 0, w);
+  }
+  const unread = await why({ fn: fn => fn === 'interview-checkout' ? { status: 500, body: {} } : null });
+  check('sign-up', 'the server did not say whether there is a free interview: no reason is made up, and the passes are there', !WHY.test(unread.t) && unread.n > 0, unread);
+  const off = await why({ edit: ['**' + START, h => h.replace(' data-free', '')] });
+  check('sign-up', 'while the free interview is switched off it is not mentioned, and the passes are there', !WHY.test(off.t) && off.n > 0, off);
 
   const m = await visit(browser, port, '/ai/account/', { signedIn: false });
   check('sign-up', 'My Mada gives someone without an account a way to create one', await m.p.locator('#account-app a[href*="case-practice/start"]').count() > 0);
@@ -340,6 +353,79 @@ async function newBuyer(browser, port) {
   const h = await visit(browser, port, `${START}?plan=complete90`, { pass: RUNNING });
   check('upgrade', 'someone with a running pass is told so before paying again', /already have an active plan/i.test(await text(h.p, '#call-app')) && await firstBuy(h.p).isVisible());
   await h.done();
+}
+
+// ---- The way into the free interview: what the page says first, and that nobody starts a call, or meets an error, they cannot see
+async function freeDoor(browser, port) {
+  const h1 = v => text(v.p, '#cs-title'), FREE = /first interview is free/i;
+  // Wholly inside the window, under the sticky menu, and really drawn.
+  const onScreen = (p, sel) => p.evaluate(s => [...document.querySelectorAll(s)].some(n => { const r = n.getBoundingClientRect(); return r.height > 0 && r.top >= 60 && r.bottom <= innerHeight + 1; }), sel);
+  const SUPPORT = 'main a[href^="mailto:"]';
+
+  let v = await visit(browser, port, START, { signedIn: false });
+  check('free door', 'someone new is told the first interview is free, with an AI interviewer, and that places are limited', FREE.test(await h1(v)) && /AI interviewer/.test(await text(v.p, '#cs-lede')) && /limited each day/.test(await text(v.p, '#cs-lede')), await text(v.p, '.subhero'));
+  await v.p.fill('#call-app input[type=email]', 'new@example.com'); await v.p.click('#call-app button[type=submit]');
+  await v.p.waitForSelector('#call-app input[autocomplete=one-time-code]');
+  await v.p.fill('#call-app input[autocomplete=one-time-code]', '123456'); await v.p.click('#call-app button[type=submit]'); await v.p.waitForTimeout(900);
+  check('free door', 'once signed in the usual heading is back', !FREE.test(await h1(v)) && !!await h1(v), await h1(v));
+  check('free door', 'no script error', v.seen.errors.length === 0, v.seen.errors);
+  await v.done();
+  for (const [who, query, signedIn] of [['someone buying a pass', '?plan=pro90', false], ['someone back from paying', '?paid=1', false], ['someone sent to a case', '?case=rotaform-saudi', false], ['someone signed in', '', true]]) {
+    // Without the page's own script as well: that is what shows while it loads, and the wrong words must not flash by either.
+    for (const block of [undefined, '**/js/call.js*']) {
+      v = await visit(browser, port, START + query, { signedIn, block });
+      check('free door', `${who} is not told the first interview is free${block ? ', not even while the page loads' : ''}`, !FREE.test(await h1(v)) && !!await h1(v), await h1(v));
+      await v.done();
+    }
+  }
+
+  // On a phone, pressed where a thumb finds it: Start near the bottom of the screen, a long way down the page.
+  const start = async v => {
+    await v.p.locator('#call-app input[type=checkbox]').check();
+    const at = await v.p.evaluate(() => { const b = document.querySelector('#call-app button[type=submit]'); scrollTo({ top: b.getBoundingClientRect().bottom + scrollY - innerHeight + 30, behavior: 'instant' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, down: scrollY }; });
+    await v.p.touchscreen.tap(at.x, at.y);
+    return at;
+  };
+  v = await visit(browser, port, START, { freeFirst: true, mobile: true, fn: fn => fn === 'interview-start' ? { body: { session_id: 's1', token: 't', dynamic_variables: {}, max_seconds: 900, interviewer: 'victoria' } } : null });
+  await v.p.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.resolve({ getTracks: () => [] });
+    window.MadaVoice = { Conversation: { startSession: o => { setTimeout(() => o.onConnect(), 50); return Promise.resolve({ endSession: () => Promise.resolve(), setMicMuted() {}, getInputVolume: () => 0, getOutputVolume: () => 0, sendContextualUpdate() {} }); } } };
+  });
+  let at = await start(v); await v.p.waitForTimeout(1200);
+  check('free door', 'during the call the page holds only the call: no page header, help cards or footer', await v.p.evaluate(() => !!document.querySelector('.call-stage') && ['.subhero', '.m-info', '.site-footer'].every(s => !document.querySelector(s).offsetHeight)));
+  check('free door', 'on a phone, the interviewer, the time and End call are on the screen after Start', at.down > 300 && await onScreen(v.p, '.call-name') && await onScreen(v.p, '.call-clock') && await onScreen(v.p, '.call-btn-end'), { at, now: await v.p.evaluate(() => scrollY) });
+  await v.done();
+
+  v = await visit(browser, port, START, { freeFirst: true, mobile: true });
+  await v.p.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
+  at = await start(v); await v.p.waitForTimeout(700);
+  check('free door', 'on a phone, a blocked microphone is explained on the screen, with Try again', at.down > 300 && /Microphone access is blocked/.test(await text(v.p, '#call-app')) && await onScreen(v.p, '#call-app h2') && await onScreen(v.p, '#call-app .btn-primary'), { at, now: await v.p.evaluate(() => scrollY) });
+  check('free door', 'and support is on the same screen', await onScreen(v.p, SUPPORT));
+  await v.done();
+
+  // Just back from Stripe, and the account cannot be read: someone who may have paid must see whom to write to.
+  for (const mobile of [false, true]) {
+    const on = mobile ? 'a phone' : 'a computer';
+    v = await visit(browser, port, START + '?paid=1', { mobile, fn: fn => fn === 'interview-checkout' ? 'drop' : null });
+    check('free door', `back from paying on ${on}, the account cannot be opened: support is on the screen`, /could not open your account/i.test(await text(v.p, '#call-app')) && await onScreen(v.p, SUPPORT), await text(v.p, '#call-app'));
+    await v.done();
+    v = await visit(browser, port, START + '?paid=1', { mobile });
+    check('free door', `back from paying on ${on}, while the payment is confirmed: support is on the screen`, /Confirming your payment/i.test(await text(v.p, '#call-app')) && await onScreen(v.p, SUPPORT), await text(v.p, '#call-app'));
+    await v.done();
+  }
+
+  // The closing block: the sun never sits on a button or on words.
+  for (const url of ['/', '/ai/', '/academy/', '/expert/', '/how-it-works/', '/resources/']) {
+    v = await visit(browser, port, url);
+    const hit = [];
+    for (const width of [390, 681, 700, 768, 820, 900, 901, 1024]) {
+      await v.p.setViewportSize({ width, height: 900 }); await v.p.waitForTimeout(60);
+      if (await v.p.evaluate(() => { const b = document.querySelector('.cta-band'), s = b.querySelector('.sun').getBoundingClientRect();
+        return [...b.querySelectorAll('h2,p,.btn-row>*')].some(n => { const r = n.getBoundingClientRect(); return r.right > s.left && r.left < s.right && r.bottom > s.top && r.top < s.bottom; }); })) hit.push(width);
+    }
+    check('free door', `${url}: the sun in the closing block covers nothing, from a phone to a small laptop`, !hit.length, hit);
+    await v.done();
+  }
 }
 
 // ---- Coming back from Stripe
@@ -479,6 +565,10 @@ async function failures(browser, port) {
   let v = await visit(browser, port, `${START}?plan=complete90`, { fn: fn => fn === 'interview-checkout' ? 'drop' : null });
   check('failure', 'the account check fails: a message and Try again', /not been charged/i.test(await text(v.p, '#call-app')) && await v.p.locator('#call-app button', { hasText: 'Try again' }).count() === 1, await text(v.p, '#call-app'));
   await v.done();
+  // The same failure on the way back from Stripe. This person may just have paid: "not charged" could be false, and could make them pay twice.
+  const back = await visit(browser, port, START + '?paid=1', { fn: fn => fn === 'interview-checkout' ? 'drop' : null }), told = await text(back.p, '#call-app');
+  check('failure', 'back from paying, the account check fails: never says nothing was charged, says not to pay again and whom to write to', !/not been charged/i.test(told) && /cannot confirm your payment yet/i.test(told) && /do not pay again/i.test(told) && /hello@mada-coaching\.com/.test(told) && await back.p.locator('#call-app button', { hasText: 'Try again' }).count() === 1, told);
+  await back.done();
   v = await visit(browser, port, `${START}?plan=complete90`, { refreshFails: true, fn: (fn, b) => fn === 'prep-access' && b.action === 'checkout' ? { status: 401, body: {} } : null });
   await firstBuy(v.p).click(); await v.p.waitForTimeout(700);
   check('failure', 'the sign-in has expired: the sign-in form comes back', await v.p.locator('#call-app input[type=email]').count() === 1, await text(v.p, '#call-app'));

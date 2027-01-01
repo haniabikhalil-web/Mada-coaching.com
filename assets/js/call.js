@@ -185,9 +185,12 @@
   function balance() {
     return post('/functions/v1/interview-checkout', { action: 'balance' }, token).then(function (r) {
       if (r.status === 401) { token = null; saveSession(); return null; }
-      return r.ok ? r.json().then(function (j) { return { credits: j.credits || 0, pass: !!j.pass, free: !!j.free_first }; }) : { credits: 0, pass: false, free: false };
+      return r.ok ? r.json().then(function (j) { return { credits: j.credits || 0, pass: !!j.pass, free: !!j.free_first }; }) : { credits: 0, pass: false, free: null };   // null: not known
     });
   }
+
+  // Why someone who came for the free interview sees prices. The server does not say which reason it is, so this is true of each of them.
+  var NO_FREE = 'Your free interview is not available right now. Each account gets one, and places are limited each day. If you have not had yours, come back tomorrow. To practise today, choose a pass.';
 
   // After Stripe sends the candidate back, the credit or subscription arrives a few seconds later via the webhook.
   function gate(tries) {
@@ -220,12 +223,14 @@
       }
       if (b.pass || b.credits > 0) return setup(paidReturn ? 'Payment received. You are ready to start.' : undefined);
       if (paidReturn && tries < 10) { loader('Confirming your payment\u2026'); return setTimeout(function () { gate(tries + 1); }, 3000); }
-      payScreen(paidReturn ? 'We have not received your payment yet. If you were charged, email us and we will sort it out.' : undefined);
+      payScreen(paidReturn ? 'We have not received your payment yet. If you were charged, email us and we will sort it out.' : b.free === false && app.hasAttribute('data-free') ? NO_FREE : undefined);
     }).then(null, function (e) {
       // Offline, or a screen that could not be drawn. Either way the visitor gets a message and a way on, never an empty page.
       if (window.console) console.error('checkout: the account could not be opened', e);
       trouble('account_failed');
-      loaderFailed('We could not open your account. Check your connection and try again. You have not been charged.', function () { location.reload(); }, function () { location.href = '../../../pricing/'; });
+      // Back from Stripe they may well have paid: never tell them they have not, and never let them pay twice.
+      loaderFailed(paidReturn ? 'We could not open your account, so we cannot confirm your payment yet. Please do not pay again. Wait a minute and try again, or email hello@mada-coaching.com and we will check it for you.'
+        : 'We could not open your account. Check your connection and try again. You have not been charged.', function () { location.reload(); }, function () { location.href = '../../../pricing/'; });
     });
   }
 
