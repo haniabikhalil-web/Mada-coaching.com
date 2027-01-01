@@ -193,7 +193,7 @@ def home():
     try_it = 'Try a free interview' if free else 'Practise an interview'
 
     hero = f'''<header class="subhero home-hero"><div class="wrap">
-  <h1>Prepare for consulting interviews with people who have run them.</h1>
+  <h1>Consulting interview preparation, with coaches who have run the interviews.</h1>
   <p class="lede">Learn the method, practise out loud with an AI interviewer, then work one to one with a consultant.</p>
   <div class="btn-row"><a class="btn btn-primary" href="{u('ai/case-practice/start')}" data-lp="free_interview">{try_it}</a><a class="btn btn-ghost" href="#pillars">Explore Mada</a>{intro_btn(ctx, 'btn-text')}</div>
   {face_row(ctx)}
@@ -210,8 +210,9 @@ def home():
     close = f'''<section class="tight"><div class="wrap">
   <div class="cta-band reveal">
     <h2>{'Your first interview is free.' if free else 'Practise one interview.'}</h2>
-    <p>{'One short case with Tatiana, about 12 minutes, then a scored report. No card needed.' if free else 'A spoken case, then a scored report.'}</p>
+    <p>{'One short case with Tatiana, our AI interviewer: about 12 minutes, then a scored report. No card needed.' if free else 'A spoken case, then a scored report.'}</p>
     <div class="btn-row"><a class="btn btn-light" href="{u('ai/case-practice/start')}" data-lp="free_interview_end">{try_it} {arrow}</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
+    <p class="cta-also">Rather start with a lesson? <a href="{u('ai/learn')}" data-lp="free_lessons_end">The first two are free</a>.</p>
     <span class="sun" aria-hidden="true"></span>
   </div>
 </div></section>'''
@@ -1392,7 +1393,7 @@ def ai_start():
                'function inn(){try{return !!localStorage.getItem(S)}catch(e){return false}}'
                'if(/[?&](plan|subscribe|paid|cancelled|case)=/.test(location.search)||inn())return;'
                'h.textContent="Your first interview is free";'
-               'l.textContent="A short case, out loud, with Tatiana. About 12 minutes, then a scored report. No card, just a microphone and a quiet place.";'
+               'l.textContent="A short spoken case with Tatiana, an AI interviewer. About 12 minutes, then a scored report. No card, just a microphone. Free places are limited each day.";'
                'document.addEventListener("DOMContentLoaded",function(){var o=new MutationObserver(function(){if(inn()){h.textContent=a;l.textContent=b;o.disconnect()}});'
                'o.observe(document.getElementById("call-app"),{childList:true})})})()') if C.FREE_FIRST_LIVE else ''
     body = f'''
@@ -1408,6 +1409,7 @@ def ai_start():
       <noscript><p>This page needs JavaScript and a microphone.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>
+    <p class="call-help">Need help? <a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>
     <div class="m-info" data-mada-info data-reports="{u('ai/reports')}" data-support="mailto:{C.EMAIL}" data-privacy="{u('privacy')}" data-home="{u('')}">
       <noscript><p class="muted">Your earlier reports: <a href="{u('ai/reports')}">My reports</a>. Problems with your call? <a href="mailto:{C.EMAIL}">{C.EMAIL}</a>. The report is a Mada developmental assessment, not official employer scoring. See our <a href="{u('privacy')}">privacy policy</a>.</p></noscript>
     </div>
