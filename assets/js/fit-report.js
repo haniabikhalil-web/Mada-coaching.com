@@ -1,6 +1,8 @@
 // The fit interview report card. MadaReport.render hands any report of kind "fit_v1" to this. Every string from the report
 // is written with textContent, never innerHTML. Links are relative to pages one level under /ai/.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -116,7 +118,7 @@
       if (!saved) { msg.textContent = 'Your sign-in expired. Reload this page and sign in again.'; return; }
       b.disabled = true; msg.textContent = 'Sending…';
       function fail(text) { b.disabled = false; msg.textContent = text || 'That did not work. Please try again.'; }
-      fetch(host.getAttribute('data-api').replace(/\/+$/, '') + '/functions/v1/stories', {
+      fetch(host.getAttribute('data-api').replace(/\/+$/, '') + near('/functions/v1/stories'), {
         method: 'POST', headers: { 'content-type': 'application/json', apikey: host.getAttribute('data-key'), authorization: 'Bearer ' + saved.token },
         body: JSON.stringify({ action: 'send_report', report_id: reportId })
       }).then(function (x) {
@@ -217,9 +219,9 @@
     root.appendChild(dl.node);
 
     if (r.plan.length) {
-      root.appendChild(el('h3', 'fit-h', 'Your improvement plan'));
+      root.appendChild(el('h3', 'fit-h', r.plan.length > 1 ? 'Your improvement plan' : 'What to work on next'));
       r.plan.forEach(function (p, i) {
-        root.appendChild(add(el('div', 'card fit-plan'), el('span', 'tag', 'Priority ' + (i + 1)), el('h3', null, p.title), el('p', null, p.why), actions(p.actions, reportId)));
+        root.appendChild(add(el('div', 'card fit-plan'), r.plan.length > 1 ? el('span', 'tag', 'Priority ' + (i + 1)) : null, el('h3', null, p.title), el('p', null, p.why), actions(p.actions, reportId)));
       });
     }
     var send = nourCard(mount, reportId);

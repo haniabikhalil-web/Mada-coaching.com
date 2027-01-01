@@ -31,7 +31,7 @@ def organization():
         'url': _url(),
         'email': C.EMAIL,
         'logo': _url('assets/img/og.png'),
-        'description': ('Consulting career coaching: Mada Academy to learn case solving, Mada AI to practise '
+        'description': ('Consulting career coaching: Mada Academy to learn case solving, Mada AI Interviews to practise '
                         'interviews, and one-to-one coaching from experienced consultants and interviewers.'),
         'founder': {'@type': 'Person', 'name': 'Hani Abi Khalil'},
     }
@@ -63,7 +63,7 @@ def breadcrumb(path, name):
 
 
 def academy(modules, lessons, videos, exercises, price):
-    """A Course whose offer is the Mada AI Prep Pass (the Academy is not sold on its own). courseWorkload is the real figure the page quotes, not an estimate."""
+    """A Course whose offer is Mada Academy on its own. courseWorkload is the real figure the page quotes, not an estimate."""
     course = {
         '@type': 'Course',
         '@id': _url('academy/') + '#course',
@@ -84,8 +84,8 @@ def academy(modules, lessons, videos, exercises, price):
         },
         'offers': {
             '@type': 'Offer',
-            'name': 'Mada AI Prep Pass',
-            'description': 'One payment for 30 days of access to Mada AI, which includes Mada Academy. No automatic renewal.',
+            'name': 'Mada Academy, 90 days',
+            'description': 'One payment for 90 days: every lesson, video and exercise, case maths drills and an hour of live voice with Nour. No automatic renewal.',
             'price': str(price),
             'priceCurrency': 'USD',
             'availability': 'https://schema.org/InStock',
@@ -97,7 +97,7 @@ def academy(modules, lessons, videos, exercises, price):
 
 
 def mada_ai(PR):
-    """JSON-LD for the Mada AI page. PR is _src/pricing.py: the passes and add-ons are listed from it, never typed here."""
+    """JSON-LD for the Mada AI Interviews page. PR is _src/pricing.py: the passes and add-ons are listed from it, never typed here."""
     def offer(item, days=None):
         o = {'@type': 'Offer', 'name': item['name'], 'price': str(item['price']), 'priceCurrency': PR.CURRENCY,
              'availability': 'https://schema.org/InStock', 'url': _url('ai/') + '#pricing'}
@@ -107,22 +107,21 @@ def mada_ai(PR):
     svc = {
         '@type': 'Service',
         '@id': _url('ai/') + '#service',
-        'name': 'Mada AI',
+        'name': 'Mada AI Interviews',
         'url': _url('ai/'),
         'serviceType': 'Consulting interview preparation',
-        'description': ('Consulting interview preparation in four stages, learn, prepare, practise and improve: Mada Academy, '
-                        'behavioural story coaching, realistic AI case and fit interviews with a scored report after each one, '
-                        'and optional expert coaching.'),
+        'description': ('Realistic AI case and fit interviews with a scored report after each one, coaching for your '
+                        'behavioural stories and a free readiness check.'),
         'provider': {'@id': ORG_ID},
         'areaServed': 'Worldwide',
         'hasOfferCatalog': {
             '@type': 'OfferCatalog',
-            'name': 'Mada AI Prep Passes',
-            'itemListElement': [offer(p, p['days']) for p in PR.pass_list()],
+            'name': 'Mada passes',
+            'itemListElement': [offer(p, p['days']) for p in PR.pass_list() if 'mocks' in p['opens'] and PR.on_sale(p)],
         },
     }
     return _block({'@context': 'https://schema.org',
-                   '@graph': [svc, breadcrumb('ai', 'Mada AI')]})
+                   '@graph': [svc, breadcrumb('ai', 'Mada AI Interviews')]})
 
 
 def experts(offers):
@@ -140,7 +139,7 @@ def experts(offers):
         'areaServed': 'Worldwide',
         'hasOfferCatalog': {
             '@type': 'OfferCatalog',
-            'name': 'Coaching sessions',
+            'name': 'Mada Experts services',
             'itemListElement': [
                 {'@type': 'Offer', 'name': name, 'price': str(price), 'priceCurrency': 'USD',
                  'description': desc}
