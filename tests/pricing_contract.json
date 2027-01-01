@@ -1,16 +1,17 @@
 {
-  "_about": "The commercial figures Mada AI sells, as agreed on 20 Dec 2026. The backend (_shared/interview/prep.ts) and the website (_src/pricing.py in the website repo) are each tested against an identical copy of this file, so the price the site prints can never differ from the price Stripe charges. Change it in both repositories together, with Hani's approval.",
+  "_about": "The commercial figures Mada sells online: Mada Academy and the Essential, Pro and Complete passes. The backend (_shared/interview/prep.ts) and the website (_src/pricing.py in the website repo) are each tested against an identical copy of this file, so the price the site prints can never differ from the price Stripe charges, nor what the site says a pass opens from what it opens. Change it in both repositories together, with Hani's approval. on_sale false: shown as coming soon, and refused at checkout.",
   "currency": "usd",
   "passes": [
-    { "id": "pass30", "price_usd": 99, "days": 30, "interviews": 15, "nour_minutes": 120, "coach_sessions": 0 },
-    { "id": "pass90", "price_usd": 199, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 0 },
-    { "id": "coach90", "price_usd": 499, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 2 }
+    {"id": "essential90", "price_usd": 99, "days": 90, "interviews": 15, "nour_minutes": 120, "coach_sessions": 0, "depth": "standard", "opens": ["academy", "maths", "mocks", "stories"], "on_sale": true},
+    {"id": "pro90", "price_usd": 199, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 0, "depth": "advanced", "opens": ["academy", "maths", "mocks", "stories"], "on_sale": true},
+    {"id": "complete90", "price_usd": 499, "days": 90, "interviews": 40, "nour_minutes": 240, "coach_sessions": 2, "depth": "advanced", "opens": ["academy", "maths", "mocks", "stories"], "on_sale": true},
+    {"id": "academy90", "price_usd": 59, "days": 90, "interviews": 0, "nour_minutes": 60, "coach_sessions": 0, "depth": "standard", "opens": ["academy", "maths"], "on_sale": true}
   ],
   "addons": [
-    { "id": "interviews5", "price_usd": 29, "interviews": 5, "nour_minutes": 0, "coach_sessions": 0 },
-    { "id": "interviews10", "price_usd": 49, "interviews": 10, "nour_minutes": 0, "coach_sessions": 0 },
-    { "id": "hour", "price_usd": 19, "interviews": 0, "nour_minutes": 60, "coach_sessions": 0 },
-    { "id": "coach_session", "price_usd": 199, "interviews": 0, "nour_minutes": 0, "coach_sessions": 1 }
+    {"id": "interviews5", "price_usd": 29, "interviews": 5, "nour_minutes": 0, "coach_sessions": 0},
+    {"id": "interviews10", "price_usd": 49, "interviews": 10, "nour_minutes": 0, "coach_sessions": 0},
+    {"id": "hour", "price_usd": 19, "interviews": 0, "nour_minutes": 60, "coach_sessions": 0},
+    {"id": "coach_session", "price_usd": 199, "interviews": 0, "nour_minutes": 0, "coach_sessions": 1}
   ],
   "coach_session_valid_days": 180,
   "coach_cancel_notice_hours": 24

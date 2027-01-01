@@ -38,36 +38,148 @@ window.MadaPricing = {
   "interviews": 1,
   "stories": 1
  },
+ "offers": {
+  "academy_from_report": [
+   "academy90",
+   "essential90",
+   "pro90"
+  ],
+  "academy_lesson": [
+   "academy90",
+   "essential90",
+   "pro90"
+  ],
+  "free_choice": [
+   "essential90"
+  ],
+  "free_report": [
+   "essential90"
+  ],
+  "pass_ended": [
+   "essential90",
+   "pro90",
+   "complete90"
+  ],
+  "pro_report": [
+   "pro90",
+   "complete90"
+  ],
+  "second_story": [
+   "essential90",
+   "pro90",
+   "complete90"
+  ]
+ },
+ "order": [
+  "essential90",
+  "pro90",
+  "complete90",
+  "academy90"
+ ],
  "passes": {
-  "coach90": {
+  "academy90": {
+   "coachSessions": 0,
+   "cta": "Get Mada Academy",
+   "days": 90,
+   "depth": "standard",
+   "interviews": 0,
+   "left": "AI interviews, Craft Your Stories and expert sessions.",
+   "lines": [
+    "Every lesson, video and marked exercise.",
+    "Case maths drills.",
+    "1 hour of live voice with Nour, your tutor."
+   ],
+   "name": "Mada Academy",
+   "nourMinutes": 60,
+   "onSale": true,
+   "opens": [
+    "academy",
+    "maths"
+   ],
+   "price": 59,
+   "short": "Academy"
+  },
+  "complete90": {
    "coachSessions": 2,
-   "cta": "Get Expert Support",
+   "cta": "Get Complete",
    "days": 90,
+   "depth": "advanced",
    "interviews": 40,
-   "name": "Prep Pass + Coach",
+   "left": null,
+   "lines": [
+    "Full Mada Academy, with case maths drills, and Craft Your Stories.",
+    "40 AI mock interviews, with a detailed report for each.",
+    "An improvement plan in every report, and your progress by skill.",
+    "4 hours of live voice with Nour.",
+    "2 one-to-one sessions of 60 minutes with a Mada expert. Request them from My Mada after paying."
+   ],
+   "name": "Complete Pass",
    "nourMinutes": 240,
+   "onSale": true,
+   "opens": [
+    "academy",
+    "maths",
+    "mocks",
+    "stories"
+   ],
    "price": 499,
-   "short": "Prep Pass + Coach"
+   "short": "Complete"
   },
-  "pass30": {
+  "essential90": {
    "coachSessions": 0,
-   "cta": "Get 30-Day Access",
-   "days": 30,
-   "interviews": 15,
-   "name": "30-Day Prep Pass",
-   "nourMinutes": 120,
-   "price": 99,
-   "short": "30-Day"
-  },
-  "pass90": {
-   "coachSessions": 0,
-   "cta": "Get 90-Day Access",
+   "cta": "Get Essential",
    "days": 90,
+   "depth": "standard",
+   "interviews": 15,
+   "left": "Improvement plans, progress by skill and expert sessions.",
+   "lines": [
+    "Full Mada Academy, with case maths drills.",
+    "15 AI mock interviews, case or fit, with a report for each.",
+    "Craft Your Stories, and 2 hours of live voice with Nour."
+   ],
+   "name": "Essential Pass",
+   "nourMinutes": 120,
+   "onSale": true,
+   "opens": [
+    "academy",
+    "maths",
+    "mocks",
+    "stories"
+   ],
+   "price": 99,
+   "short": "Essential"
+  },
+  "pro90": {
+   "coachSessions": 0,
+   "cta": "Get Pro",
+   "days": 90,
+   "depth": "advanced",
    "interviews": 40,
-   "name": "90-Day Prep Pass",
+   "left": "Expert sessions.",
+   "lines": [
+    "Everything in the Essential Pass.",
+    "40 AI mock interviews in total, with a detailed report for each.",
+    "An improvement plan in every report, and your progress by skill.",
+    "4 hours of live voice with Nour in total."
+   ],
+   "name": "Pro Pass",
    "nourMinutes": 240,
+   "onSale": true,
+   "opens": [
+    "academy",
+    "maths",
+    "mocks",
+    "stories"
+   ],
    "price": 199,
-   "short": "90-Day"
+   "short": "Pro"
   }
+ },
+ "recommended": "pro90",
+ "replaced": {
+  "coach90": "complete90",
+  "pass30": "essential90",
+  "pass90": "pro90",
+  "unlimited90": "pro90"
  }
 };

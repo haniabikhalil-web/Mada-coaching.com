@@ -1,6 +1,8 @@
 // Shared by the two fit interview preparation pages (Craft Your Stories with Nour, and the Fit Interview): DOM helpers,
 // the one-time-code sign-in and calls to Mada's functions. Every string from a server is written with textContent.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -46,7 +48,7 @@
       var ctl = timeoutMs && window.AbortController ? new AbortController() : null;
       var t = ctl ? setTimeout(function () { ctl.abort(); }, timeoutMs) : null;
       var done = function () { if (t) clearTimeout(t); };
-      return fetch(API.replace(/\/+$/, '') + path, { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+      return fetch(API.replace(/\/+$/, '') + near(path), { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
         .then(function (r) { done(); return r; }, function (e) { done(); throw e; });
     }
 

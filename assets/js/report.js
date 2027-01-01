@@ -4,6 +4,8 @@
 // Every string from the report is written with textContent, never innerHTML.
 // The access token lives in memory only and is gone when the tab closes.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('report-app');
   if (!app) return;
   var statusEl = document.getElementById('report-status');
@@ -31,8 +33,16 @@
   }
 
   var debrief = null;
+  var depth = 'advanced';   // 'standard' for a report earned on AI Interviews or Essential; the server has already left out what is not in it
   var study = null;   // what the server says to study, from this report's scores and today's catalogue
-  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study, debrief); suggest(r); }
+  var review = null;  // the interview review panel, when the server says this person can open it
+  function offerReview(id) {
+    if (!window.MadaReview) return;
+    review = window.MadaReview.create(id, function (body) {
+      return post('/functions/v1/interview-review', body, token).then(function (r) { return r.json().then(null, function () { return null; }).then(function (j) { return { status: r.status, body: j }; }); });
+    });
+  }
+  function render(r, ins, level) { window.MadaReport.render(r, app, ins, level, study, debrief, depth, review); suggest(r); }
 
   // Where to work on the weaker skills of this report. Only what the scores point to, and at most two cards.
   function suggest(r) {
@@ -57,7 +67,7 @@
   function post(path, body, bearer) {
     var h = { 'content-type': 'application/json', apikey: KEY };
     if (bearer) h.authorization = 'Bearer ' + bearer;
-    return fetch(API.replace(/\/+$/, '') + path, { method: 'POST', headers: h, body: JSON.stringify(body) });
+    return fetch(API.replace(/\/+$/, '') + near(path), { method: 'POST', headers: h, body: JSON.stringify(body) });
   }
 
   function signInForm(msg) {
@@ -113,10 +123,15 @@
         if (!id) { location.replace('../reports/'); return; }
         var shown = j.reports[0].report;
         var level = j.reports[0].difficulty;
+        depth = j.reports[0].depth || 'advanced';
         study = j.reports[0].study || null;
         debrief = j.reports[0].debrief || null;
+        if (j.reports[0].review === true) offerReview(j.reports[0].id);
         render(shown, undefined, level);
-        if (shown.kind === 'fit_v1') { app.appendChild(backLink()); return; }
+        if (shown.kind === 'fit_v1') {
+          if (depth === 'standard' && window.MadaInsights) app.appendChild(window.MadaInsights.proCard('report'));
+          app.appendChild(backLink()); return;
+        }
         // Benchmarks and next focus load after the report, so a slow or failed insights call never hides the report.
         post('/functions/v1/interview-insights', {}, token).then(function (ir) { return ir.ok ? ir.json() : null; })
           .then(function (ins) { if (ins) { render(shown, ins, level); app.appendChild(backLink()); } }, function () {});
@@ -140,6 +155,7 @@
       return r.json().then(function (row) {
         if (!row || !row.public_report) return say('We could not find that report.');
         app.setAttribute('data-coach', '1');   // the signed-in person is not the candidate
+        if (row.product === 'case' && row.id) offerReview(row.id);   // coaches check the review before candidates get it
         render(row.public_report);
         var note = el('p', 'muted', 'Coach view. Status: ' + (row.status || 'unknown') + (row.hold_reason ? ' (' + row.hold_reason + ')' : '') + '. This is not the signed-in account\u2019s own report.');
         app.insertBefore(note, app.firstChild);

@@ -24,8 +24,11 @@ for row in contract['passes']:
     p = P.PASSES.get(row['id'])
     check(p is not None, f"missing pass {row['id']}")
     if p:
-        for a, b in (('price', 'price_usd'), ('days', 'days'), ('interviews', 'interviews'), ('nour_minutes', 'nour_minutes'), ('coach_sessions', 'coach_sessions')):
-            check(p[a] == row[b], f"{row['id']}.{a}: site {p[a]} != contract {row[b]}")
+        for a, b in (('price', 'price_usd'), ('days', 'days'), ('interviews', 'interviews'), ('nour_minutes', 'nour_minutes'), ('coach_sessions', 'coach_sessions'), ('depth', 'depth'), ('opens', 'opens')):
+            check((list(p[a]) if a == 'opens' else p[a]) == row[b], f"{row['id']}.{a}: site {p[a]} != contract {row[b]}")
+for row in contract['passes']:
+    p = P.PASSES.get(row['id'])
+    check(not p or P.on_sale(p) == row['on_sale'], f"{row['id']}: on sale here {p and P.on_sale(p)}, in the contract {row['on_sale']}")
 for row in contract['addons']:
     a = P.ADDONS.get(row['id'])
     check(a is not None, f"missing add-on {row['id']}")
@@ -38,13 +41,15 @@ check(P.COACH_SESSION_VALID_DAYS == contract['coach_session_valid_days'], 'coach
 check(P.COACH_CANCEL_NOTICE_HOURS == contract['coach_cancel_notice_hours'], 'coach cancellation notice differs')
 
 # The built pages must not still carry a retired price or offer.
-OLD = [r'\$100\b', r'\$200\b', r'\$350\b', r'\$450\b', r'\bUnlimited Prep Pass\b', r'\bPrep Pass Plus\b', r'\bunlimited90\b', r'Get unlimited']
+# $100 and $200 are Mada Experts session prices, so they are checked only on the pages that sell Mada AI alone.
+AI_ONLY = ('ai/index.html', 'academy/index.html', 'ai/learn/index.html')
+OLD = [r'\$350\b', r'\$450\b', r'\bUnlimited Prep Pass\b', r'\bPrep Pass Plus\b', r'\bunlimited90\b', r'Get unlimited', r'Get (30|90)-Day Access', r'\$399\b']
 for rel in ('ai/index.html', 'pricing/index.html', 'index.html', 'academy/index.html', 'terms/index.html', 'refunds/index.html', 'ai/learn/index.html'):
     path = os.path.join(ROOT, rel)
     if not os.path.exists(path):
         continue
     html = open(path, encoding='utf-8').read()
-    for pat in OLD:
+    for pat in OLD + ([r'\$100\b', r'\$200\b'] if rel in AI_ONLY else []):
         for m in re.finditer(pat, html):
             ctx = re.sub(r'\s+', ' ', html[max(0, m.start() - 60):m.end() + 40])
             if rel == 'terms/index.html' and 'unlimited' in pat.lower():

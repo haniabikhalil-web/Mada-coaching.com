@@ -4,6 +4,8 @@
 // 3. Active: the drills start. Not active: a short paywall that opens Stripe Checkout. Subscribers manage or cancel in Stripe's portal.
 // Every string is written with textContent, never innerHTML.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.getElementById('maths-app');
   if (!app || app.getAttribute('data-gated') !== '1') return;
   var bar = document.getElementById('maths-account');
@@ -31,7 +33,7 @@
   function post(path, body, bearer) {
     var h = { 'content-type': 'application/json', apikey: KEY };
     if (bearer) h.authorization = 'Bearer ' + bearer;
-    return fetch(API.replace(/\/+$/, '') + path, { method: 'POST', headers: h, body: JSON.stringify(body) });
+    return fetch(API.replace(/\/+$/, '') + near(path), { method: 'POST', headers: h, body: JSON.stringify(body) });
   }
   function access(action) { return post('/functions/v1/maths-access', { action: action }, token); }
   function expired(msg) {
@@ -103,7 +105,7 @@
     manage.addEventListener('click', function () { openPortal(manage); });
     var out = el('button', 'btn btn-ghost btn-sm', 'Sign out'); out.type = 'button';
     out.addEventListener('click', function () { S.clear(); token = null; if (started) { location.href = location.pathname; } else { clear(bar); signInForm(); } });
-    // renewsOn comes only with a monthly maths plan of one's own. A Prep Pass has nothing to manage, and the billing page would only fail.
+    // renewsOn comes only with a monthly maths plan of one's own. A pass has nothing to manage, and the billing page would only fail.
     if (st.renewsOn) wrap.appendChild(manage);
     wrap.appendChild(out);
     bar.appendChild(wrap);
@@ -128,9 +130,9 @@
     if (bar) clear(bar);
     var card = el('div', 'card mx-card');
     var lapsed = st.status === 'past_due' || st.status === 'unpaid';
-    card.appendChild(el('span', 'tag', lapsed ? 'Payment needed' : 'Prep Pass'));
-    card.appendChild(el('h3', null, lapsed ? 'Your last payment did not go through' : 'Case Math Mastery is part of the Prep Pass'));
-    if (!lapsed) card.appendChild(el('p', 'muted', 'One Mada AI Prep Pass, from $' + PASS_FROM + ', includes the drills, case interviews and Mada Academy.'));
+    card.appendChild(el('span', 'tag', lapsed ? 'Payment needed' : 'Mada Academy'));
+    card.appendChild(el('h3', null, lapsed ? 'Your last payment did not go through' : 'Case Math Mastery is part of Mada Academy'));
+    if (!lapsed) card.appendChild(el('p', 'muted', 'Mada Academy is $' + PASS_FROM + ' for 90 days: every lesson, video and exercise, and these drills. The passes add mock interviews.'));
     if (lapsed) {
       card.appendChild(el('p', null, 'Update your payment details to get your access back. Nothing else changes.'));
       var fix = el('button', 'btn btn-primary', 'Update billing'); fix.type = 'button';
@@ -138,13 +140,13 @@
       card.appendChild(fix);
     } else {
       if (q.get('canceled') === '1') card.appendChild(el('p', 'rp-disclaimer', 'Checkout was cancelled. You have not been charged.'));
-      if (st.status === 'canceled' || st.status === 'incomplete_expired') card.appendChild(el('p', null, 'Your earlier subscription has ended. A Prep Pass gets you back to where you left off.'));
+      if (st.status === 'canceled' || st.status === 'incomplete_expired') card.appendChild(el('p', null, 'Your earlier subscription has ended. Mada Academy gets you back to where you left off.'));
       var ul = el('ul');
       ['Timed questions on growth, margins, breakeven, payback, compound growth, market sizing, mix and unit economics.',
        'Three difficulty levels plus a random mix, with a worked solution after every question.',
        'Practise as often as you like, whenever you like.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
       card.appendChild(ul);
-      var go = el('a', 'btn btn-primary', 'See Prep Pass plans'); go.href = PRICING;
+      var go = el('a', 'btn btn-primary', 'See prices'); go.href = PRICING;
       card.appendChild(go);
       var terms = el('p', 'muted small');
       terms.appendChild(document.createTextNode('One payment, nothing renews. See the '));

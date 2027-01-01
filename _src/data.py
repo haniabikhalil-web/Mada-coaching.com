@@ -2,6 +2,7 @@
 
 # ---------------------------------------------------------------- services
 # ai: price string, or None when expert-only
+# per, length, pays, use, cta: how the price is charged, how long a session is, how often you pay, how long you have to use it, and the button.
 STAGES = [
     {
         'svc_line': 'Decide where and how to compete.', 'id': 'position', 'num': '01', 'name': 'Position', 'phase': 'get',
@@ -9,7 +10,7 @@ STAGES = [
         'bullets': ['Target firms and roles', 'CV and LinkedIn', 'Your story'],
         'icon': 'search',
         'services': [
-            {'key': 'career-strategy', 'outcome': 'A target list of firms, offices and level you can act on, and application materials that read like consulting.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Candidates deciding where to apply, or whose CV does not yet read like consulting.', 'name': 'Career &amp; Positioning Strategy',
+            {'key': 'career-strategy', 'length': '60 minutes', 'pays': 'One payment', 'cta': 'Book a Session', 'outcome': 'A target list of firms, offices and level you can act on, and application materials that read like consulting.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Candidates deciding where to apply, or whose CV does not yet read like consulting.', 'name': 'Career &amp; Positioning Strategy',
              'desc': 'Build the strategy before you apply: where to aim, at what level, and how your experience should read. Your CV, cover letter and LinkedIn are reviewed live in the session.',
              'includes': ['60-minute 1:1 session', 'Target firms, offices and entry level', 'Live CV review', 'Cover letter and LinkedIn guidance', 'Written next steps'],
              'expert': '$100', 'ai': '$60'},
@@ -21,7 +22,7 @@ STAGES = [
         'bullets': ['Networking strategy', 'Referrals', 'Applications'],
         'icon': 'people',
         'services': [
-            {'key': 'apply-network', 'outcome': 'A referral and outreach plan for each target firm, with messages ready to send.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Candidates ready to apply who want referrals and a plan for each firm.', 'name': 'Application &amp; Networking Strategy',
+            {'key': 'apply-network', 'length': '60 minutes', 'pays': 'One payment', 'cta': 'Book a Session', 'outcome': 'A referral and outreach plan for each target firm, with messages ready to send.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Candidates ready to apply who want referrals and a plan for each firm.', 'name': 'Application &amp; Networking Strategy',
              'desc': 'Who to contact at each firm, how to ask, and where a referral will make the difference. Then a plan to work through it.',
              'includes': ['60-minute 1:1 session', 'Referral and outreach plan by firm', 'Message templates', 'Application timeline'],
              'expert': '$100', 'ai': '$60'},
@@ -33,7 +34,7 @@ STAGES = [
         'bullets': ['Case and fit mocks', 'Offer evaluation', 'Negotiation'],
         'icon': 'check',
         'services': [
-            {'key': 'mock', 'outcome': 'Interviews that feel like the real thing, feedback you can act on, and a plan for the offer when it comes.', 'format': '1 &times; 60-min session &middot; or a four-session package', 'best': 'Candidates with interviews coming up, or holding an offer they want to check before accepting.', 'name': 'Interview &amp; Offer Preparation',
+            {'key': 'mock', 'length': '60 minutes', 'pays': 'One payment', 'cta': 'Book a Session', 'outcome': 'Interviews that feel like the real thing, feedback you can act on, and a plan for the offer when it comes.', 'format': '1 &times; 60-min session &middot; or a four-session package', 'best': 'Candidates with interviews coming up, or holding an offer they want to check before accepting.', 'name': 'Interview &amp; Offer Preparation',
              'desc': 'Case and fit mocks run the way your target firm runs them, by someone who has interviewed candidates for real. Tell us at booking what you want: interview practice, written or presentation cases, or help reading and negotiating an offer.',
              'includes': ['60-minute session, case or fit', 'Detailed feedback and your priorities', 'Written and presentation cases where relevant', 'Offer and level review, package benchmarking', 'Negotiation plan and rehearsal', 'Check-ins between sessions on the package'],
              'expert': '$200', 'ai': '$100',
@@ -46,17 +47,20 @@ STAGES = [
         'bullets': ['Onboarding', 'Performance and reviews', 'Promotion'],
         'icon': 'chart',
         'services': [
-            {'key': 'membership', 'outcome': 'Navigate consulting, perform better, and progress in your career.', 'format': '60-min session &middot; monthly, cancel any time', 'best': 'Consultants who want ongoing guidance to succeed and grow within consulting.', 'name': 'Career Mentorship',
+            {'key': 'membership', 'length': '60 minutes a month', 'pays': 'Every month until you cancel', 'per': '/month', 'outcome': 'Navigate consulting, perform better, and progress in your career.', 'format': '60-min session &middot; monthly, cancel any time', 'best': 'Consultants who want ongoing guidance to succeed and grow within consulting.', 'name': 'Career Mentorship',
              'desc': 'Get an independent perspective on staffing opportunities, project challenges, performance reviews, feedback, promotions, and longer-term career decisions.',
-             'includes': ['One 60-minute mentor session each month', 'Staffing and project check-ins', 'Performance review preparation', 'Promotion guidance'],
-             'expert': '$50', 'ai': None, 'cta': 'Book a mentorship session'},
-            {'key': 'progress-session', 'outcome': 'Plan your next career move beyond consulting.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Consultants considering leaving consulting or evaluating their next career move.', 'name': 'Consulting Exit Strategy',
+             'includes': ['One 60-minute mentor session each month (unused sessions do not roll over)', 'Staffing and project check-ins', 'Performance review preparation', 'Promotion guidance'],
+             'expert': '$50', 'ai': None, 'cta': 'Subscribe'},
+            {'key': 'progress-session', 'length': '60 minutes', 'pays': 'One payment', 'cta': 'Book a Session', 'outcome': 'Plan your next career move beyond consulting.', 'format': '1 &times; 60-min 1:1 session', 'best': 'Consultants considering leaving consulting or evaluating their next career move.', 'name': 'Consulting Exit Strategy',
              'desc': 'Explore exit opportunities, identify transferable skills, position your experience, and prepare for a transition into industry, corporate strategy, or other roles.',
-             'includes': ['60-minute 1:1 career transition session'],
+             'includes': ['60-minute 1:1 session', 'Exit opportunities that fit your experience', 'Your transferable skills and how to position them', 'Preparing for a move into industry, corporate strategy or another role'],
              'expert': '$100', 'ai': None},
         ],
     },
 ]
+
+# The booking page (TidyCal) adds this to the price shown on the site. Customers pay it (Hani, 27 Dec 2026).
+PACKAGE_VALID = 'Use within 6 months'
 
 FULL_JOURNEY = {
     'key': 'full-journey', 'outcome': 'One coherent campaign, from target list to negotiated offer, with the same coach throughout.', 'expert': '$800', 'ai': '$450', 'saving': 'Save 25% vs booking separately',
@@ -294,12 +298,12 @@ def faq_full(url):
          'One of our experienced coaches, every one vetted by the Mada team. We match each candidate to a coach based on your target firms, your level and what you need. If you have a preference, say so on the intro call.'),
         ('What happens on the free intro call?',
          'Twenty minutes, no charge and no obligation. You tell us where you are and what you&rsquo;re targeting. We tell you where to start, or tell you honestly if we&rsquo;re not the right help.'),
-        ('What&rsquo;s the difference between Mada Coaching and Mada AI?',
-         f'Mada Coaching offers personalised 1:1 guidance from experienced consultants and interviewers, tailored to your career goals. <a href="{url("ai")}">Mada AI</a> provides self-serve tools to practise case interviews (with fit interviews coming soon), sharpen your skills, and receive structured feedback at your own pace.'),
-        ('Which Mada AI tools are available?',
-         f'<a href="{url("ai")}">Mada AI</a> is already live! Mada Academy, Case Interviews, Case Math Mastery and the Readiness Assessment are available now.'),
+        ('What are Mada Academy, Mada AI Interviews and Mada Experts?',
+         f'<a href="{url("academy")}">Mada Academy</a> teaches you how to solve cases. <a href="{url("ai")}">Mada AI Interviews</a> lets you practise case and fit interviews out loud and scores each one. <a href="{url("expert")}">Mada Experts</a> is one-to-one coaching from experienced consultants and interviewers. One <a href="{url("pricing")}">pass</a> opens the first two, and the Complete Pass includes expert sessions.'),
+        ('What can I try for free?',
+         f'One short AI interview with a report, the first two Academy lessons, your first story with Nour and the <a href="{url("ai/readiness")}">readiness check</a>. The readiness check needs no account. For the rest you need an account, not a card.'),
         ('How long are sessions?',
-         'Most sessions run 60 minutes. A mock interview is a 60-minute realistic interview followed by detailed feedback.'),
+         'Sessions run 60 minutes. In an interview session that covers a realistic case or fit interview and your feedback.'),
         ('Can I book one service, or combine them?',
          'Both. Every service stands on its own, and most candidates combine two or three. If you want the whole process handled as one engagement, that&rsquo;s the Full Journey.'),
         ('My interview is next week. Can you still help?',
@@ -311,7 +315,7 @@ def faq_full(url):
         ('Can I work with Mada from outside the UAE?',
          'Yes. Coaching is online. We&rsquo;re built around Middle East recruiting and open to candidates anywhere, and we schedule across time zones.'),
         ('How do I pay?',
-         'Payments are processed securely through Stripe. You can book coaching sessions through Mada&rsquo;s online booking system or purchase Mada AI services directly on our website. For coaching packages or personalised support, our team will guide you through the booking and payment process.'),
+         'Payments are processed securely through Stripe. You can book coaching sessions through Mada&rsquo;s online booking system or buy Mada Academy and our passes directly on our website. For coaching packages or personalised support, our team will guide you through the booking and payment process.'),
         ('Do you guarantee an offer?',
          'No, and you should be cautious of anyone who does. We have no role in any employer&rsquo;s hiring decision. What we improve is how well prepared and positioned you are when it&rsquo;s made.'),
         ('What is your cancellation policy?',

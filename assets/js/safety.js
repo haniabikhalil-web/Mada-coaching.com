@@ -9,6 +9,8 @@
 //
 // The report carries a fixed stage name and the page path, nothing else. The server emails the team at most once per stage every six hours.
 (function () {
+  // The database is in Frankfurt. Without this, someone in the Gulf gets a server in Mumbai and every read crosses the world twice.
+  function near(p) { return p.indexOf('/functions/') === 0 ? p + '?forceFunctionRegion=eu-central-1' : p; }
   var app = document.querySelector('[data-api][data-key][id$="-app"]');
   var told = {}, shown = false, timer = null;
 
@@ -22,7 +24,7 @@
     try {
       var s = window.MadaSession && window.MadaSession.load();
       if (!app || !s) return;
-      fetch(app.getAttribute('data-api').replace(/\/+$/, '') + '/functions/v1/prep-access', {
+      fetch(app.getAttribute('data-api').replace(/\/+$/, '') + near('/functions/v1/prep-access'), {
         method: 'POST', keepalive: true,
         headers: { 'content-type': 'application/json', apikey: app.getAttribute('data-key'), authorization: 'Bearer ' + s.token },
         body: JSON.stringify({ action: 'report_problem', stage: stage, page: location.pathname })
