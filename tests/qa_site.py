@@ -55,7 +55,7 @@ for p in sorted(pages):
                 bad('anchor', f'{here} -> {h} (no #{frag} there)')
 
 print('== metadata')
-PUBLIC = {'/', '/how-it-works/', '/expert/', '/academy/', '/ai/', '/pricing/', '/coaches/', '/about/', '/resources/', '/book/',
+PUBLIC = {'/', '/how-it-works/', '/expert/', '/academy/', '/ai/', '/pricing/', '/coaches/', '/about/', '/resources/', '/book/', '/ai/readiness/', '/see-mada/', '/see-mada/sample-report/',
           '/privacy/', '/terms/', '/refunds/', '/cookies/'}
 sitemap = set(re.findall(r'<loc>https?://[^/]+(/[^<]*)</loc>', open(os.path.join(ROOT, 'sitemap.xml')).read()))
 for p in sorted(pages):

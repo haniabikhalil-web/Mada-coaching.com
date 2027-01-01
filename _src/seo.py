@@ -31,8 +31,8 @@ def organization():
         'url': _url(),
         'email': C.EMAIL,
         'logo': _url('assets/img/og.png'),
-        'description': ('Consulting career coaching: Mada Academy to learn case solving, Mada AI Interviews to practise '
-                        'interviews, and one-to-one coaching from experienced consultants and interviewers.'),
+        'description': ('Consulting interview preparation built around Middle East recruiting: Mada Academy to learn case solving, '
+                        'Mada AI Interviews to practise interviews, and one-to-one coaching from experienced consultants.'),
         'founder': {'@type': 'Person', 'name': 'Hani Abi Khalil'},
     }
 
@@ -60,6 +60,15 @@ def breadcrumb(path, name):
             {'@type': 'ListItem', 'position': 2, 'name': name, 'item': _url(path + '/')},
         ],
     }
+
+
+def crumbs(path, name, parent=None):
+    """A page whose only structured data is where it sits. parent: (path, name) for a page one level down."""
+    b = breadcrumb(path, name)
+    if parent:
+        b['itemListElement'].insert(1, {'@type': 'ListItem', 'position': 2, 'name': parent[1], 'item': _url(parent[0] + '/')})
+        b['itemListElement'][2]['position'] = 3
+    return _block({'@context': 'https://schema.org', '@graph': [b]})
 
 
 def academy(modules, lessons, videos, exercises, price):

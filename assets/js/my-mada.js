@@ -447,7 +447,7 @@
       if (h) h.classList.add('mm-compact');
     } else {
       t.textContent = 'Everything you have with Mada, in one place.';
-      l.textContent = 'Sign in once to see your Case Math Mastery, your Case Interviews and your reports, and to see how long you have left.';
+      l.textContent = 'Sign in once for your Academy lessons, interviews and reports, stories, readiness results and expert sessions, and to see what is left on your pass.';
       if (h) h.classList.remove('mm-compact');
     }
     l.hidden = false;

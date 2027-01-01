@@ -87,7 +87,7 @@ server.listen(0, async () => {
 
   const good = await run(browser, port, false);
   check('a whole assessment draws the hub', good.got.heading, 'Your readiness');
-  check('with all of its sections', good.got.sections, 4);
+  check('with all of its sections, what would help included', good.got.sections, 5);
   check('and no page errors', good.errors, []);
 
   const bad = await run(browser, port, true);

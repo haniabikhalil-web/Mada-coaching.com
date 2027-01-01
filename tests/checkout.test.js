@@ -155,7 +155,7 @@ async function run(browser, port) {
     check('phone bar', `${page}: hidden at the top`, !(await bar.isVisible()));
     const y = await v.p.evaluate(s => document.querySelector(s).getBoundingClientRect().top / innerHeight, zone);
     check('phone bar', `${page}: the prices start within one screen of the top`, y <= 1.05, y);
-    const mid = { '/academy/': '#curriculum .section-head', '/ai/': '#compare h2', '/expert/': '.journey' }[page];
+    const mid = { '/academy/': '#curriculum .section-head', '/ai/': '#compare h2', '/expert/': '#matching h2' }[page];
     await at(mid);
     check('phone bar', `${page}: there in the middle of the page, with a way to buy`, await bar.isVisible() && (await bar.locator('a').getAttribute('href')).endsWith(to));
     await at('.recap .btn');

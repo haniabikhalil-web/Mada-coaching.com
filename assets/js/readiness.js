@@ -352,6 +352,43 @@
     if (d.fit.note) box.appendChild(el('p', 'muted', d.fit.note));
     return box;
   }
+  // ---------------------------------------------------------------- what would help, from these scores
+  // One product for each of the first priorities, always with its free first step, at most three. Priorities come from the server, in order; the
+  // prices come from the site's price list. Nothing is suggested when there is nothing to work on.
+  var HELP = {
+    app_materials: 'position', app_network: 'connect', fit_interview: 'stories',
+    problem_solving: 'case', quantitative_skills: 'case', business_acumen: 'case', impact_execution: 'case', communication: 'case'
+  };
+  function helpFor(v) {
+    var P = (window.MadaPricing || {}).passes || {}, iv = v.scores.headline.interview.score, done = v.scores.evidence.interviews, out = [], seen = {};
+    function price(id) { return P[id] ? P[id].name + ', $' + P[id].price : ''; }
+    function push(id, x) { if (!seen[id] && out.length < 3) { seen[id] = 1; x.id = id; out.push(x); } }
+    v.roadmap.priorities.forEach(function (p) {
+      var k = HELP[p.id];
+      if (k === 'case' && iv !== null && iv < 50) push('academy', { icon: 'cap', name: 'Mada Academy', why: p.label + ' is the first thing to build. The Academy teaches it from the start.', act: 'Read two lessons free', href: URLS.academy, then: price('academy90') });
+      else if (k === 'case') push('interviews', { icon: 'interview', name: 'Mada AI Interviews', why: p.label + ' gets better with practice. A scored interview also checks whether your answers here match how you perform.', act: done ? 'Take another interview' : 'Take a free interview', href: URLS.case_interview, then: price('essential90') + ', with the Academy included' });
+      else if (k === 'stories') push('stories', { icon: 'bookmark', name: 'Craft Your Stories', why: 'Fit questions are on your list. Nour helps you turn what you have done into answers that hold up.', act: 'Build a story free', href: '../stories/', then: 'In every pass, from $' + (P.essential90 ? P.essential90.price : '') });
+      else if (k) push(k, { icon: 'coach', name: k === 'position' ? 'A positioning session' : 'A networking session', why: p.label + ' is easier with someone who knows what firms look for.', act: 'See the session', href: URLS.expert + (k === 'position' ? '#position' : '#connect'), then: 'One payment, with a Mada expert' });
+    });
+    if (iv !== null && iv >= 70) push('mock', { icon: 'coach', name: 'A mock with a Mada expert', why: 'You are close. A live mock shows what a person notices that a score does not.', act: 'See the session', href: URLS.expert + '#land', then: 'One payment, with a Mada expert' });
+    return out;
+  }
+  function helpSection(v) {
+    var list = helpFor(v);
+    if (!list.length) return null;
+    var sec = el('section', 'rd-section rd-help'), ul = el('ul', 'rd-help-l');
+    add(sec, el('h3', null, 'What would help you most'), el('p', 'muted', 'Based on your first priorities. Each one starts free or with a single session.'));
+    list.forEach(function (x) {
+      var li = el('li'), body = el('div'), a = link(x.act, x.href, 'btn btn-ghost btn-sm');
+      a.addEventListener('click', function () { track('readiness_recommendation_click', { context: x.id }); });
+      add(body, el('b', null, x.name), el('p', null, x.why), x.then ? el('p', 'muted rd-help-p', x.then) : null);
+      if (UI && UI.iconBox) li.appendChild(UI.iconBox(x.icon));
+      add(li, body, a); ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    track('readiness_recommendation_shown', { context: list[0].id });
+    return sec;
+  }
   function reportBody(v) {
     var frag = el('div', 'rd-report');
     var g = el('div', 'rd-gauges');
@@ -359,7 +396,7 @@
     add(g, gauge('Application readiness', h.application, 'CV, outreach and firm knowledge. Based on your answers.'),
       gauge('Interview readiness', h.interview, v.scores.evidence.basis === 'questionnaire_only' ? 'Case and fit interviews. Based on your answers so far.' : 'Case and fit interviews. Your answers plus scored interviews.'));
     frag.appendChild(g);
-    add(frag, insights(v), honesty(v));
+    add(frag, insights(v), helpSection(v), honesty(v));
     var comp = el('section', 'rd-section'); comp.appendChild(el('h3', null, 'Your skills in detail'));
     var r = radar(v.scores); if (r) comp.appendChild(r);
     var grid = el('div', 'rd-comps'); v.scores.competencies.forEach(function (c) { grid.appendChild(compCard(c, BLURB)); }); comp.appendChild(grid);

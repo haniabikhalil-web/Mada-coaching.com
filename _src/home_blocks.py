@@ -1,4 +1,4 @@
-"""Homepage blocks: the three products, the continuous improvement cycle, the worked example and the starting-point picker.
+"""Homepage blocks: the free start, the three products, the continuous improvement cycle, the product previews and the starting-point picker.
 
 Kept apart from pages.py because these are the pieces the homepage is built from and they are long. Every count quoted here comes
 from academy_data.py (the live Academy catalogue) or from data.COACHES, so nothing on the homepage is a figure nobody can check.
@@ -116,23 +116,39 @@ def cycle(u, icon, arrow):
 
 
 # ---------------------------------------------------------------- the worked example
-EXAMPLE = [
-    ('Learn', 'Mada Academy', 'Reads the profitability lesson and watches the video on revenue and cost drivers.'),
-    ('Practise', 'Mada AI Interviews', 'Sits a profitability case interview with an AI interviewer, start to finish, out loud.'),
-    ('Identify gaps', 'Mada AI Interviews', 'Structure held up. Costs were not broken down, contribution margin was wrong, and the "so what" never came.'),
-    ('Improve', 'Mada Academy', 'Back to cost structures and contribution margin: the lesson, the video, the exercise, then Case Math for the arithmetic.'),
-    ('Refine', 'Mada Experts', 'Optional: a mock with a coach who has interviewed candidates for real, to pressure-test the fix.'),
-    ('Practise again', 'Mada AI Interviews', 'A second case of the same type, and a report to compare against the first.'),
-]
+# ---------------------------------------------------------------- four ways to start, all free
+def free_start(u, icon, intro):
+    """The four free things, side by side, each with what it takes: time, an account, a microphone. "Get started for free" leads here."""
+    cards = [
+        ('search', 'Check your readiness', 'Answer questions on your applications, cases and fit. Your report says what to work on first.', '10 minutes', 'No account', u('ai/readiness'), '', 'Take the assessment', 'free_readiness'),
+        ('book', 'Read two Academy lessons', 'What a case interview is and how to open one, with exercises that are marked.', 'At your pace', 'Free account', u('ai/learn'), '', 'Open the lessons', 'free_lessons'),
+        ('mic', 'Take an AI case interview', 'A short case out loud with Tatiana, our AI interviewer, and a scored report afterwards.', 'About 12 minutes', 'Free account and a microphone', u('ai/case-practice/start'), '', 'Start the interview', 'free_interview'),
+        ('chat', 'Talk to us', 'Tell us where you are. We will say where to start, or that we are not the right help.', '20 minutes', 'By video call', intro or u('book'), ' target="_blank" rel="noopener"' if intro else '', 'Book the call', 'free_call'),
+    ]
+    html = ''.join(f'''<article class="fs-card">{icon(ic)}<h3>{t}</h3><p>{d}</p>
+  <p class="fs-need"><span>{when}</span><span>{need}</span></p>
+  <a class="btn btn-{'primary' if i == 0 else 'ghost'} btn-sm" href="{href}"{ext} data-lp="{track}">{cta}</a></article>''' for i, (ic, t, d, when, need, href, ext, cta, track) in enumerate(cards))
+    return f'''<section class="bg-mist" id="free"><div class="wrap">
+  <div class="section-head reveal"><h2>Start free, in any order.</h2>
+    <p class="lede">No card needed for any of these. Not sure which? The readiness check will tell you.</p></div>
+  <div class="fs-cards">{html}</div>
+</div></section>'''
 
 
-def example(icon):
-    rows = ''.join(f'''<li class="ex-step reveal"><span class="ex-n">{i + 1}</span>
-  <div><p class="ex-k">{stage} &middot; <em>{where}</em></p><p class="ex-d">{what}</p></div></li>''' for i, (stage, where, what) in enumerate(EXAMPLE))
-    return f'''<section id="example"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">What that looks like</p><h2>From a weakness to a strength</h2>
-    <p class="lede">A candidate who structures well but comes apart on profitability maths. Illustrative, and the path is the one the platform actually supports.</p></div>
-  <ol class="ex-steps">{rows}</ol>
+# ---------------------------------------------------------------- the product itself, in one row
+def in_action(ctx, icon):
+    """Real screens of a real interview, leading to the page that shows the rest. Takes the place of a made-up example."""
+    import see_mada as S
+    u = ctx.url
+    v = C.SAMPLE_VIDEO
+    return f'''<section id="in-action"><div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">See Mada in action</p><h2>Look before you sign up.</h2>
+    <p class="lede">A lesson video, a real practice interview and the report it produced.</p></div>
+  <div class="ia-row">
+    <a class="ia-card" href="{u('see-mada#academy')}" data-lp="see_video"><img src="{ctx.asset(v["poster"])}" alt="A frame from a Mada Academy video on company value" width="1280" height="720" loading="lazy"><b>Watch part of a lesson</b><span>{v["seconds"]} seconds of an Academy video, and a question to try</span></a>
+    <a class="ia-card" href="{u('see-mada#interview')}" data-lp="see_interview"><div class="ia-vis"><p class="sm-t"><b>Tatiana</b>The university raises the permit to USD 1,200 a month. Does that change your advice?</p></div><b>Read a real interview</b><span>What the interviewer asks, and how a candidate answers</span></a>
+    <a class="ia-card" href="{u('see-mada/sample-report')}" data-lp="see_report"><div class="ia-vis"><ul class="mai-score">{S.score_rows()}</ul></div><b>Open the report</b><span>Scores, evidence, stronger answers and what to practise next</span></a>
+  </div>
 </div></section>'''
 
 
