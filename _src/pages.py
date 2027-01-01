@@ -1287,7 +1287,7 @@ def ai_account():
 <section>
   <div class="wrap narrow">
     <div id="account-app" data-api="{cfg_url}" data-key="{cfg_key}" data-maths="{maths}"
-         data-maths-url="{u('ai/maths')}" data-start="{u('ai/case-practice/start')}" data-reports="{u('ai/reports')}" data-book="{u('expert')}" data-learn="{u('ai/learn')}" data-pricing="{u('pricing')}" data-email="{C.EMAIL}" data-catalog="{catalog}" aria-live="polite">
+         data-maths-url="{u('ai/maths')}" data-start="{u('ai/case-practice/start')}" data-reports="{u('ai/reports')}" data-report="{u('ai/report')}" data-sample="{u('see-mada/sample-report')}" data-book="{u('expert')}" data-learn="{u('ai/learn')}" data-pricing="{u('pricing')}" data-email="{C.EMAIL}" data-catalog="{catalog}" aria-live="polite">
       <noscript><p>This page needs JavaScript.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>
@@ -1308,7 +1308,7 @@ def ai_account():
 '''
     page('ai/account', 'My Mada',
          'Your Academy progress, interviews and reports, stories, readiness and expert sessions, in one place.',
-         body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/upgrade-modal.js', 'js/mada-ui.js', 'js/ai-session.js', 'js/my-profile.js', 'js/my-mada.js'))
+         body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/upgrade-modal.js', 'js/mada-ui.js', 'js/ai-session.js', 'js/my-profile.js', 'js/my-hub.js', 'js/my-mada.js'))
 
 
 # ---------------------------------------------------------------- Mada team dashboard (coach accounts only; the database refuses everyone else)
