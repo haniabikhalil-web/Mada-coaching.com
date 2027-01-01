@@ -35,6 +35,14 @@ def more_coaches_card(ctx, n):
 </a>'''
 
 
+def face_row(ctx):
+    """Real coaches' faces and one line, under the buttons of the home hero. The firms are the ones the Coaches page names."""
+    pool = [next(c for c in COACHES if c['name'] == n) for n in HOME_COACHES]
+    imgs = ''.join(f'<img src="{ctx.asset("img/" + c["photo"])}" alt="" width="52" height="52">' for c in pool if c.get('photo'))
+    return (f'<a class="hero-faces" href="{ctx.url("coaches")}" data-lp="hero_coaches"><span class="hero-faces-row" aria-hidden="true">{imgs}</span>'
+            '<span>Our coaches have worked at firms including McKinsey, BCG, Bain, Kearney, Oliver Wyman and Strategy&amp;.</span></a>')
+
+
 def coaches_section(ctx, cls=''):
     """A few coaches and the way to all of them: the same block on the home page and on Mada Experts."""
     return f'''<section id="meet-the-coaches"{f' class="{cls}"' if cls else ''}><div class="wrap">
@@ -43,7 +51,7 @@ def coaches_section(ctx, cls=''):
       <h2>Coaches who have been hired, and have done the hiring</h2>
       <p class="lede">Consultants from the firms you are applying to, who have sat on the interviewer&rsquo;s side of the table.</p>
     </div>
-    <div class="grid g3">{coach_cards(ctx, HOME_COACHES)}{more_coaches_card(ctx, len(COACHES) - len(HOME_COACHES))}</div>
+    <div class="grid g3 coach-strip">{coach_cards(ctx, HOME_COACHES)}{more_coaches_card(ctx, len(COACHES) - len(HOME_COACHES))}</div>
 </div></section>'''
 
 
@@ -99,14 +107,15 @@ def text_link(label, href, track='', extra=''):
     return f'<a class="link-more" href="{href}"{t}{extra}>{label}</a>'
 
 
-def feedback_cards():
+def feedback_cards(names=None):
     """Candidate feedback in the same card as the Mada AI candidate experiences: initial, name, where from, what they said, who coached them.
     Where every piece of feedback shares the same role ("Consulting candidate"), the card shows only the country and the section says the role once.
     A long piece of feedback takes the full row so one tall card does not stretch its neighbours into empty space."""
-    roles = {loc.split(' &middot; ')[0] for _q, _n, loc, _c in TESTIMONIALS}
+    pool = [t for t in TESTIMONIALS if names is None or t[1] in names]
+    roles = {loc.split(' &middot; ')[0] for _q, _n, loc, _c in pool}
     shared = len(roles) == 1
     out = []
-    for q, n, loc, coaches in TESTIMONIALS:
+    for q, n, loc, coaches in pool:
         tag = loc.split(' &middot; ', 1)[1] if shared and ' &middot; ' in loc else loc
         wide = ' fb-wide' if len(plain(q)) > 420 else ''
         by = (f'<div class="fb-by"><span>Coached by</span><ul class="lp-chips">{"".join(f"<li>{c}</li>" for c in coaches)}</ul></div>'
@@ -171,48 +180,44 @@ def home_ai_tools():
     return tools
 
 
+# Three of the candidates on the Coaches page: the whole list stays there.
+HOME_STORIES = ('Abdulaziz', 'Joseph', 'Rebecca')
+
+
 def home():
     import home_blocks as H
     ctx = Ctx('')
     u = ctx.url
     arrow = '<span class="arrow" aria-hidden="true">&rarr;</span>'
+    free = bool(C.FREE_FIRST_LIVE)
+    try_it = 'Try a free interview' if free else 'Practise an interview'
 
-    hero = f'''<header class="subhero"><div class="wrap">
-  <p class="eyebrow">Mada Academy &middot; Mada AI Interviews &middot; Mada Experts</p>
-  <h1 class="h1-lines"><span>Learn smarter.</span> <span>Practise better.</span> <span>Interview confidently.</span></h1>
-  <p class="lede">Learn the fundamentals, practise realistic interviews and get guidance from experienced consultants, all in one place.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="get_started">Get started for free</a><a class="btn btn-ghost" href="#pillars">Explore Mada</a>{intro_btn(ctx, 'btn-text')}</div>
+    hero = f'''<header class="subhero home-hero"><div class="wrap">
+  <h1>Prepare for consulting interviews with people who have run them.</h1>
+  <p class="lede">Learn the method, practise out loud with an AI interviewer, then work one to one with a consultant.</p>
+  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/case-practice/start')}" data-lp="free_interview">{try_it}</a><a class="btn btn-ghost" href="#pillars">Explore Mada</a>{intro_btn(ctx, 'btn-text')}</div>
+  {face_row(ctx)}
 </div></header>'''
 
-    coaches = coaches_section(ctx)
+    coaches = coaches_section(ctx, 'bg-mist')
 
     stories = f'''<section><div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">In their words</p><h2>Real people. Real progress.</h2>
-      <p class="lede">Feedback from consulting candidates, and the coaches who worked with them.</p></div>
-    <div class="lp-persons fb-grid">{feedback_cards()}</div>
-</div></section>'''
-
-    journey = f'''<section><div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow">Where you are in your career</p>
-      <h2>From your first application to your next career move</h2>
-      <p class="lede">Four stages, and all three products support you across them.</p>
-    </div>
-    {journey_block(ctx)}
-    <p class="lp-foot reveal">Each stage links to the Mada Experts services built for it. Learning and practice run alongside all four.</p>
+    <div class="section-head reveal"><h2>What candidates say</h2></div>
+    <div class="lp-persons fb-grid fb-three">{feedback_cards(HOME_STORIES)}</div>
+    <p class="lp-foot reveal">{text_link('Read more, and meet the coaches', u('coaches'), 'home_stories')}</p>
 </div></section>'''
 
     close = f'''<section class="tight"><div class="wrap">
   <div class="cta-band reveal">
-    <h2>Your consulting journey starts here.</h2>
-    <p>Learn at your own pace, practise with confidence, and get expert guidance whenever you need it.</p>
-    <div class="btn-row"><a class="btn btn-light" href="{u('ai/learn')}" data-lp="get_started_end">Get started for free {arrow}</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
+    <h2>{'Your first interview is free.' if free else 'Practise one interview.'}</h2>
+    <p>{'One short case with Tatiana, about 12 minutes, then a scored report. No card needed.' if free else 'A spoken case, then a scored report.'}</p>
+    <div class="btn-row"><a class="btn btn-light" href="{u('ai/case-practice/start')}" data-lp="free_interview_end">{try_it} {arrow}</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
     <span class="sun" aria-hidden="true"></span>
   </div>
 </div></section>'''
 
-    body = (hero + H.credibility(icon) + H.pillars(u, icon, arrow) + H.cycle(u, icon, arrow) + H.example(icon)
-            + journey + H.start_picker(u, arrow) + coaches + stories + close)
+    body = (hero + H.credibility(icon) + H.pillars(u, icon, arrow) + coaches + stories + H.cycle(u, icon, arrow)
+            + H.start_picker(u, arrow) + close)
     page('', 'Consulting interview prep &amp; career coaching | Mada Coaching',
          'Learn case solving with Mada Academy, practise with Mada AI Interviews and get one-to-one coaching from '
          'experienced consultants and official interviewers.',
@@ -791,7 +796,7 @@ def ai():
                      'Practise realistic consulting case interviews set to your level and preparation needs.',
                      [('Case and fit interviews' if fit else 'Case interviews') + ' with AI interviewers', 'Three difficulty levels for case interviews',
                       'Fit practice from one question to a full interview' if fit else 'Fit and behavioural interviews are coming soon'],
-                     'First interview free, then 15 in the Essential Pass' if free_first else 'In every pass',
+                     'First case interview free, then 15 case or fit in the Essential Pass' if free_first else 'In every pass',
                      btn('Start a case interview', start, 'start_case_card', True)
                      + (btn('Start a fit interview', u('ai/fit-interview'), 'fit_interview_card') if fit else ''),
                      text_link('Learn the method first in Mada Academy', u('academy'), 'academy_card'))
@@ -1245,7 +1250,7 @@ def product_catalog(u):
     maths_live = bool(C.MATHS_PAID_LIVE and C.SUPABASE_PUBLISHABLE_KEY)
     return [
         dict(id='pass', kind='plan', name='Mada passes', icon='unlimited', status='live', href=u('pricing'),
-             cta='See prices', price=f'From ${C.ACADEMY_PRICE_USD}, one payment',
+             cta='See prices', price=f'From ${C.ESSENTIAL_PRICE_USD}, one payment',
              text='Mada Academy and Mada AI Interviews together. 90 days, and nothing renews.'),
         dict(id='readiness', kind='product', name='Readiness Assessment', icon='gauge', status=status(C.READINESS_LIVE), href=u('ai/readiness'),
              cta='Take the assessment', price='Free',
@@ -1381,12 +1386,21 @@ def ai_start():
                    'var h=document.getElementById("cs-title");h.textContent=n;h.parentNode.querySelector(".eyebrow").textContent="Checkout";'
                    'document.getElementById("cs-lede").textContent="Sign in, then pay on Stripe\u2019s secure page.";document.title="Checkout: "+n+" | Mada Coaching";'
                    'document.documentElement.classList.add("is-checkout")})()')
+    # Someone new, with no plan in the link, is here for the free interview: say so, and what it takes, before asking for an email.
+    # Once they are signed in the page speaks for itself, so the usual heading comes back.
+    welcome = ('(function(){var S="mada_ai_session",h=document.getElementById("cs-title"),l=document.getElementById("cs-lede"),a=h.textContent,b=l.textContent;'
+               'function inn(){try{return !!localStorage.getItem(S)}catch(e){return false}}'
+               'if(/[?&](plan|subscribe|paid|cancelled|case)=/.test(location.search)||inn())return;'
+               'h.textContent="Your first interview is free";'
+               'l.textContent="A short case, out loud, with Tatiana. About 12 minutes, then a scored report. No card, just a microphone and a quiet place.";'
+               'document.addEventListener("DOMContentLoaded",function(){var o=new MutationObserver(function(){if(inn()){h.textContent=a;l.textContent=b;o.disconnect()}});'
+               'o.observe(document.getElementById("call-app"),{childList:true})})})()') if C.FREE_FIRST_LIVE else ''
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada AI Interviews</p>
   <h1 id="cs-title">Your AI interview</h1>
   <p class="lede" id="cs-lede">A spoken case interview, then a structured report on how you did.</p>
-  <script>{first_paint}</script>
+  <script>{first_paint};{welcome}</script>
 </div></header>
 <section>
   <div class="wrap">
