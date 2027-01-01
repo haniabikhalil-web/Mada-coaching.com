@@ -274,6 +274,18 @@ async function newBuyer(browser, port) {
   check('sign-up', 'without a plan in the link, only what includes interviews is offered', !names.includes('Mada Academy') && names.length === PASSES.filter(p => p.interviews > 0).length, names);
   await x.done();
 
+  // Someone whose free interview is used, or who came when the day's places were gone, is told why there are prices. The server gives one
+  // answer for both, so the words must fit both. Nobody is told it when the answer could not be read, or while there is no free interview.
+  const WHY = /free interview is not available right now/i, why = async o => { const w = await visit(browser, port, START, o), t = await text(w.p, '.call-pay'), n = await w.p.locator('.call-pay-plans .card button').count(); await w.done(); return { t, n }; };
+  for (const mobile of [false, true]) {
+    const w = await why({ mobile });
+    check('sign-up', `no free interview to start, on ${mobile ? 'a phone' : 'a computer'}: says why before the prices, and the passes can be bought`, WHY.test(w.t) && /Each account gets one/.test(w.t) && /limited each day/.test(w.t) && w.t.search(WHY) < w.t.indexOf('$') && w.n > 0, w);
+  }
+  const unread = await why({ fn: fn => fn === 'interview-checkout' ? { status: 500, body: {} } : null });
+  check('sign-up', 'the server did not say whether there is a free interview: no reason is made up, and the passes are there', !WHY.test(unread.t) && unread.n > 0, unread);
+  const off = await why({ edit: ['**' + START, h => h.replace(' data-free', '')] });
+  check('sign-up', 'while the free interview is switched off it is not mentioned, and the passes are there', !WHY.test(off.t) && off.n > 0, off);
+
   const m = await visit(browser, port, '/ai/account/', { signedIn: false });
   check('sign-up', 'My Mada gives someone without an account a way to create one', await m.p.locator('#account-app a[href*="case-practice/start"]').count() > 0);
   await m.done();
@@ -553,6 +565,10 @@ async function failures(browser, port) {
   let v = await visit(browser, port, `${START}?plan=complete90`, { fn: fn => fn === 'interview-checkout' ? 'drop' : null });
   check('failure', 'the account check fails: a message and Try again', /not been charged/i.test(await text(v.p, '#call-app')) && await v.p.locator('#call-app button', { hasText: 'Try again' }).count() === 1, await text(v.p, '#call-app'));
   await v.done();
+  // The same failure on the way back from Stripe. This person may just have paid: "not charged" could be false, and could make them pay twice.
+  const back = await visit(browser, port, START + '?paid=1', { fn: fn => fn === 'interview-checkout' ? 'drop' : null }), told = await text(back.p, '#call-app');
+  check('failure', 'back from paying, the account check fails: never says nothing was charged, says not to pay again and whom to write to', !/not been charged/i.test(told) && /cannot confirm your payment yet/i.test(told) && /do not pay again/i.test(told) && /hello@mada-coaching\.com/.test(told) && await back.p.locator('#call-app button', { hasText: 'Try again' }).count() === 1, told);
+  await back.done();
   v = await visit(browser, port, `${START}?plan=complete90`, { refreshFails: true, fn: (fn, b) => fn === 'prep-access' && b.action === 'checkout' ? { status: 401, body: {} } : null });
   await firstBuy(v.p).click(); await v.p.waitForTimeout(700);
   check('failure', 'the sign-in has expired: the sign-in form comes back', await v.p.locator('#call-app input[type=email]').count() === 1, await text(v.p, '#call-app'));
