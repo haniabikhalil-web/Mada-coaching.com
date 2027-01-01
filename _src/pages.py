@@ -1387,7 +1387,7 @@ def ai_start():
                'function inn(){try{return !!localStorage.getItem(S)}catch(e){return false}}'
                'if(/[?&](plan|subscribe|paid|cancelled|case)=/.test(location.search)||inn())return;'
                'h.textContent="Your first interview is free";'
-               'l.textContent="A short case, out loud, with Tatiana. About 12 minutes, then a scored report. No card, just a microphone and a quiet place.";'
+               'l.textContent="A short spoken case with Tatiana, an AI interviewer. About 12 minutes, then a scored report. No card, just a microphone. Free places are limited each day.";'
                'document.addEventListener("DOMContentLoaded",function(){var o=new MutationObserver(function(){if(inn()){h.textContent=a;l.textContent=b;o.disconnect()}});'
                'o.observe(document.getElementById("call-app"),{childList:true})})})()') if C.FREE_FIRST_LIVE else ''
     body = f'''
@@ -1403,6 +1403,7 @@ def ai_start():
       <noscript><p>This page needs JavaScript and a microphone.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>
+    <p class="call-help">Need help? <a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>
     <div class="m-info" data-mada-info data-reports="{u('ai/reports')}" data-support="mailto:{C.EMAIL}" data-privacy="{u('privacy')}" data-home="{u('')}">
       <noscript><p class="muted">Your earlier reports: <a href="{u('ai/reports')}">My reports</a>. Problems with your call? <a href="mailto:{C.EMAIL}">{C.EMAIL}</a>. The report is a Mada developmental assessment, not official employer scoring. See our <a href="{u('privacy')}">privacy policy</a>.</p></noscript>
     </div>
