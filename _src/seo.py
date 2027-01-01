@@ -71,6 +71,25 @@ def crumbs(path, name, parent=None):
     return _block({'@context': 'https://schema.org', '@graph': [b]})
 
 
+def guide(path, title, desc, updated):
+    """One guide. The author is Mada: no person is named, because none is named on the page."""
+    art = {
+        '@type': 'Article', 'headline': title, 'description': desc, 'url': _url(path + '/'), 'mainEntityOfPage': _url(path + '/'),
+        'dateModified': updated, 'inLanguage': 'en', 'isAccessibleForFree': True, 'image': _url('assets/img/og.png'),
+        'author': {'@id': ORG_ID}, 'publisher': {'@id': ORG_ID},
+    }
+    b = breadcrumb('resources', 'Guides')
+    b['itemListElement'].append({'@type': 'ListItem', 'position': 3, 'name': title, 'item': _url(path + '/')})
+    return _block({'@context': 'https://schema.org', '@graph': [art, b, organization()]})
+
+
+def guide_list(pairs):
+    return _block({'@context': 'https://schema.org', '@graph': [
+        {'@type': 'ItemList', 'name': 'Consulting recruiting guides',
+         'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': t, 'url': _url(f'resources/{s}/')} for i, (s, t) in enumerate(pairs)]},
+        breadcrumb('resources', 'Guides')]})
+
+
 def academy(modules, lessons, videos, exercises, price):
     """A Course whose offer is Mada Academy on its own. courseWorkload is the real figure the page quotes, not an estimate."""
     course = {
