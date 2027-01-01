@@ -122,7 +122,7 @@ window.MadaPricing = {
     "mocks",
     "stories"
    ],
-   "price": 499,
+   "price": 549,
    "short": "Complete"
   },
   "essential90": {

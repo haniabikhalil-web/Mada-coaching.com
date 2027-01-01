@@ -33,7 +33,7 @@ PASSES = {
     'pro90': dict(id='pro90', name='Pro Pass', short='Pro', price=199, days=90, interviews=40, nour_minutes=240, coach_sessions=0, depth='advanced', opens=_BOTH, recommended=PRO_ON_SALE, on_sale=PRO_ON_SALE,
                   cta='Get Pro', blurb='Master your interview performance through intensive practice and advanced analytics.', made_of='Mada Academy + Mada AI Interviews',
                   lines=('Everything in the Essential Pass.', '40 AI mock interviews in total, with a detailed report for each.', 'An improvement plan in every report, and your progress by skill.', '4 hours of live voice with Nour in total.')),
-    'complete90': dict(id='complete90', name='Complete Pass', short='Complete', price=499, days=90, interviews=40, nour_minutes=240, coach_sessions=2, depth='advanced', opens=_BOTH,
+    'complete90': dict(id='complete90', name='Complete Pass', short='Complete', price=549, days=90, interviews=40, nour_minutes=240, coach_sessions=2, depth='advanced', opens=_BOTH,
                        cta='Get Complete', blurb='Combine technology-enabled preparation with personalised expert guidance.', made_of='Mada Academy + Mada AI Interviews + Mada Experts',
                        lines=('Full Mada Academy, with case maths drills, and Craft Your Stories.', '40 AI mock interviews, with a detailed report for each.', 'An improvement plan in every report, and your progress by skill.', '4 hours of live voice with Nour.', '2 one-to-one sessions of 60 minutes with a Mada expert. Request them from My Mada after paying.')),
     'academy90': dict(id='academy90', name='Mada Academy', short='Academy', price=59, days=90, interviews=0, nour_minutes=60, coach_sessions=0, depth='standard', opens=('academy', 'maths'),
