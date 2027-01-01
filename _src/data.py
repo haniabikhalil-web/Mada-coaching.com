@@ -74,11 +74,11 @@ FULL_JOURNEY = {
 
 # ---------------------------------------------------------------- AI
 # Published cases set in the Middle East, counted from the live case library in mada-ai (interview/case_key.ts and
-# interview/library) after the 15 added on 17 Dec 2026 (mada-ai PR 217): 151 live cases, 145 of them in the region. Update when the library changes.
-CASES_TOTAL = 151
-CASES_MIDDLE_EAST = 145
-# What the site advertises: the real Middle East count, rounded down to the ten. It reads 140 today and 150 as soon as the two figures above are
-# raised to 157 and 151, which is when mada-ai PR 247 is live (Hani, 1 Jan 2027: the number on the site matches the live library).
+# interview/library) after the 6 added with mada-ai PR 247: 157 live cases, 151 of them counted as set in the region. Update when the library changes.
+CASES_TOTAL = 157
+CASES_MIDDLE_EAST = 151
+# What the site advertises: the real Middle East count, rounded down to the ten. It reads 150 since
+# mada-ai PR 247 (Hani, 1 Jan 2027: the number on the site matches the live library).
 CASES_ADVERTISED = CASES_MIDDLE_EAST // 10 * 10
 
 AI_TOOLS = [
