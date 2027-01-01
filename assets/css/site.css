@@ -3079,7 +3079,7 @@ body.um-open{overflow:hidden}
 .fr-more{margin:0;font-size:15px}
 
 /* ---- Free start, product previews, how it works, founder (Jan 2027) ---- */
-.subhero .h1-home{max-width:15em;font-size:clamp(36px,5.4vw,66px)}
+.subhero .h1-home{max-width:14.5em;font-size:clamp(34px,4.5vw,56px)}
 .fs-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .fs-card{display:flex;flex-direction:column;padding:24px;border-radius:var(--radius);background:#fff;border:1px solid var(--line)}
 .fs-card .icon{margin:0 0 16px}
