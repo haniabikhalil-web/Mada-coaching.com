@@ -36,7 +36,7 @@
         if (r.status === 401) return S.recover(API, KEY).then(function (ok) { if (ok) location.reload(); else { S.clear(); say('Your session expired. Sign in again.', ['Sign in at My Mada', HOME]); } });
         if (r.status === 403 || r.status === 400 || r.status === 404) return say('This page is for the Mada team. Your account does not have access.');
         if (!r.ok) return fail();
-        return r.json().then(function (j) { data = j; draw(); loadFunnel(); }, fail);
+        return r.json().then(function (j) { data = j; draw(); loadFunnel(); loadOverview(); }, fail);
       }, fail);
   }
   function fail() {
@@ -106,6 +106,51 @@
       .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
       .then(function (j) { if (j && j.steps) { funnel = j; draw(); } });
   }
+  // ---------------------------------------------------------------- the founder overview (admin_overview, mada-ai). Hidden until the function is live.
+  // Rates measured on real calls: 2.80 dollars for a 25-minute case is about 11 cents a minute, scoring is the stored estimate, and a card costs about 4.4%.
+  var PER_MINUTE = 0.112, CARD = 0.044, GOAL = { active: 50, paying: 10 };
+  var ov = null;
+  function loadOverview() {
+    fetch(url('/rest/v1/rpc/admin_overview'), { method: 'POST', headers: { 'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + token }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+      .then(function (j) { if (j && j.people) { ov = j; draw(); } });
+  }
+  function money(c) { return usd(Math.round(c)); }
+  function overviewCard() {
+    var o = ov, c = el('div', 'ad-card ov'), m = o.money, cost = o.cost, iv = o.interviews, at = o.attention;
+    c.appendChild(el('h2', null, 'How Mada is doing'));
+    c.appendChild(el('p', 'muted', 'The team is left out of every figure except cost. Updated ' + when(o.generated_at) + '.'));
+    var ai = Math.round(100 * (cost.call_minutes_30d * PER_MINUTE + Number(cost.scoring_usd_30d))), card = Math.round(m.cents_30d * CARD), failed = Object.keys(iv.failed_30d).reduce(function (n, k) { return n + iv.failed_30d[k]; }, 0);
+    var todo = [[iv.stuck, 'interviews stuck for two hours or more'], [iv.without_coaching, 'case reports sent without their coaching, last 30 days'], [iv.not_emailed, 'reports whose email did not go out, last 30 days'], [m.disputes_open, 'payments in dispute'], [m.sessions_owed, 'expert sessions paid for and not yet booked'], [at.ending_14d, 'passes ending in the next 14 days'], [at.quiet_pass, 'people with a pass and no activity for a week'], [at.emails_failed_7d, 'automated emails that failed this week']].filter(function (x) { return x[0] > 0; });
+    var al = el('div', 'ov-todo' + (todo.length ? '' : ' is-clear'));
+    al.appendChild(el('h3', null, todo.length ? 'Needs a look' : 'Nothing needs a look'));
+    if (todo.length) { var ul = el('ul'); todo.forEach(function (x) { var li = el('li'); li.appendChild(el('b', null, String(x[0]))); li.appendChild(document.createTextNode(' ' + x[1])); ul.appendChild(li); }); al.appendChild(ul); }
+    c.appendChild(al);
+
+    var g = el('div', 'ad-tiles');
+    g.appendChild(tile(o.people.ever_active + ' of ' + GOAL.active, 'Candidates who used Mada', o.people.registered + ' registered, ' + o.people.new_7d + ' this week'));
+    g.appendChild(tile(o.people.paying + ' of ' + GOAL.paying, 'Paying customers', pct(o.people.paying, o.people.registered) + ' of everyone registered'));
+    g.appendChild(tile(o.people.active_7d, 'Active this week', o.people.active_30d + ' in 30 days'));
+    g.appendChild(tile(money(m.cents_30d), 'Sales, last 30 days', 'About ' + money(m.cents_30d - card - ai) + ' after card fees and AI, before coach pay'));
+    g.appendChild(tile(pct(iv.scored_30d, iv.started_30d), 'Interviews finished and scored', iv.scored_30d + ' of ' + iv.started_30d + ' in 30 days, ' + failed + ' failed'));
+    g.appendChild(tile(money(ai), 'AI cost, last 30 days', cost.call_minutes_30d + ' call minutes, scoring $' + cost.scoring_usd_30d));
+    c.appendChild(g);
+
+    c.appendChild(el('h3', null, 'Week by week'));
+    c.appendChild(smallTable(['Week of', 'Registered', 'Active', 'Interviews scored', 'Sales'], (o.weeks || []).slice().reverse().map(function (w) { return [day(w.week), w.registered, w.active, w.interviews, w.sales]; })));
+    var two = el('div', 'ad-grid'), a = el('div'), b = el('div');
+    a.appendChild(el('h3', null, 'Free use'));
+    a.appendChild(smallTable(['What', 'People'], [['Saved a readiness report', o.free.readiness_saved], ['Finished a lesson', o.free.lessons_people], ['Took the free interview', o.free.interview_people], ['Then paid', o.free.then_paid + ' (' + pct(o.free.then_paid, o.free.interview_people) + ')']]));
+    b.appendChild(el('h3', null, 'Academy'));
+    b.appendChild(smallTable(['What', 'Count'], [['Learners in 30 days', o.academy.learners_30d], ['Lessons finished', o.academy.lessons_done], ['Videos finished', o.academy.videos_finished], ['Exercises answered', o.academy.exercises], ['Maths questions', o.academy.maths_questions]]));
+    two.appendChild(a); two.appendChild(b); c.appendChild(two);
+    c.appendChild(el('h3', null, 'Sales by product'));
+    var NAME = (window.MadaPricing || {}).passes || {}, ADD = (window.MadaPricing || {}).addons || {};
+    c.appendChild(m.by_plan.length ? smallTable(['Product', 'Sold', 'Of which upgrades', 'Revenue', 'Refunded', 'Free code'], m.by_plan.map(function (p) { return [(NAME[p.plan] || ADD[p.plan] || {}).name || p.plan + ' (no longer sold)', p.sold, p.upgrades, usd(p.cents), p.refunded, p.free_code]; })) : el('p', 'muted', 'No sales yet.'));
+    c.appendChild(el('h3', null, 'Kept elsewhere'));
+    c.appendChild(smallTable(['What', 'Where'], [['Visits, sources, checkouts opened', 'Google Analytics: page views, and the events checkout_started and purchase_completed'], ['Google searches', 'Search Console'], ['Expert sessions booked directly', 'TidyCal'], ['Satisfaction', 'The beta feedback form'], ['Universities and partners', 'The implementation tracker, Partners tab']]));
+    return c;
+  }
   function pct(n, d) { return d ? Math.round(100 * n / d) + '%' : '-'; }
   function smallTable(cols, rows) {
     var tb = el('table'), th = el('tr'); cols.forEach(function (c) { th.appendChild(el('th', null, c)); }); var hd = el('thead'); hd.appendChild(th); tb.appendChild(hd);
@@ -159,6 +204,7 @@
     var top = el('div', 'acct-top mm-top'); top.appendChild(el('span', 'muted', 'Updated ' + when(data.generated_at)));
     var rf = el('button', 'mm-manage', 'Refresh'); rf.type = 'button'; rf.addEventListener('click', load); top.appendChild(rf); app.appendChild(top);
 
+    if (ov) app.appendChild(overviewCard());
     var tiles = el('div', 'ad-tiles');
     tiles.appendChild(tile(t.accounts, 'Accounts', t.new_7d + ' in the last 7 days, ' + t.new_30d + ' in 30'));
     tiles.appendChild(tile(t.verified, 'Verified emails'));

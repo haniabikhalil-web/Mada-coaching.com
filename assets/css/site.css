@@ -3172,6 +3172,73 @@ body.um-open{overflow:hidden}
 .rd-help-l p{margin:2px 0 0;font-size:16px;line-height:1.5}
 .rd-help-l .rd-help-p{font-size:15px}
 @media (max-width:640px){.rd-help-l li{grid-template-columns:auto minmax(0,1fr)}.rd-help-l .btn{grid-column:2;justify-self:start}}
+
+/* ---- Guides, one page each (Jan 2027) ---- */
+.guide-cat h2{font-size:24px;margin:0 0 6px}
+.gd-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.gd-list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--stone)}
+.gd-list b{font-family:var(--display);font-size:19px;line-height:1.3;color:var(--ink)}
+.gd-list a:hover b{color:var(--cobalt)}
+.gd-list span{grid-column:1;font-size:16px;line-height:1.5}
+.gd-list em{grid-column:2;grid-row:1;font-style:normal;font-size:14px;white-space:nowrap;padding-top:4px}
+.gd-hero h1{max-width:18em;font-size:clamp(32px,4.6vw,56px)}
+.gd-hero .eyebrow a{color:inherit;text-decoration:none}
+.gd-hero .gd-meta{color:var(--on-navy);margin:18px 0 0;font-size:16px}
+.gd-body{font-size:18px;line-height:1.65}
+.gd-body h2{font-size:28px;margin:44px 0 12px}
+.gd-body .guide-cta{font-size:16px;margin-top:32px}
+.gd-next{margin:36px 0 56px}
+.gd-h{font-size:24px;margin:0 0 12px}
+.gd-all{margin-top:20px}
+@media (max-width:640px){.gd-list a{grid-template-columns:minmax(0,1fr)}.gd-list em{grid-column:1;grid-row:auto}.gd-next{grid-template-columns:auto minmax(0,1fr)}.gd-next .callout-act{grid-column:1/-1}}
+
+/* ---- My Mada: the preparation hub (Jan 2027) ---- */
+.hb-wait{margin:0 0 28px}
+.hb-fallback{margin:-12px 0 32px}
+.hb-next{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 32px;align-items:center;padding:30px 32px;margin:0 0 40px;border-radius:var(--radius);background:var(--navy);color:var(--on-navy)}
+.hb-next h2{color:#fff;font-size:clamp(24px,2.8vw,32px);margin:0 0 8px}
+.hb-next p{margin:0;font-size:17px;line-height:1.5;max-width:60ch}
+.hb-next .hb-k{color:var(--on-navy-eyebrow);font-size:14px;font-weight:600;margin:0 0 6px}
+.hb-next .hb-or{grid-column:1/-1;padding-top:16px;border-top:1px solid var(--navy-line);font-size:15px}
+.hb-or a{color:#fff}
+.hb{margin:0 0 40px;padding:0}
+.hb-have{display:flex;flex-wrap:wrap;gap:4px 20px;margin:-22px 0 34px;font-size:15px;color:var(--stone)}
+.hb-have b{color:var(--ink)}
+.hb>h2{font-size:24px;margin:0 0 12px}
+.hb-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.hb-row{display:grid;grid-template-columns:104px minmax(0,1fr) 132px 168px;gap:6px 24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.hb-stage{margin:0;font-size:15px;font-weight:600;color:var(--cobalt)}
+.hb-fact b{display:block;font-size:17px;line-height:1.35;color:var(--ink)}
+.hb-fact span{display:block;margin-top:2px;font-size:15px;line-height:1.5;color:var(--stone)}
+.hb-act{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right;font-size:15px}
+.hb-bar{width:100%;margin:0}
+.hb-spark{display:block;width:132px;height:36px}
+.hb-spark polyline{fill:none;stroke:var(--cobalt);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.hb-spark circle{fill:var(--cobalt)}
+.hb-wide .hb-fact{grid-column:2/4}
+.hb-wide .hb-vis{display:none}
+.hb-skills{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.hb-skills li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 84px;gap:16px;align-items:center}
+.hb-skills .hb-fact span,.hb-skills li>span{margin:0}
+.hb-skills b{display:inline;font-size:15px;font-weight:600}
+@media (max-width:760px){
+  .hb-next{grid-template-columns:minmax(0,1fr);padding:24px 22px}
+  .hb-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:start}
+  .hb-stage,.hb-row .hb-fact,.hb-wide .hb-fact,.hb-act{grid-column:1/-1}
+  .hb-act{flex-direction:row;justify-content:flex-start;gap:20px;text-align:left}
+  .hb-vis{grid-column:1/-1}
+  .hb-vis:empty{display:none}
+  .hb-skills li{grid-template-columns:minmax(0,1fr) 64px 70px;gap:10px}
+}
+
+/* ---- Team dashboard: the founder overview (Jan 2027) ---- */
+.ov h2{font-size:28px;margin:0 0 6px}
+.ov h3{margin:28px 0 8px}
+.ov-todo{margin:18px 0 20px;padding:16px 20px;border-radius:12px;background:var(--dawn-tint)}
+.ov-todo.is-clear{background:var(--mist)}
+.ov-todo h3{margin:0;font-size:18px}
+.ov-todo ul{margin:8px 0 0;padding:0;list-style:none;font-size:16px}
+.ov-todo b{display:inline-block;min-width:1.6em}
 /* ---- The free interview, the call, and the closing block on narrow screens ---- */
 /* The closing block: on narrow screens its buttons reach the sun, so leave the sun its own room. */
 @media (min-width:681px) and (max-width:900px){.cta-band{padding-bottom:150px}}

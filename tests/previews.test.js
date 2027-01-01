@@ -90,6 +90,15 @@ server.listen(0, async () => {
     check('readiness throws nothing', errors, []);
     await page.close();
   }
+  // ---- guides: an old link to a place on /resources/ opens the guide's own page, which has one heading, a next step and something to read next
+  {
+    const { page, errors } = await open('/resources/#guide-how-to-build-a-star-story-bank');
+    await page.waitForURL('**/resources/star-story-bank/', { timeout: 4000 }).catch(() => {});
+    const got = await page.evaluate(() => ({ at: location.pathname, h1: document.querySelectorAll('h1').length, next: !!document.querySelector('[data-lp^="next_"]'), more: document.querySelectorAll('.gd-list a').length }));
+    check('an old guide link opens the guide', got, { at: '/resources/star-story-bank/', h1: 1, next: true, more: 3 });
+    check('the guide throws nothing', errors, []);
+    await page.close();
+  }
   await browser.close(); server.close();
   console.log(fail.length ? `previews: ${fail.length} failed` : 'previews: passed'); process.exit(fail.length ? 1 : 0);
 });

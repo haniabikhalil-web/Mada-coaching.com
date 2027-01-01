@@ -772,7 +772,7 @@ def ai():
     star = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in
                    (('Situation', 'A student event lost its main sponsor.'), ('Your part', 'You rebuilt the budget and approached new backers.'), ('Result', 'The event ran on the planned date.')))
     prep_vis = f'<p class="mai-q">Tell me about a time you led through a setback.</p><div class="mai-tabs" aria-hidden="true">{lengths}</div><dl class="mai-star">{star}</dl>'
-    guide = u('resources') + '#guide-how-to-build-a-star-story-bank'
+    guide = u('resources/star-story-bank')
     prepare = stage('prepare', 'doc', 'Prepare', 'Craft Your Stories', prep_vis, 'Turn what you have done into fit interview answers that hold up to follow-ups.',
                     ['Guided questions from Nour until your own part is clear', 'A full story and shorter versions of it', 'My Stories keeps every answer, ready to edit'],
                     'First story free, then with any pass' if stories else 'Not open yet. Our guide is free to read today.',
@@ -1287,7 +1287,7 @@ def ai_account():
 <section>
   <div class="wrap narrow">
     <div id="account-app" data-api="{cfg_url}" data-key="{cfg_key}" data-maths="{maths}"
-         data-maths-url="{u('ai/maths')}" data-start="{u('ai/case-practice/start')}" data-reports="{u('ai/reports')}" data-book="{u('expert')}" data-learn="{u('ai/learn')}" data-pricing="{u('pricing')}" data-email="{C.EMAIL}" data-catalog="{catalog}" aria-live="polite">
+         data-maths-url="{u('ai/maths')}" data-start="{u('ai/case-practice/start')}" data-reports="{u('ai/reports')}" data-report="{u('ai/report')}" data-sample="{u('see-mada/sample-report')}" data-book="{u('expert')}" data-learn="{u('ai/learn')}" data-pricing="{u('pricing')}" data-email="{C.EMAIL}" data-catalog="{catalog}" aria-live="polite">
       <noscript><p>This page needs JavaScript.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>
@@ -1308,7 +1308,7 @@ def ai_account():
 '''
     page('ai/account', 'My Mada',
          'Your Academy progress, interviews and reports, stories, readiness and expert sessions, in one place.',
-         body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/upgrade-modal.js', 'js/mada-ui.js', 'js/ai-session.js', 'js/my-profile.js', 'js/my-mada.js'))
+         body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/upgrade-modal.js', 'js/mada-ui.js', 'js/ai-session.js', 'js/my-profile.js', 'js/my-hub.js', 'js/my-mada.js'))
 
 
 # ---------------------------------------------------------------- Mada team dashboard (coach accounts only; the database refuses everyone else)
@@ -1332,7 +1332,7 @@ def ai_admin():
   </div>
 </section>
 '''
-    page('ai/admin', 'Dashboard', 'Mada team dashboard.', body, ctx, noindex=True, extra_js=('js/ai-session.js', 'js/admin.js'))
+    page('ai/admin', 'Dashboard', 'Mada team dashboard.', body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/ai-session.js', 'js/admin.js'))
 
 
 # ---------------------------------------------------------------- Mada AI "My reports" (signed-in list of all released reports)
@@ -1584,21 +1584,11 @@ def subscribe_block(ctx):
 
 
 def resources():
-    from guides_data import GUIDES
-    import re
+    import guides as G
     ctx = Ctx('resources')
     u = ctx.url
-    names = {'consulting': 'Consulting recruiting', 'gcc': 'Middle East recruiting', 'career': 'Career strategy'}
-
-    def fix(b):
-        return re.sub(r'\{\{([^}]*)\}\}', lambda m: u(m.group(1)), b)
-    cats = []
-    for cat, label in names.items():
-        items = ''.join(f'''<details id="{g['id']}"><summary>{g['title']}<span class="meta">{g['mins']}</span></summary>
-<div class="answer guide-body">{fix(g['body'])}</div></details>''' for g in GUIDES if g['cat'] == cat)
-        cats.append(f'<div class="guide-cat" data-cat="{cat}"><h3>{label}</h3><div class="faq">{items}</div></div>')
     filters = '<button class="filter" type="button" data-cat="all" aria-pressed="true">All guides</button>' + ''.join(
-        f'<button class="filter" type="button" data-cat="{c}" aria-pressed="false">{l}</button>' for c, l in names.items())
+        f'<button class="filter" type="button" data-cat="{c}" aria-pressed="false">{l}</button>' for c, l in G.NAMES.items())
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Resources</p>
@@ -1607,20 +1597,19 @@ def resources():
 </div></header>
 
 <section>
-  <div class="wrap narrow">
+  <div class="wrap narrow" id="guides" data-forward="{_html.escape(G.forwards(), quote=True)}">
     <div class="filters" role="group" aria-label="Filter guides">{filters}</div>
-    {''.join(cats)}
+    {G.hub(u)}
+    {callout('search', 'Not sure what to read first?', 'The free readiness check takes ten minutes and tells you what to work on.', f'<a class="btn btn-primary" href="{u("ai/readiness")}" data-lp="readiness">Take the assessment</a>')}
   </div>
-</section>
-<section class="tight" style="padding-top:0">
-  <div class="wrap"><div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="{u('ai')}">Practise with Mada AI Interviews</a><a class="btn btn-ghost" href="{u('expert')}">Work 1:1 with a coach</a></div></div>
 </section>
 {subscribe_block(ctx)}
 {cta_band(ctx, 'Want this applied to your own situation?', 'A free 20-minute intro call is the quickest way to find out where to focus.')}
 '''
     page('resources', 'Free consulting recruiting guides',
          'Free guides on consulting CVs, case and fit interviews, networking, Saudi and UAE recruiting, offers and your first 90 days in consulting.',
-         body, ctx, extra_js=('js/subscribe.js',))
+         body, ctx, extra_js=('js/subscribe.js', 'js/guides.js'), ld=SEO.guide_list([(G.SLUG[g['id']], g['title']) for g in G.GUIDES]))
+    G.build(page, Ctx, SEO, icon)
 
 
 # ---------------------------------------------------------------- book
@@ -1824,22 +1813,29 @@ def not_found():
     os.replace(os.path.join(ROOT, 'index.html'), os.path.join(ROOT, '404.html'))
 
 
+def _guide_paths():
+    from guides import SLUG
+    return [f'resources/{s}' for s in SLUG.values()]
+
+
 def build_all():
     not_found()
     home(); how_it_works(); services(); academy(); ai(); pricing(); ai_case_practice(); ai_start(); ai_stories(); ai_fit_interview(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); book(); see_mada(); legal_pages(); thank_you()
     root_files()
-    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'pricing', 'ai/case-practice', 'ai/case-practice/start', 'ai/stories', 'ai/fit-interview', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', 'book', 'see-mada', 'see-mada/sample-report',
+    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'pricing', 'ai/case-practice', 'ai/case-practice/start', 'ai/stories', 'ai/fit-interview', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', *_guide_paths(), 'book', 'see-mada', 'see-mada/sample-report',
             'privacy', 'terms', 'refunds', 'cookies', 'thank-you', '404']
 
 
 def root_files():
     import os
     from build import ROOT
+    from guides import SLUG, UPDATED as GUIDES_UPDATED
+    GUIDE_SLUGS = list(SLUG.values())
     # Every public page, with the date its content last actually changed. Keep these honest: a sitemap that claims
     # everything changed today is ignored. Update a page's date when you change what it says.
     pages_ = [('', '2027-01-02'), ('how-it-works/', '2027-01-02'), ('expert/', '2027-01-02'),
               ('academy/', '2026-12-31'), ('ai/', '2026-12-31'), ('ai/readiness/', '2027-01-02'), ('pricing/', '2026-12-31'), ('coaches/', '2026-12-05'),
-              ('about/', '2027-01-02'), ('see-mada/', '2027-01-02'), ('see-mada/sample-report/', '2027-01-02'), ('resources/', '2026-11-25'), ('book/', '2027-01-02'),
+              ('about/', '2027-01-02'), ('see-mada/', '2027-01-02'), ('see-mada/sample-report/', '2027-01-02'), ('resources/', '2027-01-02'), *((f'resources/{s}/', GUIDES_UPDATED) for s in GUIDE_SLUGS), ('book/', '2027-01-02'),
               ('privacy/', '2026-11-25'), ('terms/', '2026-12-17'), ('refunds/', '2026-12-17'),
               ('cookies/', '2026-11-25')]
     urls = ''.join(f'  <url><loc>https://{C.DOMAIN}/{p}</loc><lastmod>{d}</lastmod></url>\n' for p, d in pages_)

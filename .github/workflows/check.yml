@@ -33,7 +33,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium webkit
       - name: Page tests
-        run: for t in maths_engine readiness_view report_view signed_in_views previews; do node "tests/$t.test.js"; done
+        run: for t in maths_engine readiness_view report_view signed_in_views previews my_hub founder_overview; do node "tests/$t.test.js"; done
       - name: Every way to pay, Chrome
         run: node tests/checkout.test.js
       - name: Every way to pay, Safari's engine
