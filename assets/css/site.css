@@ -3079,6 +3079,24 @@ body.um-open{overflow:hidden}
 .fr-more{margin:0;font-size:15px}
 
 /* ---- v207 ---- */
+/* Home: the coaches' faces under the hero buttons. */
+.home-hero{padding:80px 0 72px}
+.home-hero h1{max-width:740px}
+.hero-faces{display:flex;align-items:center;gap:18px;margin-top:44px;max-width:640px;color:var(--on-navy);text-decoration:none;font-size:15px;line-height:1.5}
+.hero-faces:hover{color:#fff}
+.hero-faces-row{display:flex;flex:none}
+.hero-faces img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--navy);background:var(--navy-2)}
+.hero-faces img+img{margin-left:-12px}
+.fb-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:980px){.fb-three{grid-template-columns:1fr}}
+@media (max-width:680px){
+  .home-hero{padding:48px 0 44px}
+  .hp-card .hp-foot{align-self:stretch}
+  .hero-faces{flex-direction:column;align-items:flex-start;gap:12px;margin-top:32px}
+  /* Coaches: one row to swipe, not six cards to scroll past. */
+  .coach-strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-24px;padding:4px 24px 18px;scroll-padding-inline:24px;-webkit-overflow-scrolling:touch}
+  .coach-strip>.card{flex:0 0 84%;scroll-snap-align:start}
+}
 /* The closing block: on narrow screens its buttons reach the sun, so leave the sun its own room. */
 @media (max-width:900px){.recap{padding-bottom:120px}}
 /* During a call, and while it connects or the report is made, the page holds only that: nothing above or below to scroll into. */

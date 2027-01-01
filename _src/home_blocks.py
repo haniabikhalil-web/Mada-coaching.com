@@ -1,4 +1,4 @@
-"""Homepage blocks: the three products, the continuous improvement cycle, the worked example and the starting-point picker.
+"""Homepage blocks: the three products, the continuous improvement cycle and the starting-point picker.
 
 Kept apart from pages.py because these are the pieces the homepage is built from and they are long. Every count quoted here comes
 from academy_data.py (the live Academy catalogue) or from data.COACHES, so nothing on the homepage is a figure nobody can check.
@@ -93,8 +93,8 @@ def cycle(u, icon, arrow):
   <a class="btn btn-ghost btn-sm" href="{u(link)}">Go to {'Mada Academy' if link == 'academy' else 'Mada AI Interviews'} {arrow}</a>
 </div>''' for i, (k, t, pillar, _ic, d, bullets, link) in enumerate(CYCLE))
     return f'''<section class="bg-mist" id="cycle"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">How Mada works</p><h2 class="h2-lines"><span>Don&rsquo;t just prepare.</span><span>Keep getting better.</span></h2>
-    <p class="lede">Learning, practice and feedback are joined up, so you find out not only where you need to improve but how.</p></div>
+  <div class="section-head reveal"><h2>How the three work together</h2>
+    <p class="lede">Learn it, practise it out loud, see what cost you marks, then go back to that lesson.</p></div>
   <p class="cy-hint reveal">{CY_TAP}<span>Select a step to see what happens there</span></p>
   <div class="cy-wrap reveal">
     <div class="cy-ring" role="tablist" aria-label="The continuous improvement cycle">
@@ -111,28 +111,7 @@ def cycle(u, icon, arrow):
     </div>
     <div class="cy-panel" id="cy-panel" role="tabpanel" aria-live="polite">{panels}</div>
   </div>
-  <p class="lp-foot reveal">A coach is not the last step. Candidates bring in an expert at whatever point they want a person: positioning, a difficult concept, a mock, or reading a report together.</p>
-</div></section>'''
-
-
-# ---------------------------------------------------------------- the worked example
-EXAMPLE = [
-    ('Learn', 'Mada Academy', 'Reads the profitability lesson and watches the video on revenue and cost drivers.'),
-    ('Practise', 'Mada AI Interviews', 'Sits a profitability case interview with an AI interviewer, start to finish, out loud.'),
-    ('Identify gaps', 'Mada AI Interviews', 'Structure held up. Costs were not broken down, contribution margin was wrong, and the "so what" never came.'),
-    ('Improve', 'Mada Academy', 'Back to cost structures and contribution margin: the lesson, the video, the exercise, then Case Math for the arithmetic.'),
-    ('Refine', 'Mada Experts', 'Optional: a mock with a coach who has interviewed candidates for real, to pressure-test the fix.'),
-    ('Practise again', 'Mada AI Interviews', 'A second case of the same type, and a report to compare against the first.'),
-]
-
-
-def example(icon):
-    rows = ''.join(f'''<li class="ex-step reveal"><span class="ex-n">{i + 1}</span>
-  <div><p class="ex-k">{stage} &middot; <em>{where}</em></p><p class="ex-d">{what}</p></div></li>''' for i, (stage, where, what) in enumerate(EXAMPLE))
-    return f'''<section id="example"><div class="wrap">
-  <div class="section-head reveal"><p class="eyebrow">What that looks like</p><h2>From a weakness to a strength</h2>
-    <p class="lede">A candidate who structures well but comes apart on profitability maths. Illustrative, and the path is the one the platform actually supports.</p></div>
-  <ol class="ex-steps">{rows}</ol>
+  <p class="lp-foot reveal">Bring in a coach whenever you want a person: your positioning, a difficult concept, a mock, or reading a report together.</p>
 </div></section>'''
 
 
