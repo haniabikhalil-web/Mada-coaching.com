@@ -106,6 +106,11 @@ async function visit(browser, port, url, o = {}) {
   await p.waitForTimeout(o.wait || 500);
   return { p, seen, done: () => ctx.close() };
 }
+// A press has worked when Stripe's page was asked for. Wait for that, up to six seconds on a slow machine, then a moment more so that a second request would show too.
+async function atStripe(v, after = 400) {
+  for (const end = Date.now() + 6000; !v.seen.stripe && Date.now() < end;) await v.p.waitForTimeout(50);
+  await v.p.waitForTimeout(after);
+}
 const text = (p, sel) => p.evaluate(s => { const n = document.querySelector(s); return n ? n.innerText.trim() : ''; }, sel);
 const START = '/ai/case-practice/start/';
 
@@ -179,7 +184,7 @@ async function run(browser, port) {
   for (const [old, now] of [['pass30', 'essential90'], ['pass90', SOON.length ? 'essential90' : 'pro90'], ['coach90', 'complete90'], ['unlimited90', SOON.length ? 'essential90' : 'pro90']]) {
     const v = await visit(browser, port, `${START}?plan=${old}`);
     const chosen = await firstBuy(v.p).count() === 1 && await firstBuy(v.p).getAttribute('data-pay') === now;
-    if (chosen) { await firstBuy(v.p).click(); await v.p.waitForTimeout(400); }
+    if (chosen) { await firstBuy(v.p).click(); await atStripe(v); }
     check('old link', `?plan=${old} opens ${now}, and buys ${now}`, chosen && v.seen.checkouts.join() === now && !!v.seen.stripe, v.seen);
     await v.done();
   }
@@ -194,7 +199,7 @@ async function run(browser, port) {
       check(where, `${pass.id}: the page is titled with the product, not "Your AI interview"`, named({ name: await text(v.p, '#cs-title') }, pass) && named({ name: await v.p.title() }, pass, true), await v.p.title());
       check(where, `${pass.id}: a signed-in buyer is not sent to Stripe before pressing`, v.seen.checkouts.length === 0, v.seen.checkouts);
       await firstBuy(v.p).click();
-      await v.p.waitForTimeout(400);
+      await atStripe(v);
       check(where, `${pass.id}: pressing it asks the server for ${pass.id}, once, and goes to Stripe`, v.seen.checkouts.join() === pass.id && !!v.seen.stripe, v.seen);
       check(where, `${pass.id}: no script error`, v.seen.errors.length === 0, v.seen.errors);
       await v.done();
@@ -229,7 +234,7 @@ async function newBuyer(browser, port) {
     check('sign-up', `${who}: the order is still there while they enter the code`, named(await seenOrder(v.p), pass));
     await v.p.fill('#call-app input[autocomplete=one-time-code]', '123456');
     await v.p.click('#call-app button[type=submit]');
-    await v.p.waitForTimeout(900);
+    await atStripe(v, 900);
     check('sign-up', `${who}: signing in goes straight on to Stripe for ${pass.id}, once, with nothing else to press`, v.seen.checkouts.join() === pass.id && !!v.seen.stripe, v.seen);
     check('sign-up', `${who}: no script error`, v.seen.errors.length === 0, v.seen.errors);
     await v.done();
@@ -343,7 +348,7 @@ async function returns(browser, port) {
   check('cancelled', 'a cancelled pass checkout says nothing was charged, and the plans are there', /not been charged/i.test(await text(v.p, '.plan-cancel')) && await v.p.locator('[data-plan-cta]').count() >= PASSES.length);
   await v.done();
   v = await visit(browser, port, `${START}?plan=academy90`, {});
-  await firstBuy(v.p).click(); await v.p.waitForTimeout(400);
+  await firstBuy(v.p).click(); await atStripe(v);
   await v.p.goto(`${LIVE || 'http://127.0.0.1:' + port}/pricing/?canceled=1`); await v.p.waitForTimeout(300);
   check('cancelled', 'and offers the way back to the product they were buying', /Go back to Mada Academy, \$59/.test(await text(v.p, '.plan-cancel')) && await v.p.locator(`.plan-cancel a[href$="?plan=academy90"]`).count() === 1, await text(v.p, '.plan-cancel'));
   await v.done();
@@ -381,7 +386,7 @@ async function addons(browser, port) {
     await v.p.click('.mm-addons summary');
     const b = v.p.locator('.mm-addon button', { hasText: 'Add for $' + a.price_usd }).nth(0);
     const there = await b.count() > 0;
-    if (there) { await b.click(); await v.p.waitForTimeout(400); }
+    if (there) { await b.click(); await atStripe(v); }
     check('add-on', `${a.id}: offered at $${a.price_usd} and goes to Stripe for ${a.id}`, there && v.seen.checkouts.join() === a.id && !!v.seen.stripe, v.seen);
     await v.done();
   }
@@ -402,7 +407,7 @@ async function dialog(browser, port) {
       const v = await visit(browser, port, '/ai/account/', {});
       await v.p.evaluate(c => window.MadaUpgrade.open({ context: c }), context);
       const n = await v.p.locator('.um-plan button').count();
-      await v.p.locator('.um-plan button').nth(ids.indexOf(id)).click(); await v.p.waitForTimeout(400);
+      await v.p.locator('.um-plan button').nth(ids.indexOf(id)).click(); await atStripe(v);
       check('dialog', `${context}: ${id} goes to Stripe for ${id}`, n === ids.length && v.seen.checkouts.join() === id && !!v.seen.stripe, v.seen);
       await v.done();
     }
@@ -424,17 +429,17 @@ async function dialog(browser, port) {
   const bodies = v => v.seen.bodies.filter(b => b.action === 'checkout');
   {
     let v = await visit(browser, port, '/ai/account/', { pass: ONLY_ACADEMY });
-    await v.p.locator('.mm-up button', { hasText: 'Upgrade for $40' }).first().click(); await v.p.waitForTimeout(400);
+    await v.p.locator('.mm-up button', { hasText: 'Upgrade for $40' }).first().click(); await atStripe(v);
     check('upgrade', 'My Mada: Academy to Essential asks for the upgrade and goes to Stripe', bodies(v).length === 1 && bodies(v)[0].plan === 'essential90' && bodies(v)[0].upgrade === true && !!v.seen.stripe, bodies(v));
     await v.done();
     v = await visit(browser, port, `${START}?plan=essential90`, { pass: ONLY_ACADEMY });
     const t = (await seenOrder(v.p)).text;
     check('upgrade', 'checkout: shows $40 instead of $99, and the end date', /\$40/.test(t) && /instead of \$99/.test(t) && /still ends on/.test(t), t);
-    await firstBuy(v.p).click(); await v.p.waitForTimeout(400);
+    await firstBuy(v.p).click(); await atStripe(v);
     check('upgrade', 'checkout: and asks for the upgrade', bodies(v).length === 1 && bodies(v)[0].upgrade === true && !!v.seen.stripe, bodies(v));
     await v.done();
     v = await visit(browser, port, `${START}?plan=essential90`, { pass: ONLY_ACADEMY });
-    await v.p.locator('.co-pay button.um-link').click(); await v.p.waitForTimeout(400);
+    await v.p.locator('.co-pay button.um-link').click(); await atStripe(v);
     check('upgrade', 'checkout: buying it new at the full price is still possible', bodies(v).length === 1 && !bodies(v)[0].upgrade && !!v.seen.stripe, bodies(v));
     await v.done();
     v = await visit(browser, port, '/ai/account/', { pass: ESSENTIAL });
@@ -442,7 +447,7 @@ async function dialog(browser, port) {
     await v.p.waitForTimeout(400);
     const rows = await v.p.locator('.um-plan').allInnerTexts();
     check('upgrade', 'a standard report offers Complete at the difference, and nothing they already have', rows.length === only(['pro90', 'complete90']).length && /\$400/.test(rows.join()) && !/Essential|Mada Academy\n/.test(rows.map(r => r.split('\n')[0]).join()), rows);
-    await v.p.locator('.um-plan button').last().click(); await v.p.waitForTimeout(400);
+    await v.p.locator('.um-plan button').last().click(); await atStripe(v);
     check('upgrade', 'and asks for the upgrade', bodies(v).length === 1 && bodies(v)[0].plan === 'complete90' && bodies(v)[0].upgrade === true && !!v.seen.stripe, bodies(v));
     await v.done();
   }
@@ -450,7 +455,7 @@ async function dialog(browser, port) {
     const v = await visit(browser, port, '/ai/account/', { pass: RUNNING });
     await v.p.evaluate(k => window.MadaUpgrade.open({ context: 'allowance', kind: k }), kind);
     await v.p.waitForSelector('.um-plan button');
-    await v.p.locator('.um-plan button').first().click(); await v.p.waitForTimeout(400);
+    await v.p.locator('.um-plan button').first().click(); await atStripe(v);
     check('dialog', `${kind} used up: the first top-up goes to Stripe for ${want}`, v.seen.checkouts.join() === want && !!v.seen.stripe, v.seen);
     await v.done();
   }
