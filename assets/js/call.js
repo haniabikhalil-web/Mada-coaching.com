@@ -189,8 +189,9 @@
     });
   }
 
-  // Why someone who came for the free interview sees prices. The server does not say which reason it is, so this is true of each of them.
-  var NO_FREE = 'Your free interview is not available right now. Each account gets one, and places are limited each day. If you have not had yours, come back tomorrow. To practise today, choose a pass.';
+  // Why someone who came for the free interview sees prices. The server does not say which reason it is: they have started an interview before
+  // (the free one, or one they paid for), or the day's places are gone. So this is true of each of them.
+  var NO_FREE = 'Your free interview is not available right now. It is only for your first interview with us, and places are limited each day. If you have never started one, come back tomorrow. To practise today, choose a pass.';
 
   // After Stripe sends the candidate back, the credit or subscription arrives a few seconds later via the webhook.
   function gate(tries) {
