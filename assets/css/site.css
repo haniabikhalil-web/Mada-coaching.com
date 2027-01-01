@@ -3230,3 +3230,12 @@ body.um-open{overflow:hidden}
   .hb-vis:empty{display:none}
   .hb-skills li{grid-template-columns:minmax(0,1fr) 64px 70px;gap:10px}
 }
+
+/* ---- Team dashboard: the founder overview (Jan 2027) ---- */
+.ov h2{font-size:28px;margin:0 0 6px}
+.ov h3{margin:28px 0 8px}
+.ov-todo{margin:18px 0 20px;padding:16px 20px;border-radius:12px;background:var(--dawn-tint)}
+.ov-todo.is-clear{background:var(--mist)}
+.ov-todo h3{margin:0;font-size:18px}
+.ov-todo ul{margin:8px 0 0;padding:0;list-style:none;font-size:16px}
+.ov-todo b{display:inline-block;min-width:1.6em}

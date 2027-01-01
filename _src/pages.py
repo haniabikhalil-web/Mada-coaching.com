@@ -1332,7 +1332,7 @@ def ai_admin():
   </div>
 </section>
 '''
-    page('ai/admin', 'Dashboard', 'Mada team dashboard.', body, ctx, noindex=True, extra_js=('js/ai-session.js', 'js/admin.js'))
+    page('ai/admin', 'Dashboard', 'Mada team dashboard.', body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/ai-session.js', 'js/admin.js'))
 
 
 # ---------------------------------------------------------------- Mada AI "My reports" (signed-in list of all released reports)
