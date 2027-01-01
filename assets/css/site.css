@@ -3172,3 +3172,30 @@ body.um-open{overflow:hidden}
 .rd-help-l p{margin:2px 0 0;font-size:16px;line-height:1.5}
 .rd-help-l .rd-help-p{font-size:15px}
 @media (max-width:640px){.rd-help-l li{grid-template-columns:auto minmax(0,1fr)}.rd-help-l .btn{grid-column:2;justify-self:start}}
+/* ---- The free interview, the call, and the closing block on narrow screens ---- */
+/* The closing block: on narrow screens its buttons reach the sun, so leave the sun its own room. */
+@media (min-width:681px) and (max-width:900px){.cta-band{padding-bottom:150px}}
+@media (max-width:680px){.recap{padding-bottom:120px}}
+/* During a call, and while it connects or the report is made, the page holds only that: nothing above or below to scroll into.
+   Loading and error screens share .mada-loader (microphone blocked, account not read after paying), so a support line stays beside them. */
+.call-help{display:none;margin:-24px 0 0;text-align:center;font-size:15px;color:var(--stone)}
+html:not(.is-checkout) body:has(#call-app>.mada-loader) .call-help{display:block}
+@media (max-width:820px){
+  html:not(.is-checkout) #call-app>.mada-loader{padding-top:24px}
+  /* An error: the message, its buttons and the support line, all on one phone screen. */
+  html:not(.is-checkout) body:has(#call-app>.mada-loader[role="alert"]) .subhero{display:none}
+}
+body:has(.call-stage) .subhero,body:has(.call-stage) .m-info,body:has(.call-stage) .site-footer,
+html:not(.is-checkout) body:has(#call-app>.mada-loader) :is(.m-info,.site-footer){display:none}
+body:has(.call-stage) main section{padding-block:20px}
+@media (max-width:820px){
+  body:has(.call-stage) main section{padding-block:12px}
+  .call-grid .orb-wrap{width:104px;height:104px;margin:0}
+  .call-grid .orb{width:72px;height:72px}
+  .call-grid{gap:14px}
+  .call-grid .call-transcript{min-height:180px;height:calc(100svh - 524px);flex:none}
+}
+/* My Mada: the product pictures in the Mada colours only. */
+.xp-academy,.xp-fit{--xa:#E6EAFE;--x1:#2B4BEE;--x2:#0F1F4B;--x4:#C9D1F5}
+.xp-maths{--xa:#FFE9DF;--x1:#FF7A45;--x2:#0F1F4B;--x4:#FFD2BD}
+.xp-coach{--xa:#EEF0F6;--x1:#FF7A45;--x2:#0F1F4B;--x4:#C9D1F5}
