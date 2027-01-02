@@ -3172,6 +3172,25 @@ body.um-open{overflow:hidden}
 .rd-help-l p{margin:2px 0 0;font-size:16px;line-height:1.5}
 .rd-help-l .rd-help-p{font-size:15px}
 @media (max-width:640px){.rd-help-l li{grid-template-columns:auto minmax(0,1fr)}.rd-help-l .btn{grid-column:2;justify-self:start}}
+
+/* ---- Guides, one page each (Jan 2027) ---- */
+.guide-cat h2{font-size:24px;margin:0 0 6px}
+.gd-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.gd-list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--stone)}
+.gd-list b{font-family:var(--display);font-size:19px;line-height:1.3;color:var(--ink)}
+.gd-list a:hover b{color:var(--cobalt)}
+.gd-list span{grid-column:1;font-size:16px;line-height:1.5}
+.gd-list em{grid-column:2;grid-row:1;font-style:normal;font-size:14px;white-space:nowrap;padding-top:4px}
+.gd-hero h1{max-width:18em;font-size:clamp(32px,4.6vw,56px)}
+.gd-hero .eyebrow a{color:inherit;text-decoration:none}
+.gd-hero .gd-meta{color:var(--on-navy);margin:18px 0 0;font-size:16px}
+.gd-body{font-size:18px;line-height:1.65}
+.gd-body h2{font-size:28px;margin:44px 0 12px}
+.gd-body .guide-cta{font-size:16px;margin-top:32px}
+.gd-next{margin:36px 0 56px}
+.gd-h{font-size:24px;margin:0 0 12px}
+.gd-all{margin-top:20px}
+@media (max-width:640px){.gd-list a{grid-template-columns:minmax(0,1fr)}.gd-list em{grid-column:1;grid-row:auto}.gd-next{grid-template-columns:auto minmax(0,1fr)}.gd-next .callout-act{grid-column:1/-1}}
 /* ---- The free interview, the call, and the closing block on narrow screens ---- */
 /* The closing block: on narrow screens its buttons reach the sun, so leave the sun its own room. */
 @media (min-width:681px) and (max-width:900px){.cta-band{padding-bottom:150px}}
