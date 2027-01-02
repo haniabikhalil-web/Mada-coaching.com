@@ -106,8 +106,15 @@ async function visit(browser, port, url, o = {}) {
   await p.waitForTimeout(o.wait || 500);
   return { p, seen, done: () => ctx.close() };
 }
+// A press has worked when Stripe's page was asked for. Wait for that, up to six seconds on a slow machine, then a moment more so that a second request would show too.
+async function atStripe(v, after = 400) {
+  for (const end = Date.now() + 6000; !v.seen.stripe && Date.now() < end;) await v.p.waitForTimeout(50);
+  await v.p.waitForTimeout(after);
+}
 const text = (p, sel) => p.evaluate(s => { const n = document.querySelector(s); return n ? n.innerText.trim() : ''; }, sel);
 const START = '/ai/case-practice/start/';
+// The checkout page with the free interview on, whether or not it is on sale today (FREE_FIRST_LIVE).
+const FREE_ON = ['**' + START, h => h.replace(/ data-free(?=[ >])/, '').replace('id="call-app"', 'id="call-app" data-free')];
 
 async function run(browser, port) {
   // ---- The menu fits on one line at every width where it is shown, down to a small laptop
@@ -155,7 +162,7 @@ async function run(browser, port) {
     check('phone bar', `${page}: hidden at the top`, !(await bar.isVisible()));
     const y = await v.p.evaluate(s => document.querySelector(s).getBoundingClientRect().top / innerHeight, zone);
     check('phone bar', `${page}: the prices start within one screen of the top`, y <= 1.05, y);
-    const mid = { '/academy/': '#curriculum .section-head', '/ai/': '#compare h2', '/expert/': '.journey' }[page];
+    const mid = { '/academy/': '#curriculum .section-head', '/ai/': '#compare h2', '/expert/': '#matching h2' }[page];
     await at(mid);
     check('phone bar', `${page}: there in the middle of the page, with a way to buy`, await bar.isVisible() && (await bar.locator('a').getAttribute('href')).endsWith(to));
     await at('.recap .btn');
@@ -179,7 +186,7 @@ async function run(browser, port) {
   for (const [old, now] of [['pass30', 'essential90'], ['pass90', SOON.length ? 'essential90' : 'pro90'], ['coach90', 'complete90'], ['unlimited90', SOON.length ? 'essential90' : 'pro90']]) {
     const v = await visit(browser, port, `${START}?plan=${old}`);
     const chosen = await firstBuy(v.p).count() === 1 && await firstBuy(v.p).getAttribute('data-pay') === now;
-    if (chosen) { await firstBuy(v.p).click(); await v.p.waitForTimeout(400); }
+    if (chosen) { await firstBuy(v.p).click(); await atStripe(v); }
     check('old link', `?plan=${old} opens ${now}, and buys ${now}`, chosen && v.seen.checkouts.join() === now && !!v.seen.stripe, v.seen);
     await v.done();
   }
@@ -194,7 +201,7 @@ async function run(browser, port) {
       check(where, `${pass.id}: the page is titled with the product, not "Your AI interview"`, named({ name: await text(v.p, '#cs-title') }, pass) && named({ name: await v.p.title() }, pass, true), await v.p.title());
       check(where, `${pass.id}: a signed-in buyer is not sent to Stripe before pressing`, v.seen.checkouts.length === 0, v.seen.checkouts);
       await firstBuy(v.p).click();
-      await v.p.waitForTimeout(400);
+      await atStripe(v);
       check(where, `${pass.id}: pressing it asks the server for ${pass.id}, once, and goes to Stripe`, v.seen.checkouts.join() === pass.id && !!v.seen.stripe, v.seen);
       check(where, `${pass.id}: no script error`, v.seen.errors.length === 0, v.seen.errors);
       await v.done();
@@ -230,7 +237,7 @@ async function newBuyer(browser, port) {
     check('sign-up', `${who}: the order is still there while they enter the code`, named(await seenOrder(v.p), pass));
     await v.p.fill('#call-app input[autocomplete=one-time-code]', '123456');
     await v.p.click('#call-app button[type=submit]');
-    await v.p.waitForTimeout(900);
+    await atStripe(v, 900);
     check('sign-up', `${who}: signing in goes straight on to Stripe for ${pass.id}, once, with nothing else to press`, v.seen.checkouts.join() === pass.id && !!v.seen.stripe, v.seen);
     check('sign-up', `${who}: no script error`, v.seen.errors.length === 0, v.seen.errors);
     await v.done();
@@ -268,6 +275,18 @@ async function newBuyer(browser, port) {
   const names = await x.p.locator('.call-pay-plans .card h3').allInnerTexts();
   check('sign-up', 'without a plan in the link, only what includes interviews is offered', !names.includes('Mada Academy') && names.length === PASSES.filter(p => p.interviews > 0).length, names);
   await x.done();
+
+  // Someone who has started an interview before, or who came when the day's places were gone, is told why there are prices. The server gives
+  // one answer for both, so the words must fit both. Nobody is told it when the answer could not be read, or while there is no free interview.
+  const WHY = /free interview is not available right now/i, why = async o => { const w = await visit(browser, port, START, o), t = await text(w.p, '.call-pay'), n = await w.p.locator('.call-pay-plans .card button').count(); await w.done(); return { t, n }; };
+  for (const mobile of [false, true]) {
+    const w = await why({ mobile, edit: FREE_ON });
+    check('sign-up', `no free interview to start, on ${mobile ? 'a phone' : 'a computer'}: says why before the prices, and the passes can be bought`, WHY.test(w.t) && /only for your first interview with us/.test(w.t) && /limited each day/.test(w.t) && w.t.search(WHY) < w.t.indexOf('$') && w.n > 0, w);
+  }
+  const unread = await why({ edit: FREE_ON, fn: fn => fn === 'interview-checkout' ? { status: 500, body: {} } : null });
+  check('sign-up', 'the server did not say whether there is a free interview: no reason is made up, and the passes are there', !WHY.test(unread.t) && unread.n > 0, unread);
+  const off = await why({ edit: ['**' + START, h => h.replace(/ data-free(?=[ >])/, '')] });
+  check('sign-up', 'while the free interview is switched off it is not mentioned, and the passes are there', !WHY.test(off.t) && off.n > 0, off);
 
   const m = await visit(browser, port, '/ai/account/', { signedIn: false });
   check('sign-up', 'My Mada gives someone without an account a way to create one', await m.p.locator('#account-app a[href*="case-practice/start"]').count() > 0);
@@ -417,7 +436,7 @@ async function returns(browser, port) {
   check('cancelled', 'a cancelled pass checkout says nothing was charged, and the plans are there', /not been charged/i.test(await text(v.p, '.plan-cancel')) && await v.p.locator('[data-plan-cta]').count() >= PASSES.length);
   await v.done();
   v = await visit(browser, port, `${START}?plan=academy90`, {});
-  await firstBuy(v.p).click(); await v.p.waitForTimeout(400);
+  await firstBuy(v.p).click(); await atStripe(v);
   await v.p.goto(`${LIVE || 'http://127.0.0.1:' + port}/pricing/?canceled=1`); await v.p.waitForTimeout(300);
   check('cancelled', 'and offers the way back to the product they were buying', /Go back to Mada Academy, \$59/.test(await text(v.p, '.plan-cancel')) && await v.p.locator(`.plan-cancel a[href$="?plan=academy90"]`).count() === 1, await text(v.p, '.plan-cancel'));
   await v.done();
@@ -455,7 +474,7 @@ async function addons(browser, port) {
     await v.p.click('.mm-addons summary');
     const b = v.p.locator('.mm-addon button', { hasText: 'Add for $' + a.price_usd }).nth(0);
     const there = await b.count() > 0;
-    if (there) { await b.click(); await v.p.waitForTimeout(400); }
+    if (there) { await b.click(); await atStripe(v); }
     check('add-on', `${a.id}: offered at $${a.price_usd} and goes to Stripe for ${a.id}`, there && v.seen.checkouts.join() === a.id && !!v.seen.stripe, v.seen);
     await v.done();
   }
@@ -476,7 +495,7 @@ async function dialog(browser, port) {
       const v = await visit(browser, port, '/ai/account/', {});
       await v.p.evaluate(c => window.MadaUpgrade.open({ context: c }), context);
       const n = await v.p.locator('.um-plan button').count();
-      await v.p.locator('.um-plan button').nth(ids.indexOf(id)).click(); await v.p.waitForTimeout(400);
+      await v.p.locator('.um-plan button').nth(ids.indexOf(id)).click(); await atStripe(v);
       check('dialog', `${context}: ${id} goes to Stripe for ${id}`, n === ids.length && v.seen.checkouts.join() === id && !!v.seen.stripe, v.seen);
       await v.done();
     }
@@ -498,22 +517,22 @@ async function dialog(browser, port) {
   const bodies = v => v.seen.bodies.filter(b => b.action === 'checkout');
   {
     let v = await visit(browser, port, '/ai/account/', { pass: ONLY_ACADEMY });
-    await v.p.locator('.mm-up button', { hasText: 'Upgrade for $40' }).first().click(); await v.p.waitForTimeout(400);
+    await v.p.locator('.mm-up button', { hasText: 'Upgrade for $40' }).first().click(); await atStripe(v);
     check('upgrade', 'My Mada: Academy to Essential asks for the upgrade and goes to Stripe', bodies(v).length === 1 && bodies(v)[0].plan === 'essential90' && bodies(v)[0].upgrade === true && !!v.seen.stripe, bodies(v));
     await v.done();
     v = await visit(browser, port, `${START}?plan=essential90`, { pass: ONLY_ACADEMY });
     const t = (await seenOrder(v.p)).text;
     check('upgrade', 'checkout: shows $40 instead of $99, and the end date', /\$40/.test(t) && /instead of \$99/.test(t) && /still ends on/.test(t), t);
-    await firstBuy(v.p).click(); await v.p.waitForTimeout(400);
+    await firstBuy(v.p).click(); await atStripe(v);
     check('upgrade', 'checkout: and asks for the upgrade', bodies(v).length === 1 && bodies(v)[0].upgrade === true && !!v.seen.stripe, bodies(v));
     await v.done();
     v = await visit(browser, port, `${START}?plan=essential90`, { pass: ONLY_ACADEMY });
-    await v.p.locator('.co-pay button.um-link').click(); await v.p.waitForTimeout(400);
+    await v.p.locator('.co-pay button.um-link').click(); await atStripe(v);
     check('upgrade', 'checkout: buying it new at the full price is still possible', bodies(v).length === 1 && !bodies(v)[0].upgrade && !!v.seen.stripe, bodies(v));
     await v.done();
     v = await visit(browser, port, `${START}?plan=complete90`, { pass: Object.assign({}, RUNNING, { upgrades: UPS(['complete90', 35000]) }) });
     const fromPro = await text(v.p, '#call-app');
-    await v.p.locator('[data-pay]').click(); await v.p.waitForTimeout(400);
+    await v.p.locator('[data-pay]').click(); await atStripe(v);
     check('upgrade', 'checkout: Pro to Complete shows $350 instead of $549 and asks for the upgrade', /Upgrade for \$350/.test(fromPro) && /instead of \$549/.test(fromPro) && bodies(v).length === 1 && bodies(v)[0].plan === 'complete90' && bodies(v)[0].upgrade === true && !!v.seen.stripe, { fromPro, b: bodies(v) });
     await v.done();
     v = await visit(browser, port, '/ai/account/', { pass: ESSENTIAL });
@@ -521,7 +540,7 @@ async function dialog(browser, port) {
     await v.p.waitForTimeout(400);
     const rows = await v.p.locator('.um-plan').allInnerTexts();
     check('upgrade', 'a standard report offers Complete at the difference, and nothing they already have', rows.length === only(['pro90', 'complete90']).length && /\$450/.test(rows.join()) && !/Essential|Mada Academy\n/.test(rows.map(r => r.split('\n')[0]).join()), rows);
-    await v.p.locator('.um-plan button').last().click(); await v.p.waitForTimeout(400);
+    await v.p.locator('.um-plan button').last().click(); await atStripe(v);
     check('upgrade', 'and asks for the upgrade', bodies(v).length === 1 && bodies(v)[0].plan === 'complete90' && bodies(v)[0].upgrade === true && !!v.seen.stripe, bodies(v));
     await v.done();
   }
@@ -529,7 +548,7 @@ async function dialog(browser, port) {
     const v = await visit(browser, port, '/ai/account/', { pass: RUNNING });
     await v.p.evaluate(k => window.MadaUpgrade.open({ context: 'allowance', kind: k }), kind);
     await v.p.waitForSelector('.um-plan button');
-    await v.p.locator('.um-plan button').first().click(); await v.p.waitForTimeout(400);
+    await v.p.locator('.um-plan button').first().click(); await atStripe(v);
     check('dialog', `${kind} used up: the first top-up goes to Stripe for ${want}`, v.seen.checkouts.join() === want && !!v.seen.stripe, v.seen);
     await v.done();
   }
@@ -553,6 +572,24 @@ async function failures(browser, port) {
   let v = await visit(browser, port, `${START}?plan=complete90`, { fn: fn => fn === 'interview-checkout' ? 'drop' : null });
   check('failure', 'the account check fails: a message and Try again', /not been charged/i.test(await text(v.p, '#call-app')) && await v.p.locator('#call-app button', { hasText: 'Try again' }).count() === 1, await text(v.p, '#call-app'));
   await v.done();
+  // The same failure on the way back from Stripe. This person may just have paid: "not charged" could be false, and could make them pay twice.
+  const back = await visit(browser, port, START + '?paid=1', { fn: fn => fn === 'interview-checkout' ? 'drop' : null }), told = await text(back.p, '#call-app');
+  check('failure', 'back from paying, the account check fails: never says nothing was charged, says not to pay again and whom to write to', !/not been charged/i.test(told) && /cannot confirm your payment yet/i.test(told) && /do not pay again/i.test(told) && /hello@mada-coaching\.com/.test(told) && await back.p.locator('#call-app button', { hasText: 'Try again' }).count() === 1, told);
+  await back.done();
+  // What each way back from Stripe shows. Opened side by side, because the pages themselves wait up to half a minute for a payment to arrive.
+  // Passes and add-ons come back to My Mada; ?paid=1 is the way back from a single interview.
+  const ACCOUNT = '/ai/account/', noPass = { fn: fn => fn === 'prep-access' ? 'drop' : null }, noScript = { block: '**/js/my-mada.js*', wait: 7500 };
+  const says = async (url, o) => { const w = await visit(browser, port, url, o), t = await text(w.p, '[id$="-app"]'); await w.done(); return t; };
+  const [late, passUnread, addonUnread, passBlank, addonBlank, plainBlank] = await Promise.all([
+    says(START + '?paid=1', { edit: FREE_ON, wait: 34000 }), says(ACCOUNT + '?pass=1', Object.assign({ wait: 24000 }, noPass)), says(ACCOUNT + '?addon=hour', Object.assign({ wait: 8000 }, noPass)),
+    says(ACCOUNT + '?pass=1', noScript), says(ACCOUNT + '?addon=hour', noScript), says(ACCOUNT, noScript)]);
+  const honest = t => !/not been charged/i.test(t) && /cannot confirm your payment/i.test(t) && /do not pay again/i.test(t);
+  check('failure', 'back from paying, the payment does not arrive: says so, and nothing about a free interview', /not received your payment yet/i.test(late) && !/free interview/i.test(late), late);
+  check('failure', 'back to My Mada with a pass, and it cannot be read: says not to pay again and whom to write to', honest(passUnread) && /hello@mada-coaching\.com/.test(passUnread), passUnread);
+  check('failure', 'back to My Mada with an add-on, and the pass cannot be read: says the payment arrived and whom to write to', /Payment received/.test(addonUnread) && /hello@mada-coaching\.com/.test(addonUnread) && !/not been charged|cannot confirm/i.test(addonUnread), addonUnread);
+  check('failure', 'back to My Mada with a pass, and the page does not load: never says nothing was charged', honest(passBlank), passBlank);
+  check('failure', 'back to My Mada with an add-on, and the page does not load: never says nothing was charged', honest(addonBlank), addonBlank);
+  check('failure', 'My Mada does not load for someone who has not just paid: still told nothing was charged', /not been charged/i.test(plainBlank), plainBlank);
   v = await visit(browser, port, `${START}?plan=complete90`, { refreshFails: true, fn: (fn, b) => fn === 'prep-access' && b.action === 'checkout' ? { status: 401, body: {} } : null });
   await firstBuy(v.p).click(); await v.p.waitForTimeout(700);
   check('failure', 'the sign-in has expired: the sign-in form comes back', await v.p.locator('#call-app input[type=email]').count() === 1, await text(v.p, '#call-app'));

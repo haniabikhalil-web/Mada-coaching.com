@@ -31,8 +31,8 @@ def organization():
         'url': _url(),
         'email': C.EMAIL,
         'logo': _url('assets/img/og.png'),
-        'description': ('Consulting career coaching: Mada Academy to learn case solving, Mada AI Interviews to practise '
-                        'interviews, and one-to-one coaching from experienced consultants and interviewers.'),
+        'description': ('Consulting interview preparation built around Middle East recruiting: Mada Academy to learn case solving, '
+                        'Mada AI Interviews to practise interviews, and one-to-one coaching from experienced consultants.'),
         'founder': {'@type': 'Person', 'name': 'Hani Abi Khalil'},
     }
 
@@ -60,6 +60,34 @@ def breadcrumb(path, name):
             {'@type': 'ListItem', 'position': 2, 'name': name, 'item': _url(path + '/')},
         ],
     }
+
+
+def crumbs(path, name, parent=None):
+    """A page whose only structured data is where it sits. parent: (path, name) for a page one level down."""
+    b = breadcrumb(path, name)
+    if parent:
+        b['itemListElement'].insert(1, {'@type': 'ListItem', 'position': 2, 'name': parent[1], 'item': _url(parent[0] + '/')})
+        b['itemListElement'][2]['position'] = 3
+    return _block({'@context': 'https://schema.org', '@graph': [b]})
+
+
+def guide(path, title, desc, updated):
+    """One guide. The author is Mada: no person is named, because none is named on the page."""
+    art = {
+        '@type': 'Article', 'headline': title, 'description': desc, 'url': _url(path + '/'), 'mainEntityOfPage': _url(path + '/'),
+        'dateModified': updated, 'inLanguage': 'en', 'isAccessibleForFree': True, 'image': _url('assets/img/og.png'),
+        'author': {'@id': ORG_ID}, 'publisher': {'@id': ORG_ID},
+    }
+    b = breadcrumb('resources', 'Guides')
+    b['itemListElement'].append({'@type': 'ListItem', 'position': 3, 'name': title, 'item': _url(path + '/')})
+    return _block({'@context': 'https://schema.org', '@graph': [art, b, organization()]})
+
+
+def guide_list(pairs):
+    return _block({'@context': 'https://schema.org', '@graph': [
+        {'@type': 'ItemList', 'name': 'Consulting recruiting guides',
+         'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': t, 'url': _url(f'resources/{s}/')} for i, (s, t) in enumerate(pairs)]},
+        breadcrumb('resources', 'Guides')]})
 
 
 def academy(modules, lessons, videos, exercises, price):

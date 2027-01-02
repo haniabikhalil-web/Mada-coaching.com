@@ -17,7 +17,7 @@ sys.path.insert(0, SRC)
 import config as C
 
 LOGO = open(os.path.join(SRC, 'logo.svg')).read()
-YEAR = '2026'
+YEAR = '2027'
 
 # ---------------------------------------------------------------- helpers
 class Ctx:
@@ -185,7 +185,7 @@ def footer(ctx):
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="logo" href="{u('')}" aria-label="Mada Coaching home">{LOGO}</a>
-        <p>Consulting career coaching, from your first target list to your first promotion. <span class="foot-ar" lang="ar">مدى</span> means reach.</p>
+        <p>Consulting interview preparation and career coaching, built around Middle East recruiting. <span class="foot-ar" lang="ar">مدى</span> means reach.</p>
         <p><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>
       </div>
       <div>
@@ -217,6 +217,7 @@ def footer(ctx):
         <h4>Mada</h4>
         <ul>
           <li><a href="{u('how-it-works')}">How it works</a></li>
+          <li><a href="{u('see-mada')}">See Mada in action</a></li>
           <li><a href="{u('pricing')}">Pricing</a></li>
           <li><a href="{u('ai/account')}">My Mada</a></li>
           <li><a href="{u('coaches')}">Coaches</a></li>

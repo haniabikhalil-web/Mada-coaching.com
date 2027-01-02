@@ -55,8 +55,8 @@ for p in sorted(pages):
                 bad('anchor', f'{here} -> {h} (no #{frag} there)')
 
 print('== metadata')
-PUBLIC = {'/', '/how-it-works/', '/expert/', '/academy/', '/ai/', '/pricing/', '/coaches/', '/about/', '/resources/', '/book/',
-          '/privacy/', '/terms/', '/refunds/', '/cookies/'}
+PUBLIC = {'/', '/how-it-works/', '/expert/', '/academy/', '/ai/', '/pricing/', '/coaches/', '/about/', '/resources/', '/book/', '/ai/readiness/', '/see-mada/', '/see-mada/sample-report/',
+          '/privacy/', '/terms/', '/refunds/', '/cookies/'} | {url_of(p) for p in pages if url_of(p).startswith('/resources/')}   # every guide has its own page
 sitemap = set(re.findall(r'<loc>https?://[^/]+(/[^<]*)</loc>', open(os.path.join(ROOT, 'sitemap.xml')).read()))
 for p in sorted(pages):
     u, s = url_of(p), open(p).read()

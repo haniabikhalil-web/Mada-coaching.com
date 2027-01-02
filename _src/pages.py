@@ -179,9 +179,9 @@ def home():
 
     hero = f'''<header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada Academy &middot; Mada AI Interviews &middot; Mada Experts</p>
-  <h1 class="h1-lines"><span>Learn smarter.</span> <span>Practise better.</span> <span>Interview confidently.</span></h1>
-  <p class="lede">Learn the fundamentals, practise realistic interviews and get guidance from experienced consultants, all in one place.</p>
-  <div class="btn-row"><a class="btn btn-primary" href="{u('ai/learn')}" data-lp="get_started">Get started for free</a><a class="btn btn-ghost" href="#pillars">Explore Mada</a>{intro_btn(ctx, 'btn-text')}</div>
+  <h1 class="h1-home">Prepare for consulting interviews, in the Middle East and beyond.</h1>
+  <p class="lede">Learn to solve cases, practise out loud and get coached by consultants who have run the interviews. Built in the UAE around Middle East recruiting, open to candidates anywhere.</p>
+  <div class="btn-row"><a class="btn btn-primary" href="#free" data-lp="get_started">Get started for free</a><a class="btn btn-ghost" href="#pillars">Explore Mada</a>{intro_btn(ctx, 'btn-text')}</div>
 </div></header>'''
 
     coaches = coaches_section(ctx)
@@ -206,97 +206,75 @@ def home():
   <div class="cta-band reveal">
     <h2>Your consulting journey starts here.</h2>
     <p>Learn at your own pace, practise with confidence, and get expert guidance whenever you need it.</p>
-    <div class="btn-row"><a class="btn btn-light" href="{u('ai/learn')}" data-lp="get_started_end">Get started for free {arrow}</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
+    <div class="btn-row"><a class="btn btn-light" href="#free" data-lp="get_started_end">Get started for free {arrow}</a>{intro_btn(ctx, 'btn-ghost', 'Book a free intro call')}</div>
     <span class="sun" aria-hidden="true"></span>
   </div>
 </div></section>'''
 
-    body = (hero + H.credibility(icon) + H.pillars(u, icon, arrow) + H.cycle(u, icon, arrow) + H.example(icon)
+    body = (hero + H.credibility(icon) + H.free_start(u, icon, C.BOOKING['intro']) + H.pillars(u, icon, arrow) + H.cycle(u, icon, arrow) + H.in_action(ctx, icon)
             + journey + H.start_picker(u, arrow) + coaches + stories + close)
-    page('', 'Consulting interview prep &amp; career coaching | Mada Coaching',
-         'Learn case solving with Mada Academy, practise with Mada AI Interviews and get one-to-one coaching from '
-         'experienced consultants and official interviewers.',
+    page('', 'Consulting interview prep, Middle East and beyond | Mada',
+         'Consulting interview preparation built around Middle East recruiting: a case course, AI interviews with scored '
+         'reports, and coaching from consultants.',
          body, ctx, extra_js=('js/home.js',), ld=SEO.home())
 
 
 def how_it_works():
+    """How the three products work together, then how working with a coach works. The four coaching steps in detail are on the Experts page."""
+    import academy_data as A
     ctx = Ctx('how-it-works')
     u = ctx.url
-    stage_detail = []
-    details = {
-        'position': ('Before you apply anywhere, decide where you can realistically win and make that obvious on paper.',
-                     ['A target list across MBB, Tier 2 strategy firms, Big Four strategy practices and boutiques', 'The right office and entry level for your profile', 'A CV and LinkedIn that read as consulting evidence', 'A one-minute story that ties it together']),
-        'connect': ('Most offers start with a conversation. Turn networking into a plan rather than a series of cold messages.',
-                    ['Who to talk to at each firm and office', 'Outreach that leads with a real question', 'Where a referral matters, and how to earn one', 'An application timeline you can actually keep']),
-        'land': ('Interviews reward structured thinking under pressure, which is built through practice with people who have interviewed for real.',
-                 ['Case interviews in the format your target firm uses', 'Fit stories that survive the follow-up questions', 'Offer evaluation, including level, package and Gulf allowances', 'A negotiation plan, rehearsed before the call']),
-        'progress': ('Getting into consulting is hard. Staying in consulting can be even harder. This is the part most coaching stops before.',
-                     ['Your first 90 days: learn how the team works and own something early', 'Reviews, feedback and how performance decisions are made', 'Staffing, managers and partners', 'When and how to make the case for promotion']),
-    }
-    for s in STAGES:
-        intro, items = details[s['id']]
-        rise = s['phase'] == 'rise'
-        lis = ''.join(f'<li>{x}</li>' for x in items)
-        stage_detail.append(f'''<div class="split reveal" style="padding:40px 0;border-top:1px solid var(--line);align-items:start">
-  <div><span class="badge {'rise' if rise else 'get'}">{'Rise' if rise else 'Get in'} &middot; Step {s['num']}</span>
-    <h2 style="margin-top:16px">{s['name']}</h2><p class="lede" style="margin-top:12px">{s['line']}</p></div>
-  <div><p>{intro}</p><ul class="checks">{lis}</ul>
-    <p style="margin-top:20px"><a class="btn btn-ghost" href="{u('expert#' + s['id'])}">{s['name']} services and prices</a></p></div>
-</div>''')
-
+    es, co = PR.PASSES['essential90'], PR.PASSES['complete90']
+    # (stage, what it is, what you do, where it happens, link)
+    loop = (
+        ('search', 'Assess', 'Find your starting point', 'The readiness check asks about your applications, cases and fit, and says what to work on first. It is free and needs no account.', 'Readiness Assessment', 'ai/readiness', 'Take the check'),
+        ('book', 'Learn', 'Study what you are missing', f'{A.MODULES} modules with lessons, videos, marked exercises and case maths. Nour, the AI tutor, answers by voice or in writing.', 'Mada Academy', 'academy', 'See the curriculum'),
+        ('mic', 'Practise', 'Do it under pressure', 'A case or fit interview out loud, with an AI interviewer who holds back data and pushes on your answers.', 'Mada AI Interviews', 'ai', 'See the interviews'),
+        ('chart', 'Review', 'Read what happened', 'A scored report with your own words as evidence, what was missing and a stronger answer. It names the lessons that cover the gap.', 'Your report', 'see-mada/sample-report', 'Read a sample report'),
+        ('refresh', 'Improve', 'Fix one thing, then go again', 'Open the lesson, redo the exercise, take another case. Your scores are kept, so you can see whether it moved.', 'My Mada', 'ai/account', 'Open My Mada'),
+    )
+    loop_html = ''.join(f'''<li class="hw-step">{icon(ic)}<div><p class="sm-k">{i + 1} &middot; {verb}</p><h3>{t}</h3><p>{d}</p>{text_link(f"{cta}", u(link), "loop_" + verb.lower())}</div></li>'''
+                        for i, (ic, verb, t, d, _where, link, cta) in enumerate(loop))
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">How it works</p>
-  <h1>One method, from first target list to first promotion</h1>
-  <p class="lede">Mada breaks a consulting career move into four steps. Use one, or let us carry you through all of them.</p>
-  <div class="btn-row">{intro_btn(ctx)}</div>
+  <h1>Assess, learn, practise, review, improve. Repeat.</h1>
+  <p class="lede">Mada Academy teaches you, Mada AI Interviews tests you, and a Mada expert steps in when you want a person. Use one, or all three.</p>
+  <div class="btn-row"><a class="btn btn-primary" href="{u('')}#free" data-lp="get_started">Get started for free</a>{intro_btn(ctx, 'btn-ghost')}</div>
 </div></header>
 
 <section>
   <div class="wrap">
-    {journey_block(ctx)}
+    <div class="section-head reveal"><h2>One loop, five steps</h2><p class="lede">You can join it anywhere. If you are not sure where, start with the readiness check.</p></div>
+    <ol class="hw-loop">{loop_html}</ol>
+    <div class="hw-expert">{icon('people')}<div><h3>A Mada expert, at any point</h3><p>Book one when your CV needs a second pair of eyes, when a report keeps saying the same thing, before a real interview, or when an offer arrives.</p></div><a class="btn btn-ghost" href="{u('expert')}" data-lp="experts">See Mada Experts</a></div>
   </div>
 </section>
 
 <section class="bg-mist">
   <div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">Working with Mada</p><h2>What happens when you get in touch</h2></div>
-    <div class="grid g4">
-      <div class="card reveal"><span class="tag">1 &middot; Intro call</span><h3>Tell us where you are</h3><p>A free 20-minute call. We&rsquo;ll tell you where to start, or honestly if we&rsquo;re not the right help.</p></div>
-      <div class="card reveal"><span class="tag">2 &middot; Matching</span><h3>We pick your coach</h3><p>Based on your target firms, level and what you need. Every coach is vetted by the Mada team.</p></div>
-      <div class="card reveal"><span class="tag">3 &middot; Sessions</span><h3>Live 1:1 sessions</h3><p>Work with your coach at the step where you need help: a single session, a package or the Full Journey.</p></div>
-      <div class="card dark reveal"><span class="tag">4 &middot; Beyond the offer</span><h3>Stay for Progress</h3><p>Your first 90 days, reviews and promotion, with someone outside the problem.</p></div>
-    </div>
+    <div class="section-head reveal"><h2>What each part is for</h2></div>
+    {_cmp_table(['', 'Mada Academy', 'Mada AI Interviews', 'Mada Experts'],
+                [['Use it to', 'Learn how cases are solved', 'Practise cases and fit out loud', 'Get a consultant&rsquo;s view of your situation'],
+                 ['You work with', 'Lessons, videos, exercises and Nour', 'Six AI interviewers for cases, Alex for fit, and Nour for your stories', 'A coach matched to you by the Mada team'],
+                 ['You come away with', 'The method, and your progress by module', 'A scored report after each interview', 'Direct feedback and your next steps'],
+                 ['How you pay', f'${PR.PASSES["academy90"]["price"]} for 90 days, or in any pass', f'In every pass, from ${es["price"]} for 90 days', f'From $100 a session, or two sessions in the {co["name"]}']],
+                'What each part is for', -1)}
+    <p class="lp-foot"><a href="{u('pricing')}" data-lp="pricing">Compare the passes side by side</a></p>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <div class="section-head reveal"><p class="eyebrow">The four steps in detail</p><h2>What we work on at each step</h2></div>
-    {''.join(stage_detail)}
-  </div>
-</section>
-
-<section class="bg-navy">
-  <div class="wrap">
-    <div class="split">
-      <div class="reveal"><p class="eyebrow">Between sessions</p>
-        <h2>Keep learning and practising on your own</h2></div>
-      <div class="reveal">
-        <table class="two-way"><thead><tr><th scope="col"><span class="sr-only">Compare</span></th><th scope="col">Mada Academy</th><th scope="col">Mada AI Interviews</th></tr></thead>
-        <tbody><tr><th scope="row">For</th><td>Learning how to solve cases</td><td>Doing it in interview conditions</td></tr>
-        <tr><th scope="row">With</th><td>Lessons, videos, exercises and maths drills</td><td>Spoken case and fit interviews, and your stories</td></tr>
-        <tr><th scope="row">AI is your</th><td>Tutor</td><td>Interviewer, story coach and scorer</td></tr>
-        <tr><th scope="row">You see</th><td>How much of the course you have mastered</td><td>How you perform, and how ready you are</td></tr></tbody></table>
-        <p>Every pass includes both, because each makes the other better: your interview report names the lessons that cover what cost you marks.</p>
-        <div class="btn-row" style="margin-top:24px"><a class="btn btn-light" href="{u('academy')}">Mada Academy</a><a class="btn btn-ghost" href="{u('ai')}">Mada AI Interviews</a></div></div>
-    </div>
+    {matching()}
+    <div class="section-head reveal" style="margin-top:72px"><h2>Where coaching helps, step by step</h2><p class="lede">From your first application to your career once you are in. Each step has its own sessions.</p></div>
+    {journey_block(ctx)}
   </div>
 </section>
 {cta_band(ctx)}
 '''
-    page('how-it-works', 'How it works',
-         'Mada breaks a consulting career move into four steps: Position, Connect, Land and Progress. Use one, or work through all four with a coach.',
+    page('how-it-works', 'How it works: learn, practise, get coached',
+         'How Mada works: check your readiness, learn in Mada Academy, practise with AI interviews, review your report and bring in an expert when you want one.',
          body, ctx)
 
 
@@ -363,6 +341,23 @@ def expert_offers():
     return out
 
 
+def two_ways(ctx, lowest):
+    """The two ways to work with a coach, side by side, so a single session is never mistaken for the monthly membership."""
+    return f'''<div class="ex-two">
+      <div><p class="sm-k">A single session</p><p class="ex-two-p">From {lowest["expert"]}, paid once</p><p>For one job: your positioning, your networking, an interview or your next move. 60 minutes, and nothing renews. Interview sessions also come as a package of four.</p></div>
+      <div><p class="sm-k">Career Mentorship</p><p class="ex-two-p">{price_of("membership")}, until you cancel</p><p>For people already working in consulting. One 60-minute session each month with a mentor, on staffing, reviews and promotion. It is not interview preparation.</p></div>
+    </div>'''
+
+
+def matching():
+    """How a candidate gets their coach. Facts only: the team makes every match by hand."""
+    rows = (('You tell us', 'Your target firms and office, your level, and the step you are at. It takes a few lines in your booking, or the free intro call.'),
+            ('We choose', 'A person on the Mada team makes each match by hand. Every coach has been vetted before joining.'),
+            ('You meet', 'Your session is one to one and online. If you have a preference for a coach, say so and we will take it into account.'))
+    return ('<div class="section-head reveal" id="matching"><h2>How we match you with a coach</h2></div><div class="grid g3">'
+            + ''.join(f'<div class="card reveal"><span class="tag">{i + 1}</span><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(rows)) + '</div>')
+
+
 def services():
     ctx = Ctx('expert')
     u = ctx.url
@@ -379,7 +374,8 @@ def services():
 
 <section id="services" class="ex-sec bg-mist" data-buy-zone data-pricing-section="mada_experts">
   <div class="wrap"><span id="coaching" class="svc-anchor" aria-hidden="true"></span>
-    <p class="ex-how">Choose a session, pick a time and pay by card on the booking page. We match you with a coach for your target firms and level. Prices are in US dollars. You can move or cancel up to 24 hours before.</p>
+    <p class="ex-how">Choose a session, pick a time and pay by card on the booking page. Prices are in US dollars. You can move or cancel up to 24 hours before.</p>
+    {two_ways(ctx, lowest)}
     {expert_list(ctx)}
   </div>
 </section>
@@ -406,8 +402,7 @@ def services():
 
 <section class="tight">
   <div class="wrap">
-    <div class="section-head reveal"><h2>Four steps, one journey</h2><p class="lede">Not sure where you are? Start with the step that sounds most like you.</p></div>
-    {journey_block(ctx)}
+    {matching()}
     <div class="xsell reveal" style="margin-top:40px">
       <div><h2>Keep improving between sessions</h2>
         <p class="muted">The Complete Pass brings Mada Academy, Mada AI Interviews and two expert sessions together for ${PR.complete()["price"]}.</p></div>
@@ -416,7 +411,7 @@ def services():
     <p class="muted small" style="margin-top:28px">See <a href="{u('terms')}">terms</a> and <a href="{u('refunds')}">cancellations and refunds</a>.</p>
   </div>
 </section>
-{recap('Ready to work with a coach?', f'Single sessions from {lowest["expert"]}. Mentorship is $50 a month. The Full Journey is {fj["expert"]}.', '<a class="btn btn-light" href="#services" data-lp="explore_sessions_end">Explore &amp; Book Sessions</a>' + intro_btn(ctx, 'btn-ghost', 'Book a Free Intro Call'))}
+{recap('Ready to work with a coach?', f'Single sessions from {lowest["expert"]}, paid once. Career Mentorship is {price_of("membership")}. The Full Journey is {fj["expert"]}.', '<a class="btn btn-light" href="#services" data-lp="explore_sessions_end">Explore &amp; Book Sessions</a>' + intro_btn(ctx, 'btn-ghost', 'Book a Free Intro Call'))}
 {buy_bar('Expert sessions', f'From {lowest["expert"]}, one to one', '#services', 'Book a Session')}
 '''
     page('expert', 'Mada Experts: consulting career coaching',
@@ -626,7 +621,8 @@ def free_start_banner(ctx):
     start = ctx.url('ai/case-practice/start')
     f = PR.FREE
     return (f'<aside class="free-start" aria-label="Try Mada for free"><div><p class="free-start-h">Want to try it first?</p>'
-            f'<p class="free-start-t">One short AI case interview with a report, your first {f["academy_lessons"]} Academy lessons and your first story. No card needed.</p></div>'
+            f'<p class="free-start-t">One short AI case interview with a report, your first {f["academy_lessons"]} Academy lessons and your first story. No card needed. '
+            f'Not sure what you need? <a href="{ctx.url("ai/readiness")}" data-lp="readiness">Take the free readiness check</a>. It ends with a suggestion.</p></div>'
             f'<a class="btn btn-ghost" href="{start}" data-lp="plan_free">Try Mada for free</a></aside>')
 
 
@@ -779,7 +775,7 @@ def ai():
     star = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in
                    (('Situation', 'A student event lost its main sponsor.'), ('Your part', 'You rebuilt the budget and approached new backers.'), ('Result', 'The event ran on the planned date.')))
     prep_vis = f'<p class="mai-q">Tell me about a time you led through a setback.</p><div class="mai-tabs" aria-hidden="true">{lengths}</div><dl class="mai-star">{star}</dl>'
-    guide = u('resources') + '#guide-how-to-build-a-star-story-bank'
+    guide = u('resources/star-story-bank')
     prepare = stage('prepare', 'doc', 'Prepare', 'Craft Your Stories', prep_vis, 'Turn what you have done into fit interview answers that hold up to follow-ups.',
                     ['Guided questions from Nour until your own part is clear', 'A full story and shorter versions of it', 'My Stories keeps every answer, ready to edit'],
                     'First story free, then with any pass' if stories else 'Not open yet. Our guide is free to read today.',
@@ -806,7 +802,7 @@ def ai():
                     'See how you did and what to work on.',
                     ['A scorecard with evidence for every skill', 'A stronger answer, and the Academy lessons that cover the gap', 'In larger passes: an improvement plan and your progress by skill'],
                     'A report after each completed, scored interview',
-                    btn('Open my reports', u('ai/reports'), 'reports_card', True) + btn('Go to My Mada', u('ai/account'), 'account_card'))
+                    btn('Read a sample report', u('see-mada/sample-report'), 'sample_report', True) + btn('Open my reports', u('ai/reports'), 'reports_card'))
 
     stages = f'''<section id="tools"><div class="wrap">
   <div class="section-head mai-head"><h2>Four steps, one interview.</h2></div>
@@ -1031,7 +1027,7 @@ def academy():
     stats_html = ''.join(f'<div class="ac-stat reveal"><b>{n}</b><span>{l}</span><p>{d}</p></div>' for n, l, d in stats)
     strip = f'''<section class="tight"><div class="wrap">
   <div class="ac-stats">{stats_html}</div>
-  <p class="muted small ac-note">Everything listed here is published and open today.</p>
+  <p class="muted small ac-note">Everything listed here is published and open today. <a href="{u('see-mada#academy')}" data-lp="see_sample">Watch part of a video and try a question</a>, or <a href="{u('ai/readiness')}" data-lp="readiness">check how ready you are</a> first.</p>
 </div></section>'''
 
     # ---- 3. Three ways to learn
@@ -1232,9 +1228,10 @@ def ai_readiness():
   </div>
 </section>
 '''
-    page('ai/readiness', 'Mada Readiness Assessment',
-         'Mada Readiness Assessment: a free ten-minute assessment of your consulting applications, case interviews and fit interviews, with a personal plan.',
-         body, ctx, noindex=True, extra_js=('js/mada-ui.js', 'js/ai-session.js', 'js/report-insights.js', 'js/readiness.js'))
+    page('ai/readiness', 'Consulting readiness assessment, free',
+         'How ready are you for consulting interviews? A free ten-minute check of your applications, cases and fit, with a full report and no account needed.',
+         body, ctx, extra_js=('js/pricing-data.js', 'js/mada-ui.js', 'js/ai-session.js', 'js/report-insights.js', 'js/readiness.js'),
+         ld=SEO.crumbs('ai/readiness', 'Readiness Assessment', ('ai', 'Mada AI Interviews')))
 
 
 # ---------------------------------------------------------------- Mada AI "My Mada" (one sign-in; everything the candidate has, in one place)
@@ -1293,7 +1290,7 @@ def ai_account():
 <section>
   <div class="wrap narrow">
     <div id="account-app" data-api="{cfg_url}" data-key="{cfg_key}" data-maths="{maths}"
-         data-maths-url="{u('ai/maths')}" data-start="{u('ai/case-practice/start')}" data-reports="{u('ai/reports')}" data-book="{u('expert')}" data-learn="{u('ai/learn')}" data-pricing="{u('pricing')}" data-email="{C.EMAIL}" data-catalog="{catalog}" aria-live="polite">
+         data-maths-url="{u('ai/maths')}" data-start="{u('ai/case-practice/start')}" data-reports="{u('ai/reports')}" data-report="{u('ai/report')}" data-sample="{u('see-mada/sample-report')}" data-book="{u('expert')}" data-learn="{u('ai/learn')}" data-pricing="{u('pricing')}" data-email="{C.EMAIL}" data-catalog="{catalog}" aria-live="polite">
       <noscript><p>This page needs JavaScript.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>
@@ -1313,8 +1310,8 @@ def ai_account():
 </section>
 '''
     page('ai/account', 'My Mada',
-         'What you have with Mada, what is left of it and your reports, in one place.',
-         body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/upgrade-modal.js', 'js/mada-ui.js', 'js/ai-session.js', 'js/my-profile.js', 'js/my-mada.js'))
+         'Your Academy progress, interviews and reports, stories, readiness and expert sessions, in one place.',
+         body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/upgrade-modal.js', 'js/mada-ui.js', 'js/ai-session.js', 'js/my-profile.js', 'js/my-hub.js', 'js/my-mada.js'))
 
 
 # ---------------------------------------------------------------- Mada team dashboard (coach accounts only; the database refuses everyone else)
@@ -1338,7 +1335,7 @@ def ai_admin():
   </div>
 </section>
 '''
-    page('ai/admin', 'Dashboard', 'Mada team dashboard.', body, ctx, noindex=True, extra_js=('js/ai-session.js', 'js/admin.js'))
+    page('ai/admin', 'Dashboard', 'Mada team dashboard.', body, ctx, noindex=True, extra_js=('js/pricing-data.js', 'js/ai-session.js', 'js/admin.js'))
 
 
 # ---------------------------------------------------------------- Mada AI "My reports" (signed-in list of all released reports)
@@ -1402,12 +1399,12 @@ def ai_start():
 </div></header>
 <section>
   <div class="wrap">
-    <div id="call-app" data-api="{cfg_url}" data-key="{cfg_key}" data-terms="{u('terms')}" aria-live="polite">
+    <div id="call-app" data-api="{cfg_url}" data-key="{cfg_key}" data-terms="{u('terms')}"{' data-free' if C.FREE_FIRST_LIVE else ''} aria-live="polite">
       <noscript><p>This page needs JavaScript and a microphone.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>
     <p class="call-help">Need help? <a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>
-    <div class="m-info" data-mada-info data-reports="{u('ai/reports')}" data-support="mailto:{C.EMAIL}" data-privacy="{u('privacy')}" data-home="{u('')}">
+    <div class="m-info" data-mada-info data-reports="{u('ai/reports')}" data-support="mailto:{C.EMAIL}" data-privacy="{u('privacy')}" data-refunds="{u('refunds')}" data-home="{u('')}">
       <noscript><p class="muted">Your earlier reports: <a href="{u('ai/reports')}">My reports</a>. Problems with your call? <a href="mailto:{C.EMAIL}">{C.EMAIL}</a>. The report is a Mada developmental assessment, not official employer scoring. See our <a href="{u('privacy')}">privacy policy</a>.</p></noscript>
     </div>
   </div>
@@ -1506,6 +1503,21 @@ def about():
   </div>
 </section>
 
+<section class="bg-mist" id="founder">
+  <div class="wrap">
+    <div class="ab-founder">
+      <img src="{ctx.asset('img/' + HANI['photo'])}" alt="Hani Abi Khalil" width="220" height="220" loading="lazy">
+      <div>
+        <p class="eyebrow">Why Mada exists</p>
+        <h2>Started by someone who has sat in all three chairs</h2>
+        <p>Hani Abi Khalil has been the candidate, the consultant and the interviewer. He had little guidance when he applied. Once he was in, honest conversations with someone outside the firm were hard to find.</p>
+        <p>Since then he has worked at Booz Allen Hamilton, Strategy&amp; and Oliver Wyman, where he is an Engagement Manager and official interviewer. He has run more than 200 interviews for the firm and coached more than 300 candidates. He founded Mada in the UAE in 2026 to give other people what he had been missing: a clear view of how the process works, and someone with no stake in the answer.</p>
+        <p class="muted small">{HANI['education'][0]}. {HANI['education'][2]}.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="bg-navy">
   <div class="wrap">
     <p class="eyebrow">What we believe</p>
@@ -1575,21 +1587,11 @@ def subscribe_block(ctx):
 
 
 def resources():
-    from guides_data import GUIDES
-    import re
+    import guides as G
     ctx = Ctx('resources')
     u = ctx.url
-    names = {'consulting': 'Consulting recruiting', 'gcc': 'Middle East recruiting', 'career': 'Career strategy'}
-
-    def fix(b):
-        return re.sub(r'\{\{([^}]*)\}\}', lambda m: u(m.group(1)), b)
-    cats = []
-    for cat, label in names.items():
-        items = ''.join(f'''<details id="{g['id']}"><summary>{g['title']}<span class="meta">{g['mins']}</span></summary>
-<div class="answer guide-body">{fix(g['body'])}</div></details>''' for g in GUIDES if g['cat'] == cat)
-        cats.append(f'<div class="guide-cat" data-cat="{cat}"><h3>{label}</h3><div class="faq">{items}</div></div>')
     filters = '<button class="filter" type="button" data-cat="all" aria-pressed="true">All guides</button>' + ''.join(
-        f'<button class="filter" type="button" data-cat="{c}" aria-pressed="false">{l}</button>' for c, l in names.items())
+        f'<button class="filter" type="button" data-cat="{c}" aria-pressed="false">{l}</button>' for c, l in G.NAMES.items())
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Resources</p>
@@ -1598,20 +1600,19 @@ def resources():
 </div></header>
 
 <section>
-  <div class="wrap narrow">
+  <div class="wrap narrow" id="guides" data-forward="{_html.escape(G.forwards(), quote=True)}">
     <div class="filters" role="group" aria-label="Filter guides">{filters}</div>
-    {''.join(cats)}
+    {G.hub(u)}
+    {callout('search', 'Not sure what to read first?', 'The free readiness check takes ten minutes and tells you what to work on.', f'<a class="btn btn-primary" href="{u("ai/readiness")}" data-lp="readiness">Take the assessment</a>')}
   </div>
-</section>
-<section class="tight" style="padding-top:0">
-  <div class="wrap"><div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="{u('ai')}">Practise with Mada AI Interviews</a><a class="btn btn-ghost" href="{u('expert')}">Work 1:1 with a coach</a></div></div>
 </section>
 {subscribe_block(ctx)}
 {cta_band(ctx, 'Want this applied to your own situation?', 'A free 20-minute intro call is the quickest way to find out where to focus.')}
 '''
     page('resources', 'Free consulting recruiting guides',
          'Free guides on consulting CVs, case and fit interviews, networking, Saudi and UAE recruiting, offers and your first 90 days in consulting.',
-         body, ctx, extra_js=('js/subscribe.js',))
+         body, ctx, extra_js=('js/subscribe.js', 'js/guides.js'), ld=SEO.guide_list([(G.SLUG[g['id']], g['title']) for g in G.GUIDES]))
+    G.build(page, Ctx, SEO, icon)
 
 
 # ---------------------------------------------------------------- book
@@ -1682,6 +1683,11 @@ def book():
          'Book a free, no-obligation 20-minute intro call with Mada Coaching, and find answers to common questions '
          'about our consulting career coaching.',
          body, ctx, ld=SEO.faq([(plain(q), plain(a)) for q, a in faq_full(u)]))
+
+
+def see_mada():
+    import see_mada as S
+    S.pages(page, Ctx, SEO, PR, icon, recap, intro_btn)
 
 
 # ---------------------------------------------------------------- legal
@@ -1810,22 +1816,29 @@ def not_found():
     os.replace(os.path.join(ROOT, 'index.html'), os.path.join(ROOT, '404.html'))
 
 
+def _guide_paths():
+    from guides import SLUG
+    return [f'resources/{s}' for s in SLUG.values()]
+
+
 def build_all():
     not_found()
-    home(); how_it_works(); services(); academy(); ai(); pricing(); ai_case_practice(); ai_start(); ai_stories(); ai_fit_interview(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); book(); legal_pages(); thank_you()
+    home(); how_it_works(); services(); academy(); ai(); pricing(); ai_case_practice(); ai_start(); ai_stories(); ai_fit_interview(); ai_report(); ai_reports(); ai_account(); ai_admin(); ai_maths(); ai_learn(); ai_readiness(); coaches(); about(); resources(); book(); see_mada(); legal_pages(); thank_you()
     root_files()
-    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'pricing', 'ai/case-practice', 'ai/case-practice/start', 'ai/stories', 'ai/fit-interview', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', 'book',
+    return ['', 'how-it-works', 'expert', 'academy', 'ai', 'pricing', 'ai/case-practice', 'ai/case-practice/start', 'ai/stories', 'ai/fit-interview', 'ai/report', 'ai/reports', 'ai/account', 'ai/readiness', 'coaches', 'about', 'resources', *_guide_paths(), 'book', 'see-mada', 'see-mada/sample-report',
             'privacy', 'terms', 'refunds', 'cookies', 'thank-you', '404']
 
 
 def root_files():
     import os
     from build import ROOT
+    from guides import SLUG, UPDATED as GUIDES_UPDATED
+    GUIDE_SLUGS = list(SLUG.values())
     # Every public page, with the date its content last actually changed. Keep these honest: a sitemap that claims
     # everything changed today is ignored. Update a page's date when you change what it says.
-    pages_ = [('', '2026-12-05'), ('how-it-works/', '2026-12-05'), ('expert/', '2026-12-05'),
-              ('academy/', '2026-12-17'), ('ai/', '2026-12-17'), ('pricing/', '2026-12-17'), ('coaches/', '2026-12-05'),
-              ('about/', '2026-12-05'), ('resources/', '2026-11-25'), ('book/', '2026-12-05'),
+    pages_ = [('', '2027-01-02'), ('how-it-works/', '2027-01-02'), ('expert/', '2027-01-02'),
+              ('academy/', '2026-12-31'), ('ai/', '2026-12-31'), ('ai/readiness/', '2027-01-02'), ('pricing/', '2026-12-31'), ('coaches/', '2026-12-05'),
+              ('about/', '2027-01-02'), ('see-mada/', '2027-01-02'), ('see-mada/sample-report/', '2027-01-02'), ('resources/', '2027-01-02'), *((f'resources/{s}/', GUIDES_UPDATED) for s in GUIDE_SLUGS), ('book/', '2027-01-02'),
               ('privacy/', '2026-11-25'), ('terms/', '2026-12-17'), ('refunds/', '2026-12-17'),
               ('cookies/', '2026-11-25')]
     urls = ''.join(f'  <url><loc>https://{C.DOMAIN}/{p}</loc><lastmod>{d}</lastmod></url>\n' for p, d in pages_)
