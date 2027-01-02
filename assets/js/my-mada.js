@@ -414,21 +414,6 @@
     return panel;
   }
 
-  // Coaching sessions are booked and confirmed outside this account, so My Mada says where to book and where the details are,
-  // and claims nothing about what has been booked.
-  function coaching() {
-    var g = el('div', 'mm-group');
-    g.appendChild(el('h2', 'mm-label', 'My coaching'));
-    var box = el('div', 'mm-coach');
-    box.appendChild(el('p', null, 'Sessions with a Mada coach are arranged by email once you book, and your confirmation and calendar invite come from there. They are not shown in this account.'));
-    var row = el('div', 'mm-coach-b');
-    row.appendChild(link('Book a session', BOOK, 'btn btn-ghost btn-sm'));
-    row.appendChild(link('Email us about a booking', 'mailto:' + (app.getAttribute('data-email') || 'hello@mada-coaching.com'), 'btn btn-ghost btn-sm'));
-    box.appendChild(row);
-    g.appendChild(box);
-    return g;
-  }
-
   function group(label, tiles) {
     var g = el('div', 'mm-group');
     g.appendChild(el('h2', 'mm-label', label));
@@ -443,7 +428,7 @@
     if (!t || !l) return;
     if (signedIn) {
       t.textContent = 'Welcome back.';
-      l.textContent = 'Pick up where you left off, or explore what else Mada can do for you.';
+      l.textContent = 'Your next step, and where you are.';
       if (h) h.classList.add('mm-compact');
     } else {
       t.textContent = 'Everything you have with Mada, in one place.';
@@ -503,28 +488,18 @@
     var credits = bal.ok && bal.data ? bal.data.credits : null;
     var list = rep.ok && rep.data ? (rep.data.reports || []) : null;
     if (credits === null && list === null) failed('your interviews');
-    if (credits > 0 && !passOn) {
-      practice.push(tile(P('case'), { owned: true, pill: credits + ' ready', pillCls: 'good',
-        text: 'You have ' + credits + ' practice interview' + (credits === 1 ? '' : 's') + ' ready to use.',
-        cta: { text: 'Start a practice interview', href: START } }));
-    } else if (!passOn && credits !== null && bal.data && bal.data.free_first) {
-      practice.push(tile(P('case'), { owned: true, pill: 'First one free', pillCls: 'good',
-        text: 'Your first AI case interview is free: a short case with Tatiana, about 12 minutes, with a scored report.',
-        cta: { text: 'Start your free interview', href: START } }));
-    } else if (!passOn && credits !== null) {
-      ex.case = true;
-    }
+    if (!passOn) ex.case = true;   // the hub offers the free interview or the ones bought singly; this stays as the way in if the hub cannot load
 
     // Case Math Mastery
     if (!maths.off) {
       var mOn = !!(maths.ok && maths.data && maths.data.active);
       if (maths.error) failed('your Case Math Mastery');
-      else if (mOn) {
+      else if (mOn && maths.data.renewsOn) {   // an old monthly subscription: kept here because it can be managed. Everyone's progress is in the hub.
         var pr = mathsProgress();
         learning.push(tile(P('maths'), { owned: true, pill: 'Active', pillCls: 'good',
           text: pr ? pr.n + ' questions answered, ' + pr.pct + '% correct.' : undefined, note: renewal(maths.data),
-          cta: { text: 'Open Case Math Mastery', href: MATHS_URL }, manage: maths.data.renewsOn ? portal('/functions/v1/maths-access') : null }));
-      } else {
+          cta: { text: 'Open Case Math Mastery', href: MATHS_URL }, manage: portal('/functions/v1/maths-access') }));
+      } else if (!mOn) {
         ex.maths = true;
       }
     }
@@ -532,44 +507,33 @@
     // Mada Academy
     var acadOn = !!(acad && acad.ok && acad.data && acad.data.active);
     if (acad && acad.error) failed('your Mada Academy access');
-    else if (acadOn) {
+    else if (acadOn && acad.data.renewsOn) {
       learning.push(tile(P('academy'), { owned: true, pill: 'Active', pillCls: 'good',
         text: 'All 20 modules, 93 lessons, 45 videos and Nour, your tutor.', note: renewal(acad.data),
-        cta: { text: 'Continue learning', href: ACADEMY }, manage: acad.data.renewsOn ? portal('/functions/v1/academy-access') : null }));
-    } else {
+        cta: { text: 'Continue learning', href: ACADEMY }, manage: portal('/functions/v1/academy-access') }));
+    } else if (!acadOn) {
       ex.academy = true;
     }
 
-    // Story bank and fit interviews, when the build lists them
-    if (CAT.stories) practice.push(tile(P('stories'), { owned: true, cta: { text: 'Open My Stories', href: P('stories').href } }));
     var fitLive = P('fit').status === 'live';
-    if (fitLive && (passOn || credits > 0)) practice.push(tile(P('fit'), { owned: true, pill: 'Ready', pillCls: 'good', cta: { text: 'Start a fit interview', href: P('fit').href } }));
-
-    // Reports
-    if (list && list.length) {
-      practice.push(tile({ id: 'reports', name: 'Your reports', icon: 'reports', status: 'live' }, { owned: true, pill: list.length + (list.length === 1 ? ' report' : ' reports'),
-        text: 'Every practice interview you have taken, with what to study next.', cta: { text: 'See my reports', href: REPORTS } }));
-    }
 
     // The rest of the catalog: always something to explore. Coming-soon products are shown so the road ahead is visible.
-    ['readiness', 'coach', 'cv'].forEach(function (id) { ex[id] = true; });
+    // The readiness check and Mada Experts are lines of the hub, so they are not repeated here.
+    ex.cv = true;
     ex.fit = !(fitLive && (passOn || credits > 0));
-    ['pass', 'readiness', 'academy', 'case', 'maths', 'coach', 'fit', 'cv'].forEach(function (id) { if (ex[id] && P(id)) more.push(P(id)); });
+    ['pass', 'academy', 'case', 'maths', 'fit', 'cv'].forEach(function (id) { if (ex[id] && P(id)) more.push(P(id)); });
 
     if (paidAddon) app.appendChild(el('p', 'rp-notice', 'Payment received. Your add-on appears in your plan within a minute. If you do not see it, refresh this page.'));
     if (/[?&]canceled=1\b/.test(location.search)) app.appendChild(el('p', 'rp-notice', 'Checkout was cancelled. You have not been charged.'));
+    var hubHost = el('div', 'hb-host'); app.appendChild(hubHost);
     if (planPanelEl) app.appendChild(planPanelEl);
-    if (learning.length) app.appendChild(group('Mada Academy: learn', learning));
-    if (practice.length) app.appendChild(group('Mada AI Interviews: practise', practice));
-    if (!learning.length && !practice.length) {
-      var empty = el('div', 'mm-empty');
-      empty.appendChild(el('h2', null, 'Nothing active yet.'));
-      empty.appendChild(el('p', 'muted', 'Start with any of the options below. Your products and reports will show up here.'));
-      app.appendChild(empty);
-    }
-    app.appendChild(coaching());
+    if (learning.length || practice.length) app.appendChild(group('Your subscriptions', learning.concat(practice)));
     notes.forEach(function (n) { app.appendChild(el('p', 'muted mm-err', n)); });
-    app.appendChild(UI.exploreMore({ label: (learning.length || practice.length) ? 'Explore more' : 'Explore', products: more }));
+    app.appendChild(UI.exploreMore({ label: 'Explore more', products: more }));
+    if (window.MadaHub) {
+      window.MadaHub.mount({ host: hubHost, call: function (fn, body) { return call('/functions/v1/' + fn, body); }, have: { prep: prep && prep.ok ? prep.data : null, balance: bal.ok ? bal.data : null, reports: list, maths: serverAttempts ? { attempts: serverAttempts } : null, subscriber: subOn },
+        url: { learn: ACADEMY, start: START, reports: REPORTS, report: app.getAttribute('data-report'), readiness: P('readiness').href, stories: (CAT.stories || {}).href || ACADEMY, maths: MATHS_URL, fit: fitLive ? P('fit').href : '', expert: BOOK, pricing: app.getAttribute('data-pricing') || '../../pricing/', sample: app.getAttribute('data-sample') } });
+    }
     if (window.MadaProfile) {
       var pfHost = el('div', 'pf-host');
       app.insertBefore(pfHost, top.nextSibling);   // the first-time card sits right under "Signed in as"
