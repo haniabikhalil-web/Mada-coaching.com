@@ -113,6 +113,8 @@ async function atStripe(v, after = 400) {
 }
 const text = (p, sel) => p.evaluate(s => { const n = document.querySelector(s); return n ? n.innerText.trim() : ''; }, sel);
 const START = '/ai/case-practice/start/';
+// The checkout page with the free interview on, whether or not it is on sale today (FREE_FIRST_LIVE).
+const FREE_ON = ['**' + START, h => h.replace(/ data-free(?=[ >])/, '').replace('id="call-app"', 'id="call-app" data-free')];
 
 async function run(browser, port) {
   // ---- The menu fits on one line at every width where it is shown, down to a small laptop
@@ -274,16 +276,16 @@ async function newBuyer(browser, port) {
   check('sign-up', 'without a plan in the link, only what includes interviews is offered', !names.includes('Mada Academy') && names.length === PASSES.filter(p => p.interviews > 0).length, names);
   await x.done();
 
-  // Someone whose free interview is used, or who came when the day's places were gone, is told why there are prices. The server gives one
-  // answer for both, so the words must fit both. Nobody is told it when the answer could not be read, or while there is no free interview.
+  // Someone who has started an interview before, or who came when the day's places were gone, is told why there are prices. The server gives
+  // one answer for both, so the words must fit both. Nobody is told it when the answer could not be read, or while there is no free interview.
   const WHY = /free interview is not available right now/i, why = async o => { const w = await visit(browser, port, START, o), t = await text(w.p, '.call-pay'), n = await w.p.locator('.call-pay-plans .card button').count(); await w.done(); return { t, n }; };
   for (const mobile of [false, true]) {
-    const w = await why({ mobile });
-    check('sign-up', `no free interview to start, on ${mobile ? 'a phone' : 'a computer'}: says why before the prices, and the passes can be bought`, WHY.test(w.t) && /Each account gets one/.test(w.t) && /limited each day/.test(w.t) && w.t.search(WHY) < w.t.indexOf('$') && w.n > 0, w);
+    const w = await why({ mobile, edit: FREE_ON });
+    check('sign-up', `no free interview to start, on ${mobile ? 'a phone' : 'a computer'}: says why before the prices, and the passes can be bought`, WHY.test(w.t) && /only for your first interview with us/.test(w.t) && /limited each day/.test(w.t) && w.t.search(WHY) < w.t.indexOf('$') && w.n > 0, w);
   }
-  const unread = await why({ fn: fn => fn === 'interview-checkout' ? { status: 500, body: {} } : null });
+  const unread = await why({ edit: FREE_ON, fn: fn => fn === 'interview-checkout' ? { status: 500, body: {} } : null });
   check('sign-up', 'the server did not say whether there is a free interview: no reason is made up, and the passes are there', !WHY.test(unread.t) && unread.n > 0, unread);
-  const off = await why({ edit: ['**' + START, h => h.replace(' data-free', '')] });
+  const off = await why({ edit: ['**' + START, h => h.replace(/ data-free(?=[ >])/, '')] });
   check('sign-up', 'while the free interview is switched off it is not mentioned, and the passes are there', !WHY.test(off.t) && off.n > 0, off);
 
   const m = await visit(browser, port, '/ai/account/', { signedIn: false });
@@ -569,6 +571,20 @@ async function failures(browser, port) {
   const back = await visit(browser, port, START + '?paid=1', { fn: fn => fn === 'interview-checkout' ? 'drop' : null }), told = await text(back.p, '#call-app');
   check('failure', 'back from paying, the account check fails: never says nothing was charged, says not to pay again and whom to write to', !/not been charged/i.test(told) && /cannot confirm your payment yet/i.test(told) && /do not pay again/i.test(told) && /hello@mada-coaching\.com/.test(told) && await back.p.locator('#call-app button', { hasText: 'Try again' }).count() === 1, told);
   await back.done();
+  // What each way back from Stripe shows. Opened side by side, because the pages themselves wait up to half a minute for a payment to arrive.
+  // Passes and add-ons come back to My Mada; ?paid=1 is the way back from a single interview.
+  const ACCOUNT = '/ai/account/', noPass = { fn: fn => fn === 'prep-access' ? 'drop' : null }, noScript = { block: '**/js/my-mada.js*', wait: 7500 };
+  const says = async (url, o) => { const w = await visit(browser, port, url, o), t = await text(w.p, '[id$="-app"]'); await w.done(); return t; };
+  const [late, passUnread, addonUnread, passBlank, addonBlank, plainBlank] = await Promise.all([
+    says(START + '?paid=1', { edit: FREE_ON, wait: 34000 }), says(ACCOUNT + '?pass=1', Object.assign({ wait: 24000 }, noPass)), says(ACCOUNT + '?addon=hour', Object.assign({ wait: 8000 }, noPass)),
+    says(ACCOUNT + '?pass=1', noScript), says(ACCOUNT + '?addon=hour', noScript), says(ACCOUNT, noScript)]);
+  const honest = t => !/not been charged/i.test(t) && /cannot confirm your payment/i.test(t) && /do not pay again/i.test(t);
+  check('failure', 'back from paying, the payment does not arrive: says so, and nothing about a free interview', /not received your payment yet/i.test(late) && !/free interview/i.test(late), late);
+  check('failure', 'back to My Mada with a pass, and it cannot be read: says not to pay again and whom to write to', honest(passUnread) && /hello@mada-coaching\.com/.test(passUnread), passUnread);
+  check('failure', 'back to My Mada with an add-on, and the pass cannot be read: says the payment arrived and whom to write to', /Payment received/.test(addonUnread) && /hello@mada-coaching\.com/.test(addonUnread) && !/not been charged|cannot confirm/i.test(addonUnread), addonUnread);
+  check('failure', 'back to My Mada with a pass, and the page does not load: never says nothing was charged', honest(passBlank), passBlank);
+  check('failure', 'back to My Mada with an add-on, and the page does not load: never says nothing was charged', honest(addonBlank), addonBlank);
+  check('failure', 'My Mada does not load for someone who has not just paid: still told nothing was charged', /not been charged/i.test(plainBlank), plainBlank);
   v = await visit(browser, port, `${START}?plan=complete90`, { refreshFails: true, fn: (fn, b) => fn === 'prep-access' && b.action === 'checkout' ? { status: 401, body: {} } : null });
   await firstBuy(v.p).click(); await v.p.waitForTimeout(700);
   check('failure', 'the sign-in has expired: the sign-in form comes back', await v.p.locator('#call-app input[type=email]').count() === 1, await text(v.p, '#call-app'));
