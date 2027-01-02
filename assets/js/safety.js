@@ -48,7 +48,9 @@
     while (app.firstChild) app.removeChild(app.firstChild);
     var box = el('div', 'mada-loader'); box.setAttribute('role', 'alert'); box.setAttribute('data-rescue', stage);
     box.appendChild(el('h2', null, 'This page did not load properly'));
-    box.appendChild(el('p', null, 'You have not been charged for anything on this page. Try again, or email us and we will help you straight away.'));
+    // Stripe sends people back here after paying (?paid=1, ?pass=1, ?addon=...). They may have been charged, so they are never told they have not.
+    box.appendChild(el('p', null, /[?&](paid=1|pass=1|addon=)/.test(location.search) ? 'We cannot confirm your payment here yet. Please do not pay again. Wait a minute and try again, or email us and we will check it for you.'
+      : 'You have not been charged for anything on this page. Try again, or email us and we will help you straight away.'));
     var row = el('div', 'btn-row'); row.style.justifyContent = 'center';
     var again = el('button', 'btn btn-primary', 'Try again'); again.type = 'button';
     again.addEventListener('click', function () { location.reload(); });
