@@ -59,11 +59,11 @@ const END = '2027-03-20T00:00:00Z', ALL = { academy: END, maths: END, mocks: END
 RUNNING.passes = [{ plan: 'pro90', name: 'Mada Pro Pass', expiresAt: END }]; RUNNING.open = ALL;
 const ESSENTIAL = Object.assign({}, RUNNING, { plan: 'essential90', planName: 'Mada Essential Pass', depth: 'standard', interviewsTotal: 15, interviewsLeft: 12, minutesTotal: 120, minutesLeft: 110, passes: [{ plan: 'essential90', name: 'Mada Essential Pass', expiresAt: END }] });
 const UPS = (...u) => u.map(([plan, priceCents]) => ({ plan, priceCents, paidCents: 5900, expiresAt: END }));
-ESSENTIAL.upgrades = UPS(['complete90', 40000]);
+ESSENTIAL.upgrades = UPS(['complete90', 45000]);
 const FREE_CODE = Object.assign({}, ESSENTIAL, { upgrades: [] });   // got Essential with a 100% code: nothing to take off
 const ONLY_ACADEMY = Object.assign({}, RUNNING, { plan: 'academy90', planName: 'Mada Academy (90 days)', depth: 'standard', interviewsTotal: 0, interviewsUsed: 0, interviewsLeft: 0, minutesTotal: 60, minutesLeft: 60, minutesUsed: 0,
   passes: [{ plan: 'academy90', name: 'Mada Academy (90 days)', expiresAt: END }], open: Object.assign({}, ALL, { mocks: null, stories: null }),
-  addons: RUNNING.addons.map(a => Object.assign({}, a, { available: !/^interviews/.test(a.id) })), upgrades: UPS(['essential90', 4000], ['complete90', 44000]) });
+  addons: RUNNING.addons.map(a => Object.assign({}, a, { available: !/^interviews/.test(a.id) })), upgrades: UPS(['essential90', 4000], ['complete90', 49000]) });
 
 // One visit: a fresh browser context, signed in or not, with the server's answers faked.
 async function visit(browser, port, url, o = {}) {
@@ -502,8 +502,8 @@ async function dialog(browser, port) {
   }
   // My Mada says what each buyer has, and offers the next step up, not what they already hold.
   for (const [name, pass, has, not] of [
-    ['Academy alone', ONLY_ACADEMY, ['Mada Academy', 'Not included', 'Upgrade for $40', 'Upgrade for $440', 'Continue learning'], ['Start an interview', 'AI mock interviews', '5 AI mock interviews', 'Pro Pass']],
-    ['Essential', ESSENTIAL, ['Essential Pass', 'Upgrade for $400', 'Your access still ends on', 'Start an interview', 'Continue learning'], ['Upgrade for $40\n', 'Pro Pass']],
+    ['Academy alone', ONLY_ACADEMY, ['Mada Academy', 'Not included', 'Upgrade for $40', 'Upgrade for $490', 'Continue learning'], ['Start an interview', 'AI mock interviews', '5 AI mock interviews', 'Pro Pass']],
+    ['Essential', ESSENTIAL, ['Essential Pass', 'Upgrade for $450', 'Your access still ends on', 'Start an interview', 'Continue learning'], ['Upgrade for $40\n', 'Pro Pass']],
     ['Essential from a free code', FREE_CODE, ['Essential Pass', 'See larger passes'], ['Upgrade for']],
     ['Pro', RUNNING, ['Pro Pass', 'Start an interview', 'Continue learning'], ['See larger passes', 'Upgrade for']],
   ]) {
@@ -530,11 +530,16 @@ async function dialog(browser, port) {
     await v.p.locator('.co-pay button.um-link').click(); await atStripe(v);
     check('upgrade', 'checkout: buying it new at the full price is still possible', bodies(v).length === 1 && !bodies(v)[0].upgrade && !!v.seen.stripe, bodies(v));
     await v.done();
+    v = await visit(browser, port, `${START}?plan=complete90`, { pass: Object.assign({}, RUNNING, { upgrades: UPS(['complete90', 35000]) }) });
+    const fromPro = await text(v.p, '#call-app');
+    await v.p.locator('[data-pay]').click(); await atStripe(v);
+    check('upgrade', 'checkout: Pro to Complete shows $350 instead of $549 and asks for the upgrade', /Upgrade for \$350/.test(fromPro) && /instead of \$549/.test(fromPro) && bodies(v).length === 1 && bodies(v)[0].plan === 'complete90' && bodies(v)[0].upgrade === true && !!v.seen.stripe, { fromPro, b: bodies(v) });
+    await v.done();
     v = await visit(browser, port, '/ai/account/', { pass: ESSENTIAL });
     await v.p.evaluate(() => window.MadaUpgrade.open({ context: 'pro_report' }));
     await v.p.waitForTimeout(400);
     const rows = await v.p.locator('.um-plan').allInnerTexts();
-    check('upgrade', 'a standard report offers Complete at the difference, and nothing they already have', rows.length === only(['pro90', 'complete90']).length && /\$400/.test(rows.join()) && !/Essential|Mada Academy\n/.test(rows.map(r => r.split('\n')[0]).join()), rows);
+    check('upgrade', 'a standard report offers Complete at the difference, and nothing they already have', rows.length === only(['pro90', 'complete90']).length && /\$450/.test(rows.join()) && !/Essential|Mada Academy\n/.test(rows.map(r => r.split('\n')[0]).join()), rows);
     await v.p.locator('.um-plan button').last().click(); await atStripe(v);
     check('upgrade', 'and asks for the upgrade', bodies(v).length === 1 && bodies(v)[0].plan === 'complete90' && bodies(v)[0].upgrade === true && !!v.seen.stripe, bodies(v));
     await v.done();

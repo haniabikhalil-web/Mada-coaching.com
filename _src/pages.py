@@ -557,7 +557,10 @@ def plan_cards(ctx, ids=PR.BUNDLES):
         sold = PR.on_sale(p)
         badge = '<span class="badge">Recommended</span>' if best else '' if sold else '<span class="badge badge-soon">Coming soon</span>'
         apart = PR.apart(p['id'])
-        save = f'<p class="plan-save">${apart} bought separately. You save ${apart - p["price"]}.</p>' if apart else '<p class="plan-save"></p>'
+        # Says what it is compared with, so the saving can be checked against the prices on this page and in My Mada.
+        pro, one = PR.PASSES['pro90'], PR.ADDONS['coach_session']
+        save = (f'<p class="plan-save">The {pro["name"]} (${pro["price"]}) plus {p["coach_sessions"]} added expert sessions (${one["price"]} each) is ${apart}. Complete saves you ${apart - p["price"]}.</p>'
+                if apart else '<p class="plan-save"></p>')
         parts = p.get('made_of', 'On its own').split(' + ')
         rows = ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in PLAN_ROWS[p['id']])
         cards += (f'<article class="card plan{" plan-best" if best else "" if sold else " plan-soon"}" data-plan="{p["id"]}">{badge}'
