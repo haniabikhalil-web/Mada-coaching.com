@@ -2,7 +2,7 @@
 
 DOMAIN = 'mada-coaching.com'
 EMAIL = 'hello@mada-coaching.com'
-VERSION = '207'   # bump to force browsers to reload CSS/JS after changes
+VERSION = '216'   # bump to force browsers to reload CSS/JS after changes
 
 GA_ID = 'G-0JW66CX0T1'   # Google Analytics 4 measurement ID
 
@@ -62,6 +62,12 @@ LEARN_VOICE_PUBLIC = True  # True: Talk with Nour shows to every signed-in learn
 FIT_PREP_LIVE = True
 STORIES_LISTED = True     # Craft Your Stories with Nour, shown on the Academy page and in My Mada
 FIT_LISTED = True         # the Fit Interview, shown on the Mada AI Interviews page and in My Mada
+
+# Product previews (/see-mada/). Real recordings only. Each demo stays None, and nothing is drawn for it, until its file exists:
+# dict(src='video/<file>.mp4', poster='video/<file>.jpg', captions='video/<file>.vtt', seconds=75). Put the files in assets/video/ (25 MB at most).
+SAMPLE_VIDEO = dict(src='video/academy-sample.mp4', poster='video/academy-sample.jpg', captions=None, seconds=80)   # the opening of Video 32
+DEMO_ACADEMY = None      # 60 to 90 seconds: a lesson, a video, an exercise, Nour
+DEMO_INTERVIEW = None    # a short exchange with an interviewer
 
 # Mada AI interview reports (ai/report/). Both values are public by design (the publishable key is
 # meant for browsers). Leave the key as None until the Phase A functions are deployed: the report

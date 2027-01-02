@@ -54,7 +54,7 @@
     clear();
     var box = el('div', 'mada-loader'); box.setAttribute('role', 'alert');
     box.appendChild(el('h2', null, 'That took longer than expected'));
-    box.appendChild(el('p', 'muted', 'We could not load your account. Check your connection and try again.'));
+    box.appendChild(el('p', 'muted', paidPass || paidAddon ? 'We could not open your account, so we cannot confirm your payment yet. Please do not pay again. Wait a minute and try again, or email hello@mada-coaching.com and we will check it for you.' : 'We could not load your account. Check your connection and try again.'));
     var b = el('button', 'btn btn-primary', 'Try again'); b.type = 'button'; b.addEventListener('click', load);
     box.appendChild(b); app.appendChild(box);
   }
@@ -447,7 +447,7 @@
       if (h) h.classList.add('mm-compact');
     } else {
       t.textContent = 'Everything you have with Mada, in one place.';
-      l.textContent = 'Sign in once to see your Case Math Mastery, your Case Interviews and your reports, and to see how long you have left.';
+      l.textContent = 'Sign in once for your Academy lessons, interviews and reports, stories, readiness results and expert sessions, and to see what is left on your pass.';
       if (h) h.classList.remove('mm-compact');
     }
     l.hidden = false;
@@ -478,7 +478,9 @@
     // The pass: shown as one plan panel at the top (usage, actions, add-ons), not as a tile among the others.
     var prepOn = !!(prep && prep.ok && prep.data && prep.data.active);
     var planPanelEl = null;
-    if (prep && prep.error) failed('your pass');
+    // Straight back from paying, and the pass could not be read: they may well have paid, so never leave them to guess and pay twice.
+    if (prep && prep.error && paidPass) notes.push('We could not open your pass, so we cannot confirm your payment yet. Please do not pay again. Wait a minute and try again, or email hello@mada-coaching.com and we will check it for you.');
+    else if (prep && prep.error) failed('your pass');
     else if (prep && prep.ok && prep.data && (prepOn || (prep.data.coach && prep.data.coach.left > 0) || (prep.data.coachSessions && prep.data.coachSessions.length))) planPanelEl = planPanel(prep.data, prepOn);
     else if (paidPass) {
       try { if (window.MadaSafety) window.MadaSafety.problem('pass_not_arrived'); } catch (e) {}

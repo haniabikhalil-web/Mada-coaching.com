@@ -96,7 +96,13 @@
   // The three information cards and the brand line under the AI interview page. Links come from data-* on the host element.
   function infoFooter(host) {
     var d = host.dataset || {};
-    var items = [
+    // Under an order there is nothing to say about interviews: someone buying the Academy has none. What helps there is who to ask and how refunds work.
+    var paying = document.documentElement.classList.contains('is-checkout');
+    var items = paying ? [
+      { icon: 'headset', title: 'A question before you pay?', text: 'Write to us and a person will answer.', cta: 'Email us', href: d.support },
+      { icon: 'reports', title: 'Refunds', text: 'When you can have your money back, and how to ask.', cta: 'Refund policy', href: d.refunds },
+      { icon: 'shield', title: 'Your privacy', text: 'We never see your card details. Stripe takes the payment.', cta: 'Privacy policy', href: d.privacy }
+    ] : [
       { icon: 'reports', title: 'Your interview reports', text: 'Access your previous interview assessments.', cta: 'View my reports', href: d.reports },
       { icon: 'headset', title: 'Need assistance?', text: 'Had an issue with your interview? We’re here to help.', cta: 'Contact support', href: d.support },
       { icon: 'shield', title: 'Your privacy matters', text: 'Mada reports are developmental assessments, not official employer scoring.', cta: 'Privacy policy', href: d.privacy }

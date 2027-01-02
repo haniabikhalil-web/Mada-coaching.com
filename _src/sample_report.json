@@ -1,0 +1,314 @@
+{
+ "title": "Case interview report: A Student's Campus Hot Dog Stand",
+ "total": 5,
+ "notices": [
+  "Some passages of the recording were unclear. Scores rely on the passages that were clear, and unclear speech was not counted against you.",
+  "This report was generated automatically. Some judgments were close calls, so treat the scores as practice feedback rather than a precise measure."
+ ],
+ "overall": 4,
+ "product": "case",
+ "assessed": 5,
+ "strengths": [
+  "You noticed your own demand estimate was unrealistic for one person and capped sales by capacity. That is judgment applied to your own numbers.",
+  "Your arithmetic held up through the base case and the permit change, with fixed costs, break-even and recovery volumes kept distinct.",
+  "You turned the numbers into an hourly return and compared it with a part-time job, which put the real decision in terms the friend would care about."
+ ],
+ "disclaimer": "Mada developmental assessment, not official employer scoring.",
+ "milestones": [
+  {
+   "id": "M1",
+   "note": "You set out a relevant structure covering demand, economics, feasibility and risks without help. You chose feasibility as your starting point.",
+   "tone": "good",
+   "badge": "Independent",
+   "label": "Framing and structure",
+   "status": "independent"
+  },
+  {
+   "id": "M2",
+   "note": "You built the demand estimate yourself from the campus population and sense-checked it against what one person can serve. You then used 40 a day as a base case without tying it back to the campus population. Linking it would make the estimate stronger.",
+   "tone": "good",
+   "badge": "Independent",
+   "label": "Demand and revenue",
+   "status": "independent"
+  },
+  {
+   "id": "M3",
+   "note": "Your contribution, fixed costs and daily profit at 40 a day are right. You framed recovery as a daily volume rather than a payback period in months. Stating monthly profit and payback time would round this out.",
+   "tone": "good",
+   "badge": "Independent",
+   "label": "Monthly profit and payback",
+   "status": "independent"
+  },
+  {
+   "id": "M4",
+   "note": "You found break-even correctly, valued his own time per hour, and re-ran the numbers for the higher permit. After the interviewer's neutral question you explained the hourly figure clearly.",
+   "tone": "good",
+   "badge": "Independent",
+   "label": "Break-even and sensitivity",
+   "status": "independent"
+  },
+  {
+   "id": "M5",
+   "note": "You raised alternatives and risks unprompted, including the job comparison and a way to test demand cheaply. Exams and the effect on his studies got only a passing mention.",
+   "tone": "good",
+   "badge": "Independent",
+   "label": "Judgment and alternatives",
+   "status": "independent"
+  },
+  {
+   "id": "M6",
+   "note": "You gave a clear conditional recommendation with the key figures, risks and next steps. Your figures came from the doubled-permit scenario without saying so up front. State which scenario you mean and put the trial first among the next steps.",
+   "tone": "good",
+   "badge": "Independent",
+   "label": "Executive synthesis",
+   "status": "independent"
+  }
+ ],
+ "competencies": [
+  {
+   "id": "quantitative_skills",
+   "label": "Quantitative skills",
+   "score": 4,
+   "coaching": {
+    "items": [
+     {
+      "kind": "refinement",
+      "moment": "After finding break-even and the volume to recover set-up costs, when you chose 40 hot dogs a day as your base case",
+      "you_said": null,
+      "calculation": {
+       "kind": "illustration",
+       "unit": "selling months to pay back set-up costs",
+       "implication": "At 40 a day payback takes about 7 of his 8 selling months, so the original case is already marginal.",
+       "corrected_result": 7.03125,
+       "your_calculation": null,
+       "corrected_expression": "4500/(40*20*1.8-800)"
+      },
+      "stronger_answer": "At 40 a day he sells 800 a month, so contribution is 1,440 and profit after fixed costs is 640 a month. Recovering the 4,500 takes about seven selling months, almost his whole eight-month year.",
+      "what_was_missing": "You framed recovery as a daily volume. You never stated monthly profit or payback in months at your chosen 40 a day.",
+      "what_you_could_have_done": "At 40 a day he sells 800 hot dogs a month. Contribution is 800*1.8 = 1,440, less 800 fixed, so profit is 640 a month. Payback on 4,500 is about 7 selling months, which is nearly the whole 8-month year. That shows how thin the case is before any permit change."
+     },
+     {
+      "kind": "refinement",
+      "moment": "When you explained the $8 an hour figure for the stand versus a part-time job",
+      "you_said": "he's earning about $8 per hour in operating profit before accounting for his initial investment",
+      "calculation": {
+       "kind": "illustration",
+       "unit": "USD per hour worked in year one",
+       "implication": "After set-up costs, the first-year return is under $1 an hour, well below the $8 shown before them.",
+       "corrected_result": 0.96875,
+       "your_calculation": "32 dollars a day over 4 hours, which is 8 dollars an hour, before set-up costs",
+       "corrected_expression": "(32*160-4500)/(4*160)"
+      },
+      "stronger_answer": "Counting the 4,500 set-up in year one, he keeps about 620 dollars over 640 hours of work. That is roughly one dollar an hour, so a part-time job clearly wins in the first year.",
+      "what_was_missing": "Your $8 an hour is before set-up costs. You noted this but did not put a number on the first-year hourly return after the 4,500 outlay.",
+      "what_you_could_have_done": "At 40 a day, annual operating profit is 32*160 = 5,120. Subtract the 4,500 set-up cost and 620 is left over 640 working hours. That is under $1 an hour in year one, which makes the comparison with a job much sharper."
+     }
+    ],
+    "keep_doing": "Keep separating break-even, recovery volume and hourly return, and recompute every figure cleanly when an input changes, as you did with the permit."
+   },
+   "evidence": {
+    "turn": 33,
+    "quote": "we look at $1,400 divided by the 1.8 times 20, and we get, uh, 39 or 40 hot dogs per day to just cover the operating cost compared with the 23 that we had previously."
+   },
+   "rationale": "You worked out contribution per hot dog, the daily break-even, the volume needed to recover set-up costs, and then re-ran everything correctly when the permit rose. Each figure follows from your own inputs, and you kept break-even and recovery volumes separate. You gave no monthly profit or payback in months at a chosen volume, which would lift this further.",
+   "confidence": "high",
+   "more_evidence": [
+    {
+     "turn": 19,
+     "quote": "So the selling price is $3. If we remove the ingredients, it's 1.2. So his contribution margin is $1.80, uh, or 60% contribution margin."
+    }
+   ]
+  },
+  {
+   "id": "problem_solving",
+   "label": "Problem solving",
+   "score": 4,
+   "coaching": {
+    "items": [
+     {
+      "kind": "refinement",
+      "moment": "When the interviewer asked which area matters most and you chose feasibility",
+      "you_said": "I would start, uh, let's get it out of the way, the operational feasibility.",
+      "calculation": null,
+      "stronger_answer": "I'd start with feasibility because it is quick to settle. But the decision most likely turns on financial attractiveness: whether he can sell enough hot dogs a day to cover 800 a month in fixed costs and pay his own time.",
+      "what_was_missing": "You started with feasibility but did not say which of your four areas decides the question or why.",
+      "what_you_could_have_done": "Name the driver upfront. For example: the decision rests on whether about 40 hot dogs a day at 1.80 contribution beats his time against 800 a month in fixed costs. Then order your analysis around that hypothesis."
+     },
+     {
+      "kind": "gap",
+      "moment": "When you moved from the 120-a-day capacity cap to a 40-a-day base case",
+      "you_said": null,
+      "calculation": null,
+      "stronger_answer": "I'll use 40 a day as a conservative case, about 0.35% of the 11,500 people on campus. I'll also test 20 and 80 a day to see where the answer flips.",
+      "what_was_missing": "Your funnel gave 200 a day and the capacity cap was 120. You then used 40 without saying how it relates to the 11,500 campus population.",
+      "what_you_could_have_done": "Tie 40 back to the population: 40 out of 11,500 is about 0.35% of the campus. Say whether that feels conservative against your 5% purchase assumption. Then show 20, 40 and 80 a day as a sensitivity range."
+     }
+    ],
+    "keep_doing": "Keep leading your own structure and adapting when a number breaks, as you did when your 200-a-day demand exceeded what one person could serve."
+   },
+   "evidence": {
+    "turn": 7,
+    "quote": "Second would be financial attractiveness. Uh, will the stand be profitable? So evaluate revenue, cost, and the initial investment needed to look at profitability, and then the return on the investment."
+   },
+   "rationale": "You opened with a clear four-part structure that you led yourself. You then adapted when your own demand figure exceeded what one person could serve, and capped sales by capacity. You started with feasibility and did not say which area mattered most. Stating that priority explicitly, and justifying your 40 a day base case, would lift this.",
+   "confidence": "high",
+   "more_evidence": [
+    {
+     "turn": 15,
+     "quote": "So realistically, I need to look at his sales capacity because he's alone. So he's taking the orders, taking the money, preparing the hot dogs, and delivering it."
+    }
+   ]
+  },
+  {
+   "id": "business_acumen",
+   "label": "Business sense / acumen",
+   "score": 4,
+   "coaching": {
+    "items": [
+     {
+      "kind": "refinement",
+      "moment": "In your final recommendation, when naming the reasons not to launch",
+      "you_said": null,
+      "calculation": null,
+      "stronger_answer": "The deciding factor is return per hour. At 40 a day he earns well under what a campus job would pay once set-up costs are counted, so the stand only makes sense if he can lift volume or price.",
+      "what_was_missing": "You gave three reasons, but the hourly return against a part-time job, your sharpest commercial insight, was not stated as the deciding factor.",
+      "what_you_could_have_done": "Lead with the one factor that decides the case: the return per hour worked against a campus job. Give a rough comparison and say what hourly figure would make the stand worthwhile. Treat the job wage as an assumption, not a case fact."
+     },
+     {
+      "kind": "gap",
+      "moment": "When you suggested raising the price from $3 to $4 or even $5",
+      "you_said": null,
+      "calculation": null,
+      "stronger_answer": "At 4 dollars, contribution rises from 1.80 to 2.80. Break-even on the original fixed costs falls to about 14 a day. But cafeteria alternatives make demand price-sensitive, so I'd test it before assuming volume holds.",
+      "what_was_missing": "You suggested a higher price without checking how it would affect demand. You had said yourself that the cafeteria and other options compete.",
+      "what_you_could_have_done": "Test the price in terms of volume. At $4 the contribution per hot dog is 2.80 instead of 1.80. Break-even on 800 fixed costs falls from about 22 to about 14 a day, but only if volume holds. Flag the risk and suggest testing it during a trial week."
+     }
+    ],
+    "keep_doing": "Keep raising real-world factors unprompted, such as the job comparison, capacity, competition, permits and a cheap way to test demand."
+   },
+   "evidence": {
+    "turn": 25,
+    "quote": "This makes comparing the startup venture job with a regular part-time job particularly important, because I feel that he would not have to take a risk and buy a stand and operate during peak hours and risk the capacity, um, uh, just for $8 per hour in terms of an income."
+   },
+   "rationale": "You looked beyond the arithmetic by comparing the stand with a part-time job, flagging capacity, competition, and permit and food-safety risk, and suggesting a cheaper second-hand cart and a demand test. Several relevant factors came up unprompted. Naming the one or two factors that decide the question, such as the hourly return against the job alternative, in your final answer would lift this to the top level.",
+   "confidence": "medium",
+   "more_evidence": [
+    {
+     "turn": 35,
+     "quote": "try maybe instead of buying the initial investment, the rent, or purchase a secondhand cart instead of paying the full $4,000, and test demand temporarily, uh, in a setup before committing the full investment."
+    }
+   ]
+  },
+  {
+   "id": "impact_execution",
+   "label": "Impact-driven execution",
+   "score": 4,
+   "coaching": {
+    "items": [
+     {
+      "kind": "refinement",
+      "moment": "At the end of your closing, when you listed the three next steps",
+      "you_said": "validate demand and pricing, improve the cost structure, and then establish clear investment criteria",
+      "calculation": null,
+      "stronger_answer": "First, run a one-week trial with a second-hand cart and count real sales. If he sustains more than about 40 a day, or the permit comes down, I'd go ahead. If not, I'd advise a part-time job.",
+      "what_was_missing": "Your next steps were generic: validate demand, improve cost structure, set criteria. You did not sequence them or say what result would change your decision.",
+      "what_you_could_have_done": "Put the trial first and give it a pass mark. For example, run one week with a borrowed or second-hand cart, then check actual daily sales against the break-even volume. Say what would flip your answer: sustained sales above break-even, or a negotiated permit."
+     },
+     {
+      "kind": "gap",
+      "moment": "When you gave your recommendation under the original permit",
+      "you_said": null,
+      "calculation": null,
+      "stronger_answer": "At the original permit it is marginal but positive, about 640 a month at 40 a day, so I'd run a trial. At the doubled permit it is about 40 a month, so I'd not launch unless the fee falls.",
+      "what_was_missing": "Your recommendation rested on the doubled permit. You gave no clear view for the original 600 permit, where the stand is marginal but positive.",
+      "what_you_could_have_done": "State both decisions. At 600, profit at 40 a day is 640 a month with payback around 7 months. At 1,200, it is only 40 a month. A conditional go for the first and a no-go for the second is more useful to the CEO."
+     }
+    ],
+    "keep_doing": "Keep giving a clear conditional recommendation backed by your actual figures, and keep naming practical levers such as permit negotiation, combos and a cheaper cart."
+   },
+   "evidence": {
+    "turn": 37,
+    "quote": "my recommendation would be not to launch the hotdog stand under the current conditions, unless we can prove-- improve its economics and validate sufficient demand."
+   },
+   "rationale": "You gave a clear conditional recommendation: do not launch unless the economics improve and demand is validated. You backed it with the numbers and named levers such as permit negotiation, pricing, combos and a cheaper cart. Your closing next steps were fairly generic. Sequencing them, for example a trial week first, and stating what would flip your decision would lift this.",
+   "confidence": "medium",
+   "more_evidence": [
+    {
+     "turn": 35,
+     "quote": "explore negotiating the permit fees, sharing a stand maybe with another vendor, or trying to increase the average transaction value through drinks and combo meals."
+    }
+   ]
+  },
+  {
+   "id": "communication",
+   "label": "Communication",
+   "score": 4,
+   "coaching": {
+    "items": [
+     {
+      "kind": "refinement",
+      "moment": "In your closing recommendation, when you quoted 40, 55 and $320",
+      "you_said": "And, uh, this is if the university increases the licen-- doubles the licensing permit.",
+      "calculation": null,
+      "stronger_answer": "Under the original 600 permit, he needs about 23 a day to break even. If the permit doubles to 1,200, that rises to about 40 a day, and at 40 a day his profit is almost zero. So I'd not launch under the new terms.",
+      "what_was_missing": "You quoted figures from the doubled-permit scenario and only said so halfway through the summary. A listener hears them as the base case.",
+      "what_you_could_have_done": "Open the summary by labelling the scenario. Present the original permit first, then the doubled one. Say 'under the original permit' or 'under the doubled permit' before each set of numbers."
+     },
+     {
+      "kind": "gap",
+      "moment": "When you answered the question on how he could respond to the permit rise",
+      "you_said": null,
+      "calculation": null,
+      "stronger_answer": "There are three levers. First, cut fixed costs by negotiating the permit or sharing the stand. Second, raise profit per customer through price and combos. Third, lower the set-up cost with a second-hand cart and a trial week.",
+      "what_was_missing": "Your answer ran through many ideas in one stream: negotiation, sharing, price, drinks, volume, cost, a second-hand cart. The most valuable ideas were buried.",
+      "what_you_could_have_done": "Group the levers into three and lead with the strongest: reduce the permit cost, increase profit per customer, and cut set-up cost with a trial. Then give one line on each."
+     }
+    ],
+    "keep_doing": "Keep playing the case back, signposting your structure and checking your figures aloud. It makes your reasoning easy to follow."
+   },
+   "evidence": {
+    "turn": 33,
+    "quote": "So this materially changes my recommendation. With the permit doubling, the business now needs 40 hot dogs per day to cover operating costs and 55 per day to recover the initial investment within the first year."
+   },
+   "rationale": "You played back the case, signposted your structure, stated units and assumptions, and checked your numbers aloud. Your closing summary used three reasons and restated figures correctly. There were some fillers and a few long answers, and your closing mixed the original and doubled-permit scenarios without saying so clearly. Labelling each scenario explicitly would lift this.",
+   "confidence": "medium",
+   "more_evidence": [
+    {
+     "turn": 13,
+     "quote": "I would estimate demand using a top-down approach. So I'll make three assumptions."
+    }
+   ]
+  }
+ ],
+ "improvements": [
+  "Justify your base-case sales volume (40 a day) against the campus population and your own demand estimate, rather than introducing it without a reason.",
+  "Give a monthly profit and a payback period in months at your chosen volume, alongside the daily volumes you computed.",
+  "In your final recommendation, name the two factors that decide the case and the exact trigger that would flip your answer. Sequence the next steps, with a trial week first."
+ ],
+ "practice_plan": [
+  {
+   "focus": "Scenario-labelled recommendation with a trial-first plan and a flip condition",
+   "label": "Impact-driven execution",
+   "exercise": "Rewrite your closing in 60 seconds with two labelled parts: original 600 permit and doubled 1,200 permit. Give profit per month and payback for each, then a trial-week plan with the daily sales figure that would change your answer.",
+   "priority": 1,
+   "competency_id": "impact_execution"
+  },
+  {
+   "focus": "State the deciding driver and justify the base case",
+   "label": "Problem solving",
+   "exercise": "Redo the opening: state in one sentence which area decides the case. Then link your 40 a day to the 11,500 campus population and run a sensitivity at 20, 40 and 80 a day, noting where the decision flips.",
+   "priority": 2,
+   "competency_id": "problem_solving"
+  },
+  {
+   "focus": "Monthly profit, payback and first-year hourly return",
+   "label": "Quantitative skills",
+   "exercise": "Recompute at 40 a day for both permits: monthly profit, payback in months, and first-year hourly return after the 4,500 set-up. Write each as one sentence with units, then check it against the break-even you found.",
+   "priority": 3,
+   "competency_id": "quantitative_skills"
+  }
+ ],
+ "report_version": 2,
+ "rubric_version": "mada-assessment-0.3",
+ "next_practice_action": "Redo this case aloud in under 10 minutes. Pick one base volume and justify it from campus population, then state monthly profit, payback in months, and break-even. Finish with a recommendation that names a trial week and what result would change your answer."
+}

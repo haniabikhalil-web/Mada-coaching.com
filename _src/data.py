@@ -77,9 +77,9 @@ FULL_JOURNEY = {
 # interview/library) after the 15 added on 17 Dec 2026 (mada-ai PR 217): 151 live cases, 145 of them in the region. Update when the library changes.
 CASES_TOTAL = 151
 CASES_MIDDLE_EAST = 145
-# What the site advertises, by the owner's decision on 17 Dec 2026: 150+ Middle East cases, with the library growing to meet it.
-# The live library holds 151 (145 Middle East) once mada-ai PR 217 is merged, so about five more Middle East cases are needed before "150+" is literally true.
-CASES_ADVERTISED = 150
+# What the site advertises: the real Middle East count, rounded down to the ten. It reads 140 today and 150 as soon as the two figures above are
+# raised to 157 and 151, which is when mada-ai PR 247 is live (Hani, 1 Jan 2027: the number on the site matches the live library).
+CASES_ADVERTISED = CASES_MIDDLE_EAST // 10 * 10
 
 AI_TOOLS = [
     {'name': 'AI CV Review', 'icon': 'doc', 'stage': 'later',
@@ -295,13 +295,15 @@ def faq_full(url):
         ('Are you a recruitment agency?',
          'No. We don&rsquo;t place candidates into jobs and we have no relationship with any employer. We make you much more effective at navigating consulting recruiting yourself.'),
         ('Who will coach me?',
-         'One of our experienced coaches, every one vetted by the Mada team. We match each candidate to a coach based on your target firms, your level and what you need. If you have a preference, say so on the intro call.'),
+         'One of our experienced coaches, every one vetted by the Mada team. The Mada team makes each match by hand, on your target firms and office, your level and the step you are at. If you have a preference, say so on the intro call.'),
         ('What happens on the free intro call?',
          'Twenty minutes, no charge and no obligation. You tell us where you are and what you&rsquo;re targeting. We tell you where to start, or tell you honestly if we&rsquo;re not the right help.'),
         ('What are Mada Academy, Mada AI Interviews and Mada Experts?',
          f'<a href="{url("academy")}">Mada Academy</a> teaches you how to solve cases. <a href="{url("ai")}">Mada AI Interviews</a> lets you practise case and fit interviews out loud and scores each one. <a href="{url("expert")}">Mada Experts</a> is one-to-one coaching from experienced consultants and interviewers. One <a href="{url("pricing")}">pass</a> opens the first two, and the Complete Pass includes expert sessions.'),
         ('What can I try for free?',
          f'One short AI interview with a report, the first two Academy lessons, your first story with Nour and the <a href="{url("ai/readiness")}">readiness check</a>. The readiness check needs no account. For the rest you need an account, not a card.'),
+        ('What is the difference between a session and mentorship?',
+         f'A <a href="{url("expert")}">session</a> is one payment, from $100, for one job: your positioning, your networking, an interview or your next move. <a href="{url("expert#membership")}">Career Mentorship</a> is $50 a month for people already in consulting: one 60-minute session each month with a mentor, until you cancel.'),
         ('How long are sessions?',
          'Sessions run 60 minutes. In an interview session that covers a realistic case or fit interview and your feedback.'),
         ('Can I book one service, or combine them?',
@@ -315,7 +317,7 @@ def faq_full(url):
         ('Can I work with Mada from outside the UAE?',
          'Yes. Coaching is online. We&rsquo;re built around Middle East recruiting and open to candidates anywhere, and we schedule across time zones.'),
         ('How do I pay?',
-         'Payments are processed securely through Stripe. You can book coaching sessions through Mada&rsquo;s online booking system or buy Mada Academy and our passes directly on our website. For coaching packages or personalised support, our team will guide you through the booking and payment process.'),
+         'Payments are processed securely through Stripe. You can book coaching sessions through Mada&rsquo;s online booking system or buy Mada Academy and our passes directly on our website. Everything is one payment except Career Mentorship, which is $50 a month until you cancel.'),
         ('Do you guarantee an offer?',
          'No, and you should be cautious of anyone who does. We have no role in any employer&rsquo;s hiring decision. What we improve is how well prepared and positioned you are when it&rsquo;s made.'),
         ('What is your cancellation policy?',
