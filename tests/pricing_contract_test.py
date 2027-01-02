@@ -44,7 +44,7 @@ check(P.COACH_CANCEL_NOTICE_HOURS == contract['coach_cancel_notice_hours'], 'coa
 # $100 and $200 are Mada Experts session prices, so they are checked only on the pages that sell Mada AI alone.
 AI_ONLY = ('ai/index.html', 'academy/index.html', 'ai/learn/index.html')
 OLD = [r'\$350\b', r'\$450\b', r'\bUnlimited Prep Pass\b', r'\bPrep Pass Plus\b', r'\bunlimited90\b', r'Get unlimited', r'Get (30|90)-Day Access', r'\$399\b', r'\$499\b', r'bought separately']
-for rel in ('ai/index.html', 'pricing/index.html', 'index.html', 'academy/index.html', 'terms/index.html', 'refunds/index.html', 'ai/learn/index.html'):
+for rel in ('ai/index.html', 'expert/index.html', 'pricing/index.html', 'index.html', 'academy/index.html', 'terms/index.html', 'refunds/index.html', 'ai/learn/index.html'):
     path = os.path.join(ROOT, rel)
     if not os.path.exists(path):
         continue
@@ -62,7 +62,7 @@ one = next(r for r in contract['addons'] if r['id'] == 'coach_session')['price_u
 pro, complete = sold['pro90'], sold['complete90']
 saves = pro['price_usd'] + complete['coach_sessions'] * one - complete['price_usd']
 shown = re.findall(r'class="plan-save">([^<]+)<', open(os.path.join(ROOT, 'pricing', 'index.html'), encoding='utf-8').read())
-want = [f"${saves} less than the Pro Pass (${pro['price_usd']}) with {complete['coach_sessions']} expert sessions added at ${one} each."] if pro['on_sale'] else []
+want = [f"The Pro Pass (${pro['price_usd']}) plus {complete['coach_sessions']} added expert sessions (${one} each) is ${saves + complete['price_usd']}. Complete saves you ${saves}."] if pro['on_sale'] else []
 check(shown == want and saves > 0, f'pricing: the saving on Complete says {shown}, the sum gives {want}')
 
 if fails:

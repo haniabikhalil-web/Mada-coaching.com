@@ -437,6 +437,11 @@ async function dialog(browser, port) {
     await v.p.locator('.co-pay button.um-link').click(); await v.p.waitForTimeout(400);
     check('upgrade', 'checkout: buying it new at the full price is still possible', bodies(v).length === 1 && !bodies(v)[0].upgrade && !!v.seen.stripe, bodies(v));
     await v.done();
+    v = await visit(browser, port, `${START}?plan=complete90`, { pass: Object.assign({}, RUNNING, { upgrades: UPS(['complete90', 35000]) }) });
+    const fromPro = await text(v.p, '#call-app');
+    await v.p.locator('[data-pay]').click(); await v.p.waitForTimeout(400);
+    check('upgrade', 'checkout: Pro to Complete shows $350 instead of $549 and asks for the upgrade', /Upgrade for \$350/.test(fromPro) && /instead of \$549/.test(fromPro) && bodies(v).length === 1 && bodies(v)[0].plan === 'complete90' && bodies(v)[0].upgrade === true && !!v.seen.stripe, { fromPro, b: bodies(v) });
+    await v.done();
     v = await visit(browser, port, '/ai/account/', { pass: ESSENTIAL });
     await v.p.evaluate(() => window.MadaUpgrade.open({ context: 'pro_report' }));
     await v.p.waitForTimeout(400);

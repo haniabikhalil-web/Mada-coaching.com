@@ -564,7 +564,7 @@ def plan_cards(ctx, ids=PR.BUNDLES):
         apart = PR.apart(p['id'])
         # Says what it is compared with, so the saving can be checked against the prices on this page and in My Mada.
         pro, one = PR.PASSES['pro90'], PR.ADDONS['coach_session']
-        save = (f'<p class="plan-save">${apart - p["price"]} less than the {pro["name"]} (${pro["price"]}) with {p["coach_sessions"]} expert sessions added at ${one["price"]} each.</p>'
+        save = (f'<p class="plan-save">The {pro["name"]} (${pro["price"]}) plus {p["coach_sessions"]} added expert sessions (${one["price"]} each) is ${apart}. Complete saves you ${apart - p["price"]}.</p>'
                 if apart else '<p class="plan-save"></p>')
         parts = p.get('made_of', 'On its own').split(' + ')
         rows = ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in PLAN_ROWS[p['id']])
