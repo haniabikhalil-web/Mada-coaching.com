@@ -791,7 +791,7 @@ def ai():
                      'Practise realistic consulting case interviews set to your level and preparation needs.',
                      [('Case and fit interviews' if fit else 'Case interviews') + ' with AI interviewers', 'Three difficulty levels for case interviews',
                       'Fit practice from one question to a full interview' if fit else 'Fit and behavioural interviews are coming soon'],
-                     'First interview free, then 15 in the Essential Pass' if free_first else 'In every pass',
+                     'First case interview free, then 15 case or fit in the Essential Pass' if free_first else 'In every pass',
                      btn('Start a case interview', start, 'start_case_card', True)
                      + (btn('Start a fit interview', u('ai/fit-interview'), 'fit_interview_card') if fit else ''),
                      text_link('Learn the method first in Mada Academy', u('academy'), 'academy_card'))
@@ -1245,7 +1245,7 @@ def product_catalog(u):
     maths_live = bool(C.MATHS_PAID_LIVE and C.SUPABASE_PUBLISHABLE_KEY)
     return [
         dict(id='pass', kind='plan', name='Mada passes', icon='unlimited', status='live', href=u('pricing'),
-             cta='See prices', price=f'From ${C.ACADEMY_PRICE_USD}, one payment',
+             cta='See prices', price=f'From ${C.ESSENTIAL_PRICE_USD}, one payment',
              text='Mada Academy and Mada AI Interviews together. 90 days, and nothing renews.'),
         dict(id='readiness', kind='product', name='Readiness Assessment', icon='gauge', status=status(C.READINESS_LIVE), href=u('ai/readiness'),
              cta='Take the assessment', price='Free',
@@ -1381,12 +1381,21 @@ def ai_start():
                    'var h=document.getElementById("cs-title");h.textContent=n;h.parentNode.querySelector(".eyebrow").textContent="Checkout";'
                    'document.getElementById("cs-lede").textContent="Sign in, then pay on Stripe\u2019s secure page.";document.title="Checkout: "+n+" | Mada Coaching";'
                    'document.documentElement.classList.add("is-checkout")})()')
+    # Someone new, with no plan in the link, is here for the free interview: say so, and what it takes, before asking for an email.
+    # Once they are signed in the page speaks for itself, so the usual heading comes back.
+    welcome = ('(function(){var S="mada_ai_session",h=document.getElementById("cs-title"),l=document.getElementById("cs-lede"),a=h.textContent,b=l.textContent;'
+               'function inn(){try{return !!localStorage.getItem(S)}catch(e){return false}}'
+               'if(/[?&](plan|subscribe|paid|cancelled|case)=/.test(location.search)||inn())return;'
+               'h.textContent="Your first interview is free";'
+               'l.textContent="A short spoken case with Tatiana, an AI interviewer. About 12 minutes, then a scored report. No card, just a microphone. Free places are limited each day.";'
+               'document.addEventListener("DOMContentLoaded",function(){var o=new MutationObserver(function(){if(inn()){h.textContent=a;l.textContent=b;o.disconnect()}});'
+               'o.observe(document.getElementById("call-app"),{childList:true})})})()') if C.FREE_FIRST_LIVE else ''
     body = f'''
 <header class="subhero"><div class="wrap">
   <p class="eyebrow">Mada AI Interviews</p>
   <h1 id="cs-title">Your AI interview</h1>
   <p class="lede" id="cs-lede">A spoken case interview, then a structured report on how you did.</p>
-  <script>{first_paint}</script>
+  <script>{first_paint};{welcome}</script>
 </div></header>
 <section>
   <div class="wrap">
@@ -1394,6 +1403,7 @@ def ai_start():
       <noscript><p>This page needs JavaScript and a microphone.</p></noscript>
       <p class="muted">Loading&hellip;</p>
     </div>
+    <p class="call-help">Need help? <a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>
     <div class="m-info" data-mada-info data-reports="{u('ai/reports')}" data-support="mailto:{C.EMAIL}" data-privacy="{u('privacy')}" data-home="{u('')}">
       <noscript><p class="muted">Your earlier reports: <a href="{u('ai/reports')}">My reports</a>. Problems with your call? <a href="mailto:{C.EMAIL}">{C.EMAIL}</a>. The report is a Mada developmental assessment, not official employer scoring. See our <a href="{u('privacy')}">privacy policy</a>.</p></noscript>
     </div>
